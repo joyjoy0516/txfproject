@@ -13,6 +13,7 @@
 | K 線與壓力支撐 | 即時 N 分 K（預設 10 分，線上設定為 5 分）；壓力支撐由密集成交帶、放量轉折、影線拒絕、Pivot 四種來源聚類而成 | `lib/market.mjs`、`lib/levels.mjs` |
 | 行情判斷（日線） | 依 20／60 日均線判斷多方／空方／盤整，附前一日盤 Floor Pivot 參考價位 | `lib/regime.mjs` |
 | 技術評級 | 均線組與震盪指標投票，得出強力買入～強力賣出與看漲 % | `lib/rating.mjs` |
+| 進場評估 | 30 分 K 價格結構定方向（不用均線）＋ 5 分 K 評進場位置，自動給 0–10 分、停損與目標；回測用主機累積的逐筆資料（上限 1 年），只補算新的盤 | `lib/entry.mjs` |
 | 籌碼（收盤後） | 三大法人期貨未平倉、外資選擇權、P/C Ratio、散戶多空比、現貨三大法人買賣超 | `lib/chips.mjs` |
 | 早盤判斷 | 邏輯斯迴歸預測下一個日盤漲跌，含 walk-forward 回測命中率與判斷紀錄 | `lib/forecast.mjs`、`lib/predict-live.mjs`、`lib/history.mjs` |
 | 夜盤 | 夜盤進行中每整點估計收盤高於／低於日盤收盤的機率，收盤後對答案 | `lib/nightcast.mjs` |
@@ -39,6 +40,7 @@ data/               執行時自動累積的資料快取
   vix/              VIX 日收盤
   live-YYYYMM.json  當月合約即時分鐘資料
   chips.json、forecasts.json、nightcasts.json  籌碼與判斷紀錄
+  entry-bt*.json    進場評估回測結果與快取（自動產生，不進版控）
 deploy/txf.service  正式主機的 systemd 服務設定
 ```
 

@@ -16,6 +16,7 @@ import { LivePredictor } from './lib/predict-live.mjs';
 import { NightTracker, nightPaths } from './lib/nightcast.mjs';
 import { ChipTracker } from './lib/chips.mjs';
 import { analyzePosition } from './lib/position.mjs';
+import { entryNow, backtestEntries, VERSION as ENTRY_VERSION } from './lib/entry.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -77,6 +78,35 @@ async function refreshNightTraining(force = false) {
   finally { nightBusy = false; }
 }
 
+// ---------- 雙週期進場評估回測（主機累積的所有逐筆資料，上限 1 年；每 6 小時更新） ----------
+// 已收完的盤結果存在 entry-bt-cache.json，之後只補算新的盤
+let entryBt = null, entryBtAt = 0, entryBtBusy = false;
+const ENTRY_BT_FILE = path.join(DATA, 'entry-bt.json');
+const ENTRY_CACHE_FILE = path.join(DATA, 'entry-bt-cache.json');
+async function refreshEntryBt() {
+  if (entryBtBusy || Date.now() - entryBtAt < 6 * 3600e3) return;
+  entryBtBusy = true;
+  try {
+    const since = addDays(taipeiNow().date, -365);
+    const byExp = {};
+    const files = (await fs.readdir(path.join(DATA, 'daily')).catch(() => []))
+      .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) >= addDays(since, -14)).sort();
+    for (const f of files) {
+      const d = f.slice(0, 10);
+      const day = daily[d] || await loadDailyFile(DATA, d).catch(() => null);
+      if (day) for (const [e, m] of Object.entries(day)) Object.assign((byExp[e] ||= {}), m);
+    }
+    for (const [c, m] of Object.entries(live)) { byExp[c] ||= {}; for (const [k, v] of Object.entries(m)) if (!byExp[c][k]) byExp[c][k] = v; }
+    const cache = JSON.parse(await fs.readFile(ENTRY_CACHE_FILE, 'utf8').catch(() => 'null'));
+    const r = await backtestEntries(byExp, { cache, since, log });
+    entryBt = r.summary;
+    entryBtAt = Date.now();
+    await fs.writeFile(ENTRY_CACHE_FILE, JSON.stringify(r.cache)).catch((e) => log('回測快取存檔失敗', e.message));
+    await fs.writeFile(ENTRY_BT_FILE, JSON.stringify(entryBt)).catch(() => {});
+  } catch (e) { log('進場評估回測失敗：', e.message); entryBtAt = Date.now() - 5 * 3600e3; }
+  finally { entryBtBusy = false; }
+}
+
 // ---------- 恐慌指數（台指VIX） ----------
 async function refreshVix(session) {
   const now = taipeiNow();
@@ -133,10 +163,12 @@ async function saveLive() {
   await fs.mkdir(DATA, { recursive: true });
 await predictor.load();
 await nightTracker.load();
+try { const b = JSON.parse(await fs.readFile(ENTRY_BT_FILE, 'utf8')); if (b.version === ENTRY_VERSION) { entryBt = b; entryBtAt = Date.parse(b.at) || 0; } } catch {}
 await chipTracker.load();
 chipTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => chipTracker.refresh(log), 5 * 60e3);
 setInterval(() => refreshNightTraining(), 30 * 60e3);
+setInterval(() => refreshEntryBt(), 30 * 60e3);
 refreshHistory(); // 背景下載，不擋啟動
 setInterval(() => refreshHistory(), 10 * 60e3);
   for (const [c, m] of Object.entries(live)) {
@@ -256,6 +288,8 @@ function rebuild(contract, code) {
     const nm = session === 'night' ? (tn.min - 900 + 1440) % 1440 : null;
     night = nightTracker.update({ [contract]: merged }, nm, nowKey);
   } catch (e) { log('夜盤追蹤錯誤：', e.message); }
+  let entry = null;
+  try { entry = entryNow({ minuteMap: merged, price, nowKey }); } catch (e) { log('進場評估錯誤：', e.message); }
   const snapshots = [];
   for (let i = closedN - 1; i >= Math.max(0, closedN - 30); i--) snapshots.push(snapshotOf(bars30, bars1, i, contract));
 
@@ -272,6 +306,7 @@ function rebuild(contract, code) {
     transitions: transitionsOf(bars30, closedN, contract, session ? liveRating : null),
     bar_min: BAR_MIN,
     forecast, night,
+    entry: entry && { ...entry, bt: entryBt },
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
@@ -369,5 +404,6 @@ log('回補期交所逐筆成交資料…');
 lastBackfill = Date.now();
 await backfill();
 await tick();
+refreshEntryBt(); // 背景計算，不擋啟動
 server.listen(PORT, () => log(`台指期 ${BAR_MIN} 分 K 壓力支撐 → http://localhost:${PORT}`));
 process.on('SIGINT', async () => { await saveLive().catch(() => {}); process.exit(0); });
