@@ -674,12 +674,12 @@ function renderEntry(){
   const E=S&&S.entry,out=$('#eOut');
   if(!E){out.innerHTML='<div class="fwait">資料準備中，請稍候…</div>';return}
   const L=eDir>0,e=L?E.long:E.short,vc=EVC[e.verdict.level],dn=L?'做多':'做空',G=L?'支撐':'壓力';
-  $('#eMeta').textContent=`${S.session_name}${S.live?'・即時':'・休市中，以最後價格計算'}・5 分 ATR ${fmt(E.atr5)} 點`;
+  $('#eMeta').textContent=`${S.session_name}${S.live?'':'・休市中，以最後價格計算'}・5 分 ATR ${fmt(E.atr5)} 點・${E.updated?E.updated+' 更新，':''}每 30 秒更新`;
   const pc=v=>v/1>=.67?'#4fe0b5':v/1>=.34?'#f2bd5a':'#ff6b72';
   out.innerHTML=`<div class="escore"><div class="ebig" style="--tc:${vc}"><span>${dn}進場綜合評分</span><b>${e.score.toFixed(1)}</b><small>滿分 10</small><em>${e.verdict.label}</em></div>
     <div class="eparts">${e.parts.map(t=>`<div class="epart"><div class="eph"><span>${t.name}</span><b>${t.score.toFixed(1)}<small> / ${t.max}</small></b></div><div class="emeter"><i style="width:${t.score/t.max*100}%;background:${pc(t.score/t.max)}"></i></div><p>${t.text}</p></div>`).join('')}</div></div>
     <div class="eplan"><div><span>進場（現價）</span><b>${fmt(e.entry)}</b><small>${dn}</small></div><div style="--vc:#ff6b72"><span>停損</span><b>${fmt(e.stop)}</b><small>可賠 ${fmt(e.risk)} 點</small></div><div style="--vc:#4fe0b5"><span>目標</span><b>${fmt(e.target)}</b><small>可賺 ${fmt(e.reward)} 點</small></div><div><span>盈虧比</span><b>1：${e.rr.toFixed(1)}</b><small>微台 1 口 −${fmt(e.risk*10)}／+${fmt(e.reward*10)} 元</small></div></div>
-    <div class="disc">停損＝${G} ${fmt(e.guard.p)}（${e.guard.est?`附近沒有${G}，改用近 12 根 5 分 K 的${L?'低點':'高點'}`:`${e.guard.tf} 分 K・${srcT(e.guard.src)}`}）${L?'下方':'上方'}再留 0.25 個 ATR，且至少離進場價 1.2 個 ATR${e.widened?'（這次防守線太近，已放寬到 1.2 ATR）':''}；目標＝${L?'上方':'下方'}第一個${L?'壓力':'支撐'}${e.goal.est?'（附近沒有，以 2 個 ATR 估算）':`（${e.goal.tf} 分 K・${srcT(e.goal.src)}）`}。評分＝30 分 K 方向 3＋盈虧比 3＋區間位置 2＋時段 2，盤中每 5 秒依最新報價更新。只是統計整理，不構成投資建議。</div>`;
+    <div class="disc">停損＝${G} ${fmt(e.guard.p)}（${e.guard.est?`附近沒有${G}，改用近 12 根 5 分 K 的${L?'低點':'高點'}`:`${e.guard.tf} 分 K・${srcT(e.guard.src)}`}）${L?'下方':'上方'}再留 0.25 個 ATR，且至少離進場價 1.2 個 ATR${e.widened?'（這次防守線太近，已放寬到 1.2 ATR）':''}；目標＝${L?'上方':'下方'}第一個${L?'壓力':'支撐'}${e.goal.est?'（附近沒有，以 2 個 ATR 估算）':`（${e.goal.tf} 分 K・${srcT(e.goal.src)}）`}。評分＝30 分 K 方向 3＋盈虧比 3＋區間位置 2＋時段 2，盤中每 30 秒依最新報價重算一次。只是統計整理，不構成投資建議。</div>`;
   // STEP 1
   const T=E.trend;$('#eTrH').innerHTML=`<b style="color:${TRC[T.trend]}">${T.label}</b>`;
   $('#eTrN').innerHTML=`${T.note}。▼＝擺盪高點、▲＝擺盪低點（左右各 2 根 30 分 K 中最高／最低）。高點、低點都墊高＝多頭結構；都下移＝空頭結構；多頭時跌破最近低點（空頭時漲破最近高點）＝結構被破壞。順著結構方向進場得 3 分、盤整 1.5 分、逆勢 0 分。`;
