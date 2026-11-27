@@ -697,12 +697,12 @@ function renderEntry(){
   if(E.ideal){
     const card=(d,k)=>{const I=E.ideal[k];if(!I)return'';const c=EVC[I.verdict.level],nm=d>0?'做多':'做空';
       const where=I.dist===0?'就是現價':`比現價${I.dist>0?'高':'低'} ${fmt(Math.abs(I.dist))} 點`;
-      const zone=I.zone?(I.now?`現價已在 7.5 分以上區間（${fmt(I.zone.lo)}–${fmt(I.zone.hi)}）`:`7.5 分以上區間：${fmt(I.zone.lo)}–${fmt(I.zone.hi)}`):'上下 3 個 ATR 內都拿不到 7.5 分';
-      return `<div class="eid${d===eDir?' sel':''}" style="--tc:${c}"><h4><span>${nm}最高分位置</span><b>${I.score.toFixed(1)} 分</b></h4>
+      const zone=I.zone?(I.now?`現價已在 7.5 分以上區間（${fmt(I.zone.lo)}–${fmt(I.zone.hi)}）`:`7.5 分以上區間：${fmt(I.zone.lo)}–${fmt(I.zone.hi)}`):`現價${d>0?'以下':'以上'} 3 個 ATR 內都拿不到 7.5 分`;
+      return `<div class="eid${d===eDir?' sel':''}" style="--tc:${c}"><h4><span>${nm}最高分位置（${d>0?'回檔買':'反彈空'}）</span><b>${I.score.toFixed(1)} 分</b></h4>
         <div class="ip">${fmt(I.p)}<small>${where}</small></div><div class="iz${I.now?' now':''}">${zone}</div>
         <div class="ir"><span>停損 ${fmt(I.stop)}</span><span>目標 ${fmt(I.target)}</span><span>1：${I.rr.toFixed(1)}</span></div>
         ${I.lost.length?`<ul>${I.lost.map(x=>`<li>${x.name} −${x.lost}：${x.text}</li>`).join('')}</ul>`:'<ul><li>四項都拿滿分</li></ul>'}</div>`};
-    out.insertAdjacentHTML('beforeend',`<div class="eideal">${card(1,'long')}${card(-1,'short')}</div><div class="disc">最高分位置＝把現價上下 3 個 ATR 內的每個價位都假設進場算一次分數，取分數最高、離現價最近的價位。壓力支撐用現在的，30 分 K 結構會依那個價位重新判斷。價格真的走到那裡時，K 棒和壓力支撐已經變了，進場前要再看當時的評分。列出的扣分項目是在那個價位仍拿不到的分數，例如逆勢或時段不佳。</div>`);
+    out.insertAdjacentHTML('beforeend',`<div class="eideal">${card(1,'long')}${card(-1,'short')}</div><div class="disc">最高分位置＝限價單的掛單參考：做多只看現價以下、做空只看現價以上 3 個 ATR 內的每個價位，各假設進場算一次分數，取分數最高、離現價最近的價位。不找「漲破才追多、跌破才追空」的位置，因為回測這種追價單大虧。壓力支撐用現在的，30 分 K 結構會依那個價位重新判斷。價格真的走到那裡時，K 棒和壓力支撐已經變了，進場前要再看當時的評分。列出的扣分項目是在那個價位仍拿不到的分數，例如逆勢或時段不佳。</div>`);
   }
   // STEP 1
   const T=E.trend;$('#eTrH').innerHTML=`<b style="color:${TRC[T.trend]}">${T.label}</b>`;
