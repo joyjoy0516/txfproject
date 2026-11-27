@@ -81,6 +81,7 @@ async function refreshNightTraining(force = false) {
 // ---------- 雙週期進場評估回測（主機累積的所有逐筆資料，上限 1 年；每 6 小時更新） ----------
 // 已收完的盤結果存在 entry-bt-cache.json，之後只補算新的盤
 let entryBt = null, entryBtAt = 0, entryBtBusy = false;
+const entryCache = { v: null, at: 0, key: null };
 const ENTRY_BT_FILE = path.join(DATA, 'entry-bt.json');
 const ENTRY_CACHE_FILE = path.join(DATA, 'entry-bt-cache.json');
 async function refreshEntryBt() {
@@ -288,8 +289,13 @@ function rebuild(contract, code) {
     const nm = session === 'night' ? (tn.min - 900 + 1440) % 1440 : null;
     night = nightTracker.update({ [contract]: merged }, nm, nowKey);
   } catch (e) { log('夜盤追蹤錯誤：', e.message); }
-  let entry = null;
-  try { entry = entryNow({ minuteMap: merged, price, nowKey }); } catch (e) { log('進場評估錯誤：', e.message); }
+  // 進場評估較耗 CPU：每 30 秒或換新的 5 分 K 時才重算
+  const e5 = `${contract}|${nowKey.slice(0, 15)}${Number(nowKey.slice(15)) < 5 ? 0 : 5}`;
+  if (!entryCache.v || Date.now() - entryCache.at > 30e3 || entryCache.key !== e5) {
+    try { entryCache.v = entryNow({ minuteMap: merged, price, nowKey }); } catch (e) { log('進場評估錯誤：', e.message); }
+    entryCache.at = Date.now(); entryCache.key = e5;
+  }
+  const entry = entryCache.v;
   const snapshots = [];
   for (let i = closedN - 1; i >= Math.max(0, closedN - 30); i--) snapshots.push(snapshotOf(bars30, bars1, i, contract));
 
