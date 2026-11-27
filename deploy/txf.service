@@ -1,0 +1,19 @@
+[Unit]
+Description=TXF dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=txf
+WorkingDirectory=/home/txf/txf
+Environment=BAR_MIN=5
+Environment=PORT=8730
+Environment=TZ=Asia/Taipei
+ExecStart=/usr/bin/node server.mjs
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/txf/txf/server.log
+StandardError=append:/home/txf/txf/server.log
+
+[Install]
+WantedBy=multi-user.target
