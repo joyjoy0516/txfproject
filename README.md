@@ -1,1 +1,94 @@
-# txfproject
+# 台指期即時看盤儀表板（TXF Dashboard）
+
+線上網址：https://txf.pymininggold.xyz
+
+台指期近月合約的即時看盤網站：N 分 K 線與壓力支撐、技術評級、籌碼、早盤與夜盤漲跌判斷、恐慌指數（VIXTWN），以及「我的部位」續抱回測。資料全部來自期交所與證交所公開資料，由後端自行抓取、計算。
+
+> 本網站內容為統計與技術指標的整理，不構成任何投資建議。
+
+## 功能
+
+| 區塊 | 說明 | 主要程式 |
+|---|---|---|
+| K 線與壓力支撐 | 即時 N 分 K（預設 10 分，線上設定為 5 分）；壓力支撐由密集成交帶、放量轉折、影線拒絕、Pivot 四種來源聚類而成 | `lib/market.mjs`、`lib/levels.mjs` |
+| 行情判斷（日線） | 依 20／60 日均線判斷多方／空方／盤整，附前一日盤 Floor Pivot 參考價位 | `lib/regime.mjs` |
+| 技術評級 | 均線組與震盪指標投票，得出強力買入～強力賣出與看漲 % | `lib/rating.mjs` |
+| 籌碼（收盤後） | 三大法人期貨未平倉、外資選擇權、P/C Ratio、散戶多空比、現貨三大法人買賣超 | `lib/chips.mjs` |
+| 早盤判斷 | 邏輯斯迴歸預測下一個日盤漲跌，含 walk-forward 回測命中率與判斷紀錄 | `lib/forecast.mjs`、`lib/predict-live.mjs`、`lib/history.mjs` |
+| 夜盤 | 夜盤進行中每整點估計收盤高於／低於日盤收盤的機率，收盤後對答案 | `lib/nightcast.mjs` |
+| 我的部位 | 輸入方向、成本、口數，以歷史相似行情回測續抱 1／3／5 個交易日的損益 | `lib/position.mjs` |
+| 恐慌指數 | 臺指選擇權波動率指數 VIXTWN，日收盤與盤中即時 | `lib/vix.mjs` |
+
+## 資料來源
+
+- 期交所 MIS 即時行情：`mis.taifex.com.tw/futures/api/getChartData1M`、`getChartDataTick`（1 分 K、VIX 即時）
+- 期交所逐筆成交每日下載：`taifex.com.tw/file/taifex/Dailydownload/DailydownloadCSV/`
+- 期交所期貨每日交易行情：`taifex.com.tw/cht/3/futDataDown`（歷史日資料，最多回補 37 個月）
+- 期交所三大法人、選擇權、VIX 檔案：`taifex.com.tw/cht/3/`、`/cht/7/`
+- 證交所三大法人買賣金額：`twse.com.tw/rwd/zh/fund/BFI82U`
+
+## 目錄結構
+
+```
+server.mjs          後端主程式：輪詢行情、組合狀態、提供 HTTP / SSE
+lib/                各功能的抓取與計算模組（見上表）
+public/index.html   前端頁面（HTML + CSS + JS 單一檔案）
+data/               執行時自動累積的資料快取
+  daily/            每日逐筆成交（依合約、分鐘彙整）
+  hist/             每月歷史日資料
+  vix/              VIX 日收盤
+  live-YYYYMM.json  當月合約即時分鐘資料
+  chips.json、forecasts.json、nightcasts.json  籌碼與判斷紀錄
+deploy/txf.service  正式主機的 systemd 服務設定
+```
+
+## 本機執行
+
+需要 Node.js 20 以上，沒有其他套件相依。
+
+```bash
+node server.mjs
+# 開啟 http://localhost:8730
+```
+
+啟動時會先回補最近幾天的逐筆成交資料，需要等一下才會出現畫面。
+
+環境變數：
+
+| 變數 | 預設值 | 說明 |
+|---|---|---|
+| `PORT` | `8730` | HTTP 埠號 |
+| `BAR_MIN` | `10` | K 棒分鐘數（線上為 `5`） |
+| `POLL_MS` | `5000` | 盤中輪詢 MIS 的間隔（毫秒）；非交易時段改為每分鐘 |
+| `TZ` | — | 建議設為 `Asia/Taipei` |
+
+## API
+
+| 路徑 | 說明 |
+|---|---|
+| `GET /` | 前端頁面 |
+| `GET /api/state` | 目前完整狀態（JSON） |
+| `GET /api/stream` | Server-Sent Events，狀態有變化時推送 |
+| `GET /api/position?dir=1&cost=34300&lots=1&loss=20000` | 部位回測。`dir`：1 做多／-1 放空；`cost`：成本價；`lots`：口數；`loss`：最大可承受虧損（元，選填） |
+
+## 部署
+
+正式環境是 Google Compute Engine 上的 Ubuntu 主機（VM 名稱 `txf`，us-west1-a）：
+
+- 程式位置：`/home/txf/txf`，以 `txf` 使用者執行
+- 服務：systemd `txf.service`（見 `deploy/txf.service`），當機會自動重啟，log 寫在 `server.log`
+- 對外：Caddy 自動處理 HTTPS，反向代理到 `localhost:8730`
+
+更新流程：
+
+```bash
+# 1. 把改過的檔案傳到主機
+gcloud compute scp --zone us-west1-a server.mjs txf:/tmp/
+# 2. 在主機上放到程式目錄並重啟
+gcloud compute ssh txf --zone us-west1-a --command \
+  'sudo cp /tmp/server.mjs /home/txf/txf/ && sudo chown txf:txf /home/txf/txf/server.mjs && sudo systemctl restart txf'
+# 3. 看 log 確認正常
+gcloud compute ssh txf --zone us-west1-a --command 'sudo tail -n 30 /home/txf/txf/server.log'
+```
+
+只改 `public/index.html` 時不需要重啟，伺服器每次請求都會重新讀取這個檔案。
