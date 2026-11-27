@@ -311,6 +311,18 @@ tr.pend td{color:var(--amber)}
 .egrid+.panel{margin-top:16px}
 .ebox{margin:6px -6px 0;border-top:1px solid var(--line)}.ebox svg{display:block;width:100%;height:auto}
 .ebt td:first-child{white-space:normal}
+.eideal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.eid{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0d141c;min-width:0;opacity:.72}
+.eid.sel{opacity:1;border-color:var(--tc)}
+.eid h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.8rem;color:#c9d5d1}
+.eid h4 b{font:700 .95rem ui-monospace,monospace;color:var(--tc)}
+.eid .ip{font:740 1.5rem/1.15 ui-monospace,monospace;color:var(--ink)}
+.eid .ip small{font:600 .72rem ui-monospace,monospace;color:var(--muted);margin-left:8px}
+.eid .iz{font-size:.74rem;color:#c9d5d1;margin:4px 0 6px}
+.eid .iz.now{color:var(--tc);font-weight:650}
+.eid .ir{display:flex;gap:12px;flex-wrap:wrap;font:600 .72rem ui-monospace,monospace;color:var(--muted)}
+.eid ul{margin:6px 0 0;padding-left:1.1em;font-size:.7rem;color:var(--muted);line-height:1.6}
+@media(max-width:720px){.eideal{grid-template-columns:1fr}}
 @media(max-width:720px){.escore{grid-template-columns:1fr}.eparts{grid-template-columns:1fr}.eplan{grid-template-columns:1fr 1fr}.egrid{grid-template-columns:1fr;margin-top:12px}.egrid+.panel{margin-top:12px}.ebig b{font-size:2.6rem}}
 @media(max-width:980px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>:first-child{grid-column:1/-1}.mgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr)}}
 
@@ -434,7 +446,7 @@ tr.pend td{color:var(--amber)}
       <div class="disc" id="eTrN"></div></section>
     <section class="panel"><div class="ptitle"><h2>STEP 2・5 分 K 評位置</h2><span class="hint">停損、目標與現價</span></div>
       <div class="ebox" id="eBox5"><svg id="eC5" role="img" aria-label="5 分 K 走勢與進場計畫"></svg></div>
-      <div class="disc">紅線＝停損、綠線＝目標、黃色虛線＝防守的支撐／壓力、白色虛線＝現價。只用價格與壓力支撐，不用均線。</div></section>
+      <div class="disc">紅線＝停損、綠線＝目標、黃色虛線＝防守的支撐／壓力、白色虛線＝現價、藍色虛線與淡藍色帶＝最高分位置與 7.5 分以上區間。只用價格與壓力支撐，不用均線。</div></section>
   </div>
   <section class="panel"><div class="ptitle"><h2>準不準？</h2><span class="hint" id="eBtH"></span></div>
     <div id="eBt"><div class="fwait">回測計算中，約需 1 分鐘…</div></div>
@@ -657,6 +669,7 @@ function drawMini(svg,box,bars,o){
   let lastLab=-99;
   b.forEach((q,i)=>{if(!(q.session==='day'&&q.t.endsWith('08:45')||q.session==='night'&&q.t.endsWith('15:00')))return;const sx=x(i)-cw/2;
     z+=`<line x1="${sx}" y1="${p.t}" x2="${sx}" y2="${H-p.b}" stroke="#243040"/>`;if(sx-lastLab>62){lastLab=sx;z+=`<text x="${sx+3}" y="${H-5}" fill="#7d8b88" font-size="10">${q.t.slice(5,10)} ${q.session==='day'?'日':'夜'}</text>`}});
+  if(o.zone){const y1=y(o.zone.hi),y2=y(o.zone.lo);z+=`<rect x="${p.l}" y="${y1}" width="${W-p.l-p.r}" height="${Math.max(2,y2-y1)}" fill="${o.zone.c}" fill-opacity=".12"/>`}
   vis.forEach(l=>{const yy=y(l.p);z+=`<line x1="${p.l}" y1="${yy}" x2="${W-p.r}" y2="${yy}" stroke="${l.c}" stroke-opacity="${l.op||.9}" stroke-width="${l.w||1}" ${l.dash?'stroke-dasharray="4 4"':''}/>`});
   b.forEach((q,i)=>{const c=q.c>=q.o?'#4fe0b5':'#ff6b72',xx=x(i),bw=Math.max(2,cw*.6);
     z+=`<line x1="${xx}" y1="${y(q.h)}" x2="${xx}" y2="${y(q.l)}" stroke="${c}"/><rect x="${xx-bw/2}" y="${y(Math.max(q.o,q.c))}" width="${bw}" height="${Math.max(1.5,Math.abs(y(q.o)-y(q.c)))}" rx="1" fill="${c}"/>`});
@@ -680,16 +693,30 @@ function renderEntry(){
     <div class="eparts">${e.parts.map(t=>`<div class="epart"><div class="eph"><span>${t.name}</span><b>${t.score.toFixed(1)}<small> / ${t.max}</small></b></div><div class="emeter"><i style="width:${t.score/t.max*100}%;background:${pc(t.score/t.max)}"></i></div><p>${t.text}</p></div>`).join('')}</div></div>
     <div class="eplan"><div><span>進場（現價）</span><b>${fmt(e.entry)}</b><small>${dn}</small></div><div style="--vc:#ff6b72"><span>停損</span><b>${fmt(e.stop)}</b><small>可賠 ${fmt(e.risk)} 點</small></div><div style="--vc:#4fe0b5"><span>目標</span><b>${fmt(e.target)}</b><small>可賺 ${fmt(e.reward)} 點</small></div><div><span>盈虧比</span><b>1：${e.rr.toFixed(1)}</b><small>微台 1 口 −${fmt(e.risk*10)}／+${fmt(e.reward*10)} 元</small></div></div>
     <div class="disc">停損＝${G} ${fmt(e.guard.p)}（${e.guard.est?`附近沒有${G}，改用近 12 根 5 分 K 的${L?'低點':'高點'}`:`${e.guard.tf} 分 K・${srcT(e.guard.src)}`}）${L?'下方':'上方'}再留 0.25 個 ATR，且至少離進場價 1.2 個 ATR${e.widened?'（這次防守線太近，已放寬到 1.2 ATR）':''}；目標＝${L?'上方':'下方'}第一個${L?'壓力':'支撐'}${e.goal.est?'（附近沒有，以 2 個 ATR 估算）':`（${e.goal.tf} 分 K・${srcT(e.goal.src)}）`}。評分＝30 分 K 方向 3＋盈虧比 3＋區間位置 2＋時段 2，盤中每 30 秒依最新報價重算一次。只是統計整理，不構成投資建議。</div>`;
+  // 理想進場位置
+  if(E.ideal){
+    const card=(d,k)=>{const I=E.ideal[k];if(!I)return'';const c=EVC[I.verdict.level],nm=d>0?'做多':'做空';
+      const where=I.dist===0?'就是現價':`比現價${I.dist>0?'高':'低'} ${fmt(Math.abs(I.dist))} 點`;
+      const zone=I.zone?(I.now?`現價已在 7.5 分以上區間（${fmt(I.zone.lo)}–${fmt(I.zone.hi)}）`:`7.5 分以上區間：${fmt(I.zone.lo)}–${fmt(I.zone.hi)}`):'上下 3 個 ATR 內都拿不到 7.5 分';
+      return `<div class="eid${d===eDir?' sel':''}" style="--tc:${c}"><h4><span>${nm}最高分位置</span><b>${I.score.toFixed(1)} 分</b></h4>
+        <div class="ip">${fmt(I.p)}<small>${where}</small></div><div class="iz${I.now?' now':''}">${zone}</div>
+        <div class="ir"><span>停損 ${fmt(I.stop)}</span><span>目標 ${fmt(I.target)}</span><span>1：${I.rr.toFixed(1)}</span></div>
+        ${I.lost.length?`<ul>${I.lost.map(x=>`<li>${x.name} −${x.lost}：${x.text}</li>`).join('')}</ul>`:'<ul><li>四項都拿滿分</li></ul>'}</div>`};
+    out.insertAdjacentHTML('beforeend',`<div class="eideal">${card(1,'long')}${card(-1,'short')}</div><div class="disc">最高分位置＝把現價上下 3 個 ATR 內的每個價位都假設進場算一次分數，取分數最高、離現價最近的價位。壓力支撐用現在的，30 分 K 結構會依那個價位重新判斷。價格真的走到那裡時，K 棒和壓力支撐已經變了，進場前要再看當時的評分。列出的扣分項目是在那個價位仍拿不到的分數，例如逆勢或時段不佳。</div>`);
+  }
   // STEP 1
   const T=E.trend;$('#eTrH').innerHTML=`<b style="color:${TRC[T.trend]}">${T.label}</b>`;
   $('#eTrN').innerHTML=`${T.note}。▼＝擺盪高點、▲＝擺盪低點（左右各 2 根 30 分 K 中最高／最低）。高點、低點都墊高＝多頭結構；都下移＝空頭結構；多頭時跌破最近低點（空頭時漲破最近高點）＝結構被破壞。順著結構方向進場得 3 分、盤整 1.5 分、逆勢 0 分。`;
   const l30=[...E.lv30.pressure,...E.lv30.short_pressure].map(v=>({p:v.p,c:'#ff9ca0',dash:1,op:.45})).concat([...E.lv30.support,...E.lv30.short_support].map(v=>({p:v.p,c:'#4fe0b5',dash:1,op:.45})));
   drawMini($('#eC30'),$('#eBox30'),E.bars30,{n:48,nm:34,price:E.price,lines:l30,marks:[...T.highs.map(v=>({...v,type:'H'})),...T.lows.map(v=>({...v,type:'L'}))]});
   // STEP 2
+  const I0=E.ideal&&E.ideal[L?'long':'short'];
   drawMini($('#eC5'),$('#eBox5'),E.bars5,{n:66,nm:44,price:E.price,lines:[
     {p:e.guard.p,c:'#f2bd5a',dash:1,must:1,label:`${G} ${fmt(e.guard.p)}`,below:!L},
     {p:e.stop,c:'#ff6b72',w:1.6,must:1,label:`停損 ${fmt(e.stop)}`,below:L},
-    {p:e.target,c:'#4fe0b5',w:1.6,must:1,label:`目標 ${fmt(e.target)}`,below:!L}]});
+    {p:e.target,c:'#4fe0b5',w:1.6,must:1,label:`目標 ${fmt(e.target)}`,below:!L},
+    ...(I0&&I0.dist!==0?[{p:I0.p,c:'#77a8ff',dash:1,must:1,label:`最高分${L?'做多':'做空'} ${fmt(I0.p)}`,below:I0.dist<0}]:[])],
+    zone:I0&&I0.zone?{lo:I0.zone.lo,hi:I0.zone.hi,c:'#77a8ff'}:null});
   // 回測
   const bt=E.bt,bx=$('#eBt');
   if(!bt||!bt.all||!bt.all.n){bx.innerHTML='<div class="fwait">回測計算中，約需 1 分鐘…</div>';$('#eBtH').textContent='';return}
