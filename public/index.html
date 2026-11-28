@@ -574,6 +574,9 @@ details.xp>div{margin-top:6px}
 <section class="pane" data-pane="predict">
   <div class="tbar"><div class="seg big" id="pseg"><button data-p="day" aria-pressed="true">早盤預測</button><button data-p="night" aria-pressed="false">夜盤進行中</button></div></div>
   <div class="psub on" data-psub="day">
+  <section class="panel"><div class="ptitle"><h2>開盤跳空訊號</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤</span></div>
+    <div id="gapBody"><div class="fwait">資料準備中…</div></div>
+  </section>
   <section class="panel">
     <div class="fhead"><h2 id="fcT">早盤判斷</h2><div class="st" id="fcSt"></div></div>
     <div class="fcards" id="fcCards" style="grid-template-columns:minmax(0,560px)"></div>
@@ -854,6 +857,7 @@ function renderSummary(){
   cards.push(`<section class="panel"><div class="ptitle"><h2>壓力支撐</h2><button class="lnk" data-go="market">完整 →</button></div>
     ${up.map(lrow).join('')||'<div class="ssub">上方附近沒有明確壓力</div>'}<div class="snow">現價 ${fmt(price)}</div>${dn.map(lrow).join('')||'<div class="ssub">下方附近沒有明確支撐</div>'}
     <div class="sfoot">最強壓力 <b>${sp?fmt(sp.p):'—'}</b>・最強支撐 <b>${ss?fmt(ss.p):'—'}</b></div></section>`);
+  cards.push(`<section class="panel"><div class="ptitle"><h2>開盤跳空訊號</h2><button class="lnk" data-go="predict">完整 →</button></div>${gapHTML(S.gap,false)}</section>`);
   // 2. 早盤預測：開盤前更新
   const F=S.forecast,c=F&&F.current;
   if(c){
@@ -1269,6 +1273,29 @@ function vxMove(ev){
 function vxLeave(){$('#vxTip').hidden=true;const c=$('#vxCross'),d=$('#vxDot');if(c){c.setAttribute('visibility','hidden');d.setAttribute('visibility','hidden')}}
 $('#vxBox').addEventListener('pointermove',vxMove);$('#vxBox').addEventListener('pointerleave',vxLeave);
 
+// ---------- 開盤跳空訊號（R1） ----------
+function gapHTML(G,full){
+  if(!G)return '<div class="ssub">資料準備中…</div>';
+  const T=G.today,sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
+  let head;
+  if(G.status==='waiting')head=G.night_final
+    ?`<div class="sbig" style="--sc:var(--amber)"><b>等待開盤</b><span>夜盤收盤 ${fmt(G.night_close)}</span></div><div class="ssub">${G.next_day?'下個交易日 ':''}08:45 開盤價若 <b>≤ ${fmt(G.trigger)}</b>（比夜盤收盤低 ${G.th}% 以上）→ <b style="color:#ff6b72">做空訊號成立</b>，開盤做空、13:45 收盤平倉。</div>`
+    :`<div class="sbig" style="--sc:var(--muted)"><b>夜盤進行中</b><span>目前 ${fmt(G.night_close)}</span></div><div class="ssub">05:00 夜盤收盤後定案。依目前價格，觸發價暫為 <b>${fmt(G.trigger)}</b>。</div>`;
+  else if((G.status==='open'||G.status==='closed')&&T){
+    const done=G.status==='closed';
+    head=T.signal
+      ?`<div class="sbig" style="--sc:#ff6b72"><b>${done?'今日訊號已結束':'做空訊號成立'}</b><span>開盤 ${fmt(T.open)}，比夜盤收盤 ${fmt(T.night_close)} 低 ${Math.abs(T.gap_pct).toFixed(2)}%</span></div>
+        <div class="ssub">${done?`收盤 ${fmt(T.close)}，做空結果 <b style="color:${col(T.pnl)}">${sg(T.pnl)} 點</b>（已扣 ${G.cost} 點成本・微台 1 口 ${sg(T.pnl*10)} 元）`:`開盤做空、13:45 收盤平倉。目前損益 <b style="color:${col(G.live_pnl)}">${sg(G.live_pnl)} 點</b>（未扣成本・微台 1 口 ${sg(G.live_pnl*10)} 元）`}</div>`
+      :`<div class="sbig" style="--sc:var(--muted)"><b>今天沒有訊號</b><span>開盤 ${fmt(T.open)}，比夜盤收盤 ${fmt(T.night_close)} ${T.gap_pct>=0?'高':'低'} ${Math.abs(T.gap_pct).toFixed(2)}%</span></div><div class="ssub">要比夜盤收盤低 ${G.th}% 以上才成立。</div>`;
+  }else head=`<div class="sbig" style="--sc:var(--muted)"><b>休市</b><span>下一個交易日 05:00 夜盤收盤後算出觸發價</span></div>`;
+  const B=G.backtest,L=G.live_stats;
+  const stat=`<div class="ssub" style="margin-top:8px">3 年回測：${B.n} 次，勝率 ${B.win_pct}%，平均每筆 <b>+${B.avg} 點</b>（扣 ${G.cost} 點成本；2024 每筆 +${B.by_year[2024]}、2025 +${B.by_year[2025]}、2026 +${B.by_year[2026]}）・實盤 ${L.n?`${L.n} 次，賺 ${L.win} 次，合計 <b style="color:${col(L.sum)}">${sg(L.sum)} 點</b>`:'尚無紀錄'}</div>`;
+  if(!full)return head+stat;
+  const rows=(G.history||[]).slice(0,10).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${fmt(x.night_close)}</td><td>${fmt(x.open)}<span class="hm" style="color:var(--dim)">（${x.gap_pct.toFixed(2)}%）</span></td><td>${x.close!=null?fmt(x.close):'—'}</td><td style="color:${x.pnl==null?'':col(x.pnl)}">${x.pnl==null?'進行中':sg(x.pnl)+' 點'}</td></tr>`).join('');
+  return head+stat+`<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>日期</th><th>夜盤收盤</th><th>開盤（跳空）</th><th>收盤</th><th>做空結果</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <details class="xp"><summary>怎麼來的、要注意什麼</summary><div>規則：早盤 08:45 開盤價比夜盤 05:00 收盤低 ${G.th}% 以上 → 開盤做空、13:45 收盤平倉，每天最多一次。用 2023-11～2026-11 共約 700 個早盤的 1 分 K 回測，門檻換成 0.05%～0.3% 三年都是賺的；反方向（開盤比夜盤收盤高就做多）沒有效。<br>要注意：這是從約 40 個線索裡找到唯一三年都穩定的一個，仍可能有運氣成分；3 年獲利約 74% 來自 2026 年的大波動，2024、2025 每筆只有 +27、+28 點，實際滑價可能吃掉一部分；最大回落約 2,400 點（微台約 2.4 萬元）。建議先看實盤紀錄累積幾個月再考慮下單。僅供研究，不構成投資建議。</div></details>`;
+}
+
 function render(){
   if(!S)return;
   const bm=S.bar_min||1;document.title=`台指期 ${bm} 分 K 壓力支撐`;$('#h1').textContent=`台指期 ${bm} 分 K`;
@@ -1301,7 +1328,7 @@ function render(){
     renderLadder(d,price);renderRegime(price);const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
-  else if(tab==='predict'){if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight()}
+  else if(tab==='predict'){if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
   else if(tab==='entry')renderEntry();
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();

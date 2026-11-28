@@ -17,6 +17,7 @@ import { NightTracker, nightPaths } from './lib/nightcast.mjs';
 import { ChipTracker } from './lib/chips.mjs';
 import { analyzePosition } from './lib/position.mjs';
 import { NewsTracker } from './lib/news.mjs';
+import { GapSignal } from './lib/gapsignal.mjs';
 import { entryNow, backtestEntries, VERSION as ENTRY_VERSION } from './lib/entry.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -58,6 +59,7 @@ async function refreshHistory() {
 const nightTracker = new NightTracker(DATA, log);
 const chipTracker = new ChipTracker(DATA);
 const newsTracker = new NewsTracker(DATA);
+const gapSignal = new GapSignal(DATA);
 let nightAt = 0, nightBusy = false;
 async function refreshNightTraining(force = false) {
   if (nightBusy || !predictor.hist || (!force && Date.now() - nightAt < 3 * 3600e3)) return;
@@ -165,19 +167,6 @@ async function loadLive(contract) {
 }
 async function saveLive() {
   await fs.mkdir(DATA, { recursive: true });
-await predictor.load();
-await nightTracker.load();
-try { const b = JSON.parse(await fs.readFile(ENTRY_BT_FILE, 'utf8')); if (b.version === ENTRY_VERSION) { entryBt = b; entryBtAt = Date.parse(b.at) || 0; } } catch {}
-await chipTracker.load();
-await newsTracker.load();
-newsTracker.refresh(log); // 背景抓，不擋啟動
-setInterval(() => newsTracker.refresh(log), 5 * 60e3);
-chipTracker.refresh(log); // 背景抓，不擋啟動
-setInterval(() => chipTracker.refresh(log), 5 * 60e3);
-setInterval(() => refreshNightTraining(), 30 * 60e3);
-setInterval(() => refreshEntryBt(), 30 * 60e3);
-refreshHistory(); // 背景下載，不擋啟動
-setInterval(() => refreshHistory(), 10 * 60e3);
   for (const [c, m] of Object.entries(live)) {
     // 只保留近 10 天
     const cutoff = addDays(taipeiNow().date, -10);
@@ -305,6 +294,8 @@ function rebuild(contract, code) {
     entryCache.key = e30;
   }
   const entry = entryCache.v;
+  let gap = null;
+  try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); } catch (e) { log('跳空訊號錯誤：', e.message); }
   const snapshots = [];
   for (let i = closedN - 1; i >= Math.max(0, closedN - 30); i--) snapshots.push(snapshotOf(bars30, bars1, i, contract));
 
@@ -322,6 +313,7 @@ function rebuild(contract, code) {
     bar_min: BAR_MIN,
     forecast, night,
     entry: entry && { ...entry, bt: entryBt },
+    gap,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
@@ -419,6 +411,23 @@ const server = http.createServer(async (req, res) => {
 });
 
 await fs.mkdir(DATA, { recursive: true });
+// ---------- 啟動時只做一次：載入存檔、設定定時更新 ----------
+// （原本誤放在 saveLive() 裡，每分鐘重複執行並疊加定時器）
+await predictor.load();
+await nightTracker.load();
+try { const b = JSON.parse(await fs.readFile(ENTRY_BT_FILE, 'utf8')); if (b.version === ENTRY_VERSION) { entryBt = b; entryBtAt = Date.parse(b.at) || 0; } } catch {}
+await chipTracker.load();
+await newsTracker.load();
+await gapSignal.load();
+setInterval(() => gapSignal.save(), 60e3);
+newsTracker.refresh(log); // 背景抓，不擋啟動
+setInterval(() => newsTracker.refresh(log), 5 * 60e3);
+chipTracker.refresh(log); // 背景抓，不擋啟動
+setInterval(() => chipTracker.refresh(log), 5 * 60e3);
+setInterval(() => refreshNightTraining(), 30 * 60e3);
+setInterval(() => refreshEntryBt(), 30 * 60e3);
+refreshHistory(); // 背景下載，不擋啟動
+setInterval(() => refreshHistory(), 10 * 60e3);
 log('回補期交所逐筆成交資料…');
 lastBackfill = Date.now();
 await backfill();
