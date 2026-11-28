@@ -78,8 +78,9 @@ async function refreshNightTraining(force = false) {
   finally { nightBusy = false; }
 }
 
-// ---------- 雙週期進場評估回測（主機累積的所有逐筆資料，上限 1 年；每 6 小時更新） ----------
-// 已收完的盤結果存在 entry-bt-cache.json，之後只補算新的盤
+// ---------- 雙週期進場評估回測（最近 3 年；每 6 小時更新） ----------
+// 已收完的盤結果存在 entry-bt-cache.json（2023/11 起的部分是用富邦歷史 1 分 K 在本機算好上傳的），
+// 這裡只讀最近 40 天的逐筆資料補算新的盤，避免小主機記憶體不夠
 let entryBt = null, entryBtAt = 0, entryBtBusy = false;
 const entryCache = { v: null, key: null };
 const ENTRY_BT_FILE = path.join(DATA, 'entry-bt.json');
@@ -88,10 +89,10 @@ async function refreshEntryBt() {
   if (entryBtBusy || Date.now() - entryBtAt < 6 * 3600e3) return;
   entryBtBusy = true;
   try {
-    const since = addDays(taipeiNow().date, -365);
+    const since = addDays(taipeiNow().date, -365 * 3);
     const byExp = {};
     const files = (await fs.readdir(path.join(DATA, 'daily')).catch(() => []))
-      .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) >= addDays(since, -14)).sort();
+      .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) >= addDays(taipeiNow().date, -40)).sort();
     for (const f of files) {
       const d = f.slice(0, 10);
       const day = daily[d] || await loadDailyFile(DATA, d).catch(() => null);
