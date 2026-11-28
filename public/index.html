@@ -562,6 +562,8 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 <section class="pane" data-pane="entry">
   <section class="panel" id="gvPanel"><div class="ptitle"><h2>跳空日・反彈失敗做空</h2><span class="hint">只在跳空日做・收盤前出清</span></div>
     <div id="gvBody"><div class="fwait">資料準備中…</div></div>
+    <div class="vixbox" id="gvBox" hidden><svg id="gvChart" role="img" aria-label="今天的 5 分 K、VWAP 與進場點位"></svg></div>
+    <div class="vixkey" id="gvKey" hidden><span><i style="background:#f2bd5a"></i>VWAP（預計進場線）</span><span><i style="background:#ff6b72"></i>停損</span><span><i style="background:#77a8ff"></i>進場</span><span><i style="background:#edf4f1"></i>現價</span></div>
     <div class="gvset"><label>本金 <input id="gvCap" type="number" inputmode="numeric" min="1"></label><label>每筆風險 <input id="gvRisk" class="s" type="number" inputmode="decimal" step="0.1" min="0.1">%</label><label>口數上限 <input id="gvMax" class="s" type="number" inputmode="numeric" min="1"></label><span>（建議口數＝本金 × 風險 ÷ 每口停損金額；設定只存在這個瀏覽器）</span></div>
     <div class="ssub" id="gvStat" style="margin-top:10px"></div>
     <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
@@ -1221,30 +1223,61 @@ function gapHTML(G,full){
 
 // ---------- 跳空日・反彈失敗做空 ----------
 const gvSet={cap:+(store.get('gv.cap')||1000000),risk:+(store.get('gv.risk')||1),max:+(store.get('gv.max')||15)};
-function gvLots(riskPts){const per=(riskPts+4)*10,budget=gvSet.cap*gvSet.risk/100;const n=Math.floor(budget/per);return {n:Math.max(0,Math.min(gvSet.max,n)),per,budget}}
+function gvLots(riskPts){const per=(riskPts+4)*10,budget=gvSet.cap*gvSet.risk/100;const n=Math.floor(budget/per);return {n:Math.max(1,Math.min(gvSet.max,n)),per,budget,over:n<1}}
+
+function gvDraw(D){
+  const box=$('#gvBox'),svg=$('#gvChart'),key=$('#gvKey');
+  const ch=D&&D.chart||[];
+  if(ch.length<2){box.hidden=true;key.hidden=true;return}
+  box.hidden=false;key.hidden=false;
+  const W=Math.max(300,Math.round((box.clientWidth||712)-12)),H=W<520?230:270,p={l:6,r:52,t:12,b:22};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const tr=D.trades||[],P=D.plan;
+  const lv=[...ch.flatMap(b=>[b.h,b.l,b.vwap]),S.price,...tr.flatMap(t=>[t.entry,t.stop,t.exit].filter(v=>v!=null)),...(P?[P.stop]:[])];
+  let lo=Math.min(...lv),hi=Math.max(...lv);const pad=(hi-lo)*.06||10;lo-=pad;hi+=pad;
+  const n=Math.max(ch.length,12),cw=(W-p.l-p.r)/n,x=i=>p.l+cw*(i+.5),y=v=>p.t+(hi-v)/(hi-lo)*(H-p.t-p.b);
+  let z='';
+  for(let i=0;i<4;i++){const yy=p.t+i*(H-p.t-p.b)/3;z+=`<line x1="${p.l}" y1="${yy}" x2="${W-p.r}" y2="${yy}" stroke="#1a232e"/><text x="${W-4}" y="${yy+12}" fill="#687572" font-size="10" text-anchor="end">${fmt(Math.round(hi-i*(hi-lo)/3))}</text>`}
+  ch.forEach((b,i)=>{if(i%6===0)z+=`<text x="${x(i)}" y="${H-6}" fill="#5d6b69" font-size="10" text-anchor="middle">${b.s}</text>`});
+  if(P){z+=`<line x1="${p.l}" y1="${y(P.stop)}" x2="${W-p.r}" y2="${y(P.stop)}" stroke="#ff6b72" stroke-dasharray="4 4" stroke-opacity=".8"/><text x="${p.l+4}" y="${y(P.stop)-4}" fill="#ff6b72" font-size="10.5" font-weight="650">預計停損 ${fmt(P.stop)}</text>`}
+  const vp=ch.map((b,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(b.vwap).toFixed(1)}`).join('');
+  z+=`<path d="${vp}" fill="none" stroke="#f2bd5a" stroke-width="1.6"/>`;
+  ch.forEach((b,i)=>{const c=b.c>=b.o?'#4fe0b5':'#ff6b72',bw=Math.max(2,cw*.6);
+    z+=`<line x1="${x(i)}" y1="${y(b.h)}" x2="${x(i)}" y2="${y(b.l)}" stroke="${c}"/><rect x="${x(i)-bw/2}" y="${y(Math.max(b.o,b.c))}" width="${bw}" height="${Math.max(1.5,Math.abs(y(b.o)-y(b.c)))}" rx="1" fill="${c}"/>`});
+  const idx=t=>{if(!t)return null;const i=ch.findIndex(b=>b.s>t);return i<0?ch.length-1:Math.max(0,i-1)};
+  tr.forEach(t=>{const i=idx(t.entry_at||t.signal_at);if(i==null)return;
+    z+=`<line x1="${p.l}" y1="${y(t.stop)}" x2="${W-p.r}" y2="${y(t.stop)}" stroke="#ff6b72" stroke-opacity=".8"/><text x="${p.l+4}" y="${y(t.stop)-4}" fill="#ff6b72" font-size="10.5" font-weight="650">停損 ${fmt(t.stop)}</text><path d="M${x(i)} ${y(t.entry)-4} l5 -8 h-10z" fill="#77a8ff"/><text x="${x(i)}" y="${y(t.entry)-20}" fill="#77a8ff" font-size="10.5" font-weight="700" text-anchor="middle">空 ${fmt(t.entry)}</text>`;
+    if(t.exit!=null){const k=idx(t.exit_at);z+=`<circle cx="${x(k)}" cy="${y(t.exit)}" r="4" fill="none" stroke="${t.pnl>0?'#4fe0b5':'#ff6b72'}" stroke-width="2"/>`}});
+  const py=y(S.price);z+=`<line x1="${p.l}" y1="${py}" x2="${W-p.r}" y2="${py}" stroke="#edf4f1" stroke-opacity=".5" stroke-dasharray="2 3"/><rect x="${W-p.r+2}" y="${py-9}" width="${p.r-4}" height="18" rx="4" fill="#edf4f1"/><text x="${W-p.r/2+1}" y="${py+4}" fill="#080b10" font-size="10.5" font-weight="700" text-anchor="middle">${fmt(S.price)}</text>`;
+  svg.innerHTML=z;
+}
 function renderGapVwap(){
   const G=S.gapv,el=$('#gvBody');if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
   const gp=S.gap;let h='';
   if(G.r1===null){
-    h=`<div class="sbig" style="--sc:var(--amber)"><b>等開盤判斷</b><span>今天是不是跳空日要看 08:45 開盤</span></div><div class="ssub">${gp&&gp.trigger?`開盤若 <b>≤ ${fmt(gp.trigger)}</b>（比夜盤收盤 ${fmt(gp.night_close)} 低 0.2% 以上）就是跳空日，開始等反彈失敗的做空點。`:'夜盤收盤後算出觸發價。'}</div>`;
+    h=`<div class="sbig" style="--sc:var(--amber)"><b>等開盤判斷</b><span>今天是不是跳空日要看 08:45 開盤</span></div><div class="ssub">${gp&&gp.trigger?`開盤若 <b>≤ ${fmt(gp.trigger)}</b>（比夜盤收盤 ${fmt(gp.night_close)} 低 0.2% 以上）就是跳空日，開始等反彈失敗的做空點；進場點＝當盤 VWAP，開盤後才算得出來。`:'夜盤收盤後算出觸發價。'}</div>`;
   }else if(G.r1===false){
     const T=gp&&gp.today;
-    h=`<div class="sbig" style="--sc:var(--muted)"><b>今天不做</b><span>不是跳空日${T?`：開盤 ${fmt(T.open)}，比夜盤收盤 ${T.gap_pct>=0?'高':'低'} ${Math.abs(T.gap_pct).toFixed(2)}%`:''}</span></div><div class="ssub">這個策略只在開盤比夜盤收盤低 0.2% 以上的日子做。</div>`;
+    h=`<div class="sbig" style="--sc:var(--muted)"><b>今天不做</b><span>不是跳空日${T?`：開盤 ${fmt(T.open)}，比夜盤收盤 ${T.gap_pct>=0?'高':'低'} ${Math.abs(T.gap_pct).toFixed(2)}%`:''}</span></div><div class="ssub">這個策略只在開盤比夜盤收盤低 0.2% 以上的日子做，平均一個月約 2 次。過去每次的進場、停損和出場點位列在下方紀錄。</div>`;
   }else{
     const D=G.day||{trades:[],above:0,need:G.n_above,vwap:null};
     const tr=D.trades||[],act=tr.find(t=>t.status==='open'||t.status==='pending');
     if(act){const L=gvLots(act.risk),lots=L.n;
       h=`<div class="sbig" style="--sc:#ff6b72"><b>做空中</b><span>${act.signal_at} 反彈失敗，跌回 VWAP ${fmt(act.vwap)} 之下${act.status==='pending'?'（等下一分鐘開盤進場）':''}</span></div>
-        <div class="eplan" style="margin-top:8px"><div><span>進場${act.entry_at?` ${act.entry_at}`:'（暫估）'}</span><b>${fmt(act.entry)}</b><small>做空</small></div><div style="--vc:#ff6b72"><span>停損</span><b>${fmt(act.stop)}</b><small>${fmt(act.risk)} 點</small></div><div><span>建議口數</span><b>${lots||'—'}</b><small>${lots?`最多虧約 ${fmt(lots*L.per)} 元`:'1 口就超過風險設定'}</small></div><div style="--vc:${col(act.live)}"><span>目前損益</span><b>${act.live==null?'—':sg(act.live)+' 點'}</b><small>${act.live==null||!lots?'未扣成本':`${lots} 口約 ${sg(act.live*10*lots)} 元`}</small></div></div>
+        <div class="eplan" style="margin-top:8px"><div><span>進場${act.entry_at?` ${act.entry_at}`:'（暫估）'}</span><b>${fmt(act.entry)}</b><small>做空</small></div><div style="--vc:#ff6b72"><span>停損</span><b>${fmt(act.stop)}</b><small>${fmt(act.risk)} 點</small></div><div><span>建議口數</span><b>${lots||'—'}</b><small>${L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過 ${gvSet.risk}%）`:`最多虧約 ${fmt(lots*L.per)} 元`}</small></div><div style="--vc:${col(act.live)}"><span>目前損益</span><b>${act.live==null?'—':sg(act.live)+' 點'}</b><small>${act.live==null||!lots?'未扣成本':`${lots} 口約 ${sg(act.live*10*lots)} 元`}</small></div></div>
         <div class="ssub" style="margin-top:6px">13:44 前出清；碰到停損就出場。</div>`}
-    else{const left=Math.max(0,D.need-D.above),below=S.price<D.vwap;
+    else{const left=Math.max(0,D.need-D.above),below=S.price<D.vwap,P=D.plan;
       h=`<div class="sbig" style="--sc:var(--amber)"><b>跳空日・等反彈失敗</b><span>VWAP ${fmt(D.vwap)}，現價 ${fmt(S.price)}（${below?'在 VWAP 之下':'在 VWAP 之上'}）</span></div>
-        <div class="ssub">${D.above>=D.need?`<b style="color:#ff6b72">反彈已滿 ${D.need} 根</b>：只要一根 5 分 K 收盤跌回 VWAP 之下，就做空。`:`等價格反彈到 VWAP 之上並站穩：目前連續 <b>${D.above}</b>／${D.need} 根 5 分 K 收在 VWAP 之上${D.above?`，還差 ${left} 根`:''}。`}${tr.length>=3?'<br>今天已做滿 3 筆，不再進場。':''}</div>`}
+        <div class="ssub">${D.above>=D.need?`<b style="color:#ff6b72">反彈已滿 ${D.need} 根</b>：只要一根 5 分 K 收盤跌回 VWAP 之下，就做空。`:`等價格反彈到 VWAP 之上並站穩：目前連續 <b>${D.above}</b>／${D.need} 根 5 分 K 收在 VWAP 之上${D.above?`，還差 ${left} 根`:''}。`}${tr.length>=3?'<br>今天已做滿 3 筆，不再進場。':''}</div>`;
+      if(P&&tr.length<3){const L=gvLots(P.risk);
+        h+=`<div class="eh3">預計點位${D.above>=D.need?'（條件已成立，等收盤跌破）':'（反彈滿 6 根後才生效，點位會隨盤中更新）'}</div>
+        <div class="eplan"><div><span>進場：5 分 K 收盤跌破</span><b>${fmt(P.entry)}</b><small>VWAP，做空</small></div><div style="--vc:#ff6b72"><span>停損：反彈高點</span><b>${fmt(P.stop)}</b><small>${fmt(P.risk)} 點</small></div><div><span>建議口數</span><b>${L.n||'—'}</b><small>${L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過 ${gvSet.risk}%）`:`最多虧約 ${fmt(L.n*L.per)} 元`}</small></div><div><span>出場</span><b>13:44</b><small>收盤前出清</small></div></div>`}}
     const done=tr.filter(t=>t.pnl!=null);
     if(done.length)h+=`<div class="ssub" style="margin-top:8px">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?'停損':'收盤'} ${fmt(t.exit)}，<b style="color:${col(t.pnl)}">${sg(t.pnl)} 點</b>`).join('；')}</div>`;
   }
   el.innerHTML=h;
+  gvDraw(G.r1?G.day:null);
   const B=G.backtest,Lv=G.live_stats;
   $('#gvStat').innerHTML=`3 年回測（2024～2026）：${B.n} 筆，勝率 ${B.win_pct}%，平均每筆 <b>+${B.avg} 點</b>，最大回落 ${fmt(B.mdd)} 點；每筆 2024 +${B.by_year[2024]}、2025 +${B.by_year[2025]}、2026 +${B.by_year[2026]}。以本金 ${fmt(B.equity.start)}、每筆風險 1% 模擬：→ ${fmt(B.equity.end)}（<b>+${B.equity.pct}%</b>，最大回落 ${B.equity.mdd_pct}%）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
   $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${(G.history||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`;
