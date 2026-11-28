@@ -411,6 +411,14 @@ details.xp>div{margin-top:6px}
 .eideal2 .ip{font:740 1.2rem ui-monospace,monospace;color:var(--ink)}
 .eideal2 .ip small{font-size:.68rem;color:var(--muted);margin-left:6px;font-weight:600}
 @media(max-width:720px){.esum{grid-template-columns:1fr;justify-items:center}.eparts2{width:100%}.eparts2>div{grid-template-columns:6em 48px 2.8em minmax(0,1fr)}.eideal2{grid-template-columns:1fr}}
+.gvset{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:.74rem;color:var(--muted)}
+.gvset input{width:7.5em;background:#0b1118;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:650 .82rem ui-monospace,monospace;padding:5px 8px}
+.gvset input.s{width:4.5em}
+details.oldm{margin-top:16px}
+details.oldm>summary{cursor:pointer;list-style:none;color:var(--muted);font-size:.82rem;padding:10px 14px;border:1px dashed var(--line);border-radius:12px}
+details.oldm>summary::before{content:'▸ '}
+details.oldm[open]>summary::before{content:'▾ '}
+details.oldm>section,details.oldm>div{margin-top:16px}
 /* 恐慌圖（新） */
 .vixbox{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#0b1118;padding:10px 6px 4px}
 .vixbox svg{display:block;width:100%;height:auto}
@@ -552,6 +560,20 @@ details.xp>div{margin-top:6px}
 </section>
 
 <section class="pane" data-pane="entry">
+  <section class="panel" id="gvPanel"><div class="ptitle"><h2>跳空日・反彈失敗做空</h2><span class="hint">只在跳空日做・收盤前出清</span></div>
+    <div id="gvBody"><div class="fwait">資料準備中…</div></div>
+    <div class="gvset"><label>本金 <input id="gvCap" type="number" inputmode="numeric" min="1"></label><label>每筆風險 <input id="gvRisk" class="s" type="number" inputmode="decimal" step="0.1" min="0.1">%</label><label>口數上限 <input id="gvMax" class="s" type="number" inputmode="numeric" min="1"></label><span>（建議口數＝本金 × 風險 ÷ 每口停損金額；設定只存在這個瀏覽器）</span></div>
+    <div class="ssub" id="gvStat" style="margin-top:10px"></div>
+    <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
+    <details class="xp"><summary>規則與注意事項</summary><div>
+      1. 條件：早盤 08:45 開盤價比夜盤 05:00 收盤低 0.2% 以上（跳空日）。<br>
+      2. 等反彈：價格連續 6 根 5 分 K（30 分鐘）收在當盤 VWAP（成交量加權平均價）之上。<br>
+      3. 進場：5 分 K 收盤跌回 VWAP 之下，下一分鐘開盤做空。<br>
+      4. 停損：這段反彈（含訊號那根）的最高點。不設目標，13:44 前出清。同時只持有一筆，每天最多 3 筆。<br>
+      回測用 2023-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 也都三年都賺。<br>
+      注意：這是在「跳空日做空」之上再多挑一層，仍可能有運氣成分；2026 年的大波動貢獻了一半以上的獲利，2024 年每筆只有 +26 點；一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div></details>
+  </section>
+  <details class="oldm" id="oldEntry"><summary>舊版：雙週期評分（3 年回測虧損，僅供參考）</summary>
   <section class="panel"><div class="ptitle"><h2>雙週期進場評估</h2><span class="hint">30 分 K 定方向＋5 分 K 評位置</span></div>
     <div class="ewarn" id="eWarn" hidden></div>
     <div class="ebar"><div class="seg big dirseg" id="eDir"><button type="button" data-d="1" aria-pressed="true">做多</button><button type="button" data-d="-1" aria-pressed="false">做空</button></div><div class="meta" id="eMeta"></div></div>
@@ -569,6 +591,7 @@ details.xp>div{margin-top:6px}
     <div id="eBt"><div class="fwait">回測計算中，約需 1 分鐘…</div></div>
     <details class="xp"><summary>回測方式</summary><div>過去每根 5 分 K 收盤都假設照當時的評分進場一次（做多、做空各算一次），先碰到目標＝賺「盈虧比」倍的停損距離，先碰到停損＝賠 1 倍；3 小時內或該盤收盤前都沒碰到，就以當時價格結算。同一根 K 棒同時碰到目標與停損算停損，每筆扣 2 點成本。R＝每筆停損的距離，平均 +0.1R 代表平均每筆賺停損距離的 1 成。相鄰的樣本高度重疊，實際獨立的機會比樣本數少很多。資料：2023 年 11 月起的台指期 1 分 K（富邦 API，與期交所逐筆資料逐分鐘核對一致），加上主機每天自動累積的資料，統計最近 3 年。</div></details>
   </section>
+  </details>
 </section>
 
 <section class="pane" data-pane="predict">
@@ -1296,6 +1319,42 @@ function gapHTML(G,full){
     <details class="xp"><summary>怎麼來的、要注意什麼</summary><div>規則：早盤 08:45 開盤價比夜盤 05:00 收盤低 ${G.th}% 以上 → 開盤做空、13:45 收盤平倉，每天最多一次。用 2023-11～2026-11 共約 700 個早盤的 1 分 K 回測，門檻換成 0.05%～0.3% 三年都是賺的；反方向（開盤比夜盤收盤高就做多）沒有效。<br>要注意：這是從約 40 個線索裡找到唯一三年都穩定的一個，仍可能有運氣成分；3 年獲利約 74% 來自 2026 年的大波動，2024、2025 每筆只有 +27、+28 點，實際滑價可能吃掉一部分；最大回落約 2,400 點（微台約 2.4 萬元）。建議先看實盤紀錄累積幾個月再考慮下單。僅供研究，不構成投資建議。</div></details>`;
 }
 
+// ---------- 跳空日・反彈失敗做空 ----------
+const gvSet={cap:+(store.get('gv.cap')||1000000),risk:+(store.get('gv.risk')||1),max:+(store.get('gv.max')||15)};
+function gvLots(riskPts){const per=(riskPts+4)*10,budget=gvSet.cap*gvSet.risk/100;const n=Math.floor(budget/per);return {n:Math.max(0,Math.min(gvSet.max,n)),per,budget}}
+function renderGapVwap(){
+  const G=S.gapv,el=$('#gvBody');if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
+  const sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
+  const gp=S.gap;let h='';
+  if(G.r1===null){
+    h=`<div class="sbig" style="--sc:var(--amber)"><b>等開盤判斷</b><span>今天是不是跳空日要看 08:45 開盤</span></div><div class="ssub">${gp&&gp.trigger?`開盤若 <b>≤ ${fmt(gp.trigger)}</b>（比夜盤收盤 ${fmt(gp.night_close)} 低 0.2% 以上）就是跳空日，開始等反彈失敗的做空點。`:'夜盤收盤後算出觸發價。'}</div>`;
+  }else if(G.r1===false){
+    const T=gp&&gp.today;
+    h=`<div class="sbig" style="--sc:var(--muted)"><b>今天不做</b><span>不是跳空日${T?`：開盤 ${fmt(T.open)}，比夜盤收盤 ${T.gap_pct>=0?'高':'低'} ${Math.abs(T.gap_pct).toFixed(2)}%`:''}</span></div><div class="ssub">這個策略只在開盤比夜盤收盤低 0.2% 以上的日子做。</div>`;
+  }else{
+    const D=G.day||{trades:[],above:0,need:G.n_above,vwap:null};
+    const tr=D.trades||[],act=tr.find(t=>t.status==='open'||t.status==='pending');
+    if(act){const L=gvLots(act.risk),lots=L.n;
+      h=`<div class="sbig" style="--sc:#ff6b72"><b>做空中</b><span>${act.signal_at} 反彈失敗，跌回 VWAP ${fmt(act.vwap)} 之下${act.status==='pending'?'（等下一分鐘開盤進場）':''}</span></div>
+        <div class="eplan" style="margin-top:8px"><div><span>進場${act.entry_at?` ${act.entry_at}`:'（暫估）'}</span><b>${fmt(act.entry)}</b><small>做空</small></div><div style="--vc:#ff6b72"><span>停損</span><b>${fmt(act.stop)}</b><small>${fmt(act.risk)} 點</small></div><div><span>建議口數</span><b>${lots||'—'}</b><small>${lots?`最多虧約 ${fmt(lots*L.per)} 元`:'1 口就超過風險設定'}</small></div><div style="--vc:${col(act.live)}"><span>目前損益</span><b>${act.live==null?'—':sg(act.live)+' 點'}</b><small>${act.live==null||!lots?'未扣成本':`${lots} 口約 ${sg(act.live*10*lots)} 元`}</small></div></div>
+        <div class="ssub" style="margin-top:6px">13:44 前出清；碰到停損就出場。</div>`}
+    else{const left=Math.max(0,D.need-D.above),below=S.price<D.vwap;
+      h=`<div class="sbig" style="--sc:var(--amber)"><b>跳空日・等反彈失敗</b><span>VWAP ${fmt(D.vwap)}，現價 ${fmt(S.price)}（${below?'在 VWAP 之下':'在 VWAP 之上'}）</span></div>
+        <div class="ssub">${D.above>=D.need?`<b style="color:#ff6b72">反彈已滿 ${D.need} 根</b>：只要一根 5 分 K 收盤跌回 VWAP 之下，就做空。`:`等價格反彈到 VWAP 之上並站穩：目前連續 <b>${D.above}</b>／${D.need} 根 5 分 K 收在 VWAP 之上${D.above?`，還差 ${left} 根`:''}。`}${tr.length>=3?'<br>今天已做滿 3 筆，不再進場。':''}</div>`}
+    const done=tr.filter(t=>t.pnl!=null);
+    if(done.length)h+=`<div class="ssub" style="margin-top:8px">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?'停損':'收盤'} ${fmt(t.exit)}，<b style="color:${col(t.pnl)}">${sg(t.pnl)} 點</b>`).join('；')}</div>`;
+  }
+  el.innerHTML=h;
+  const B=G.backtest,Lv=G.live_stats;
+  $('#gvStat').innerHTML=`3 年回測（2024～2026）：${B.n} 筆，勝率 ${B.win_pct}%，平均每筆 <b>+${B.avg} 點</b>，最大回落 ${fmt(B.mdd)} 點；每筆 2024 +${B.by_year[2024]}、2025 +${B.by_year[2025]}、2026 +${B.by_year[2026]}。以本金 ${fmt(B.equity.start)}、每筆風險 1% 模擬：→ ${fmt(B.equity.end)}（<b>+${B.equity.pct}%</b>，最大回落 ${B.equity.mdd_pct}%）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
+  $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${(G.history||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`;
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.gvset'))return;
+  $('#gvCap').value=gvSet.cap;$('#gvRisk').value=gvSet.risk;$('#gvMax').value=gvSet.max;
+}
+document.addEventListener('change',e=>{const id=e.target.id;if(!['gvCap','gvRisk','gvMax'].includes(id))return;
+  const v=+e.target.value;if(!(v>0))return;const k={gvCap:'cap',gvRisk:'risk',gvMax:'max'}[id];gvSet[k]=v;store.set('gv.'+k,v);renderGapVwap()});
+
+$('#oldEntry').addEventListener('toggle',()=>{if($('#oldEntry').open)renderEntry()});
 function render(){
   if(!S)return;
   const bm=S.bar_min||1;document.title=`台指期 ${bm} 分 K 壓力支撐`;$('#h1').textContent=`台指期 ${bm} 分 K`;
@@ -1329,7 +1388,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
   else if(tab==='predict'){if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
-  else if(tab==='entry')renderEntry();
+  else if(tab==='entry'){renderGapVwap();if($('#oldEntry').open)renderEntry()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear')renderFear(S.fear);

@@ -18,6 +18,7 @@ import { ChipTracker } from './lib/chips.mjs';
 import { analyzePosition } from './lib/position.mjs';
 import { NewsTracker } from './lib/news.mjs';
 import { GapSignal } from './lib/gapsignal.mjs';
+import { GapVwap } from './lib/gapvwap.mjs';
 import { entryNow, backtestEntries, VERSION as ENTRY_VERSION } from './lib/entry.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -60,6 +61,7 @@ const nightTracker = new NightTracker(DATA, log);
 const chipTracker = new ChipTracker(DATA);
 const newsTracker = new NewsTracker(DATA);
 const gapSignal = new GapSignal(DATA);
+const gapVwap = new GapVwap(DATA);
 let nightAt = 0, nightBusy = false;
 async function refreshNightTraining(force = false) {
   if (nightBusy || !predictor.hist || (!force && Date.now() - nightAt < 3 * 3600e3)) return;
@@ -295,7 +297,8 @@ function rebuild(contract, code) {
   }
   const entry = entryCache.v;
   let gap = null;
-  try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); } catch (e) { log('跳空訊號錯誤：', e.message); }
+  let gapv = null;
+  try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap); } catch (e) { log('跳空訊號錯誤：', e.message); }
   const snapshots = [];
   for (let i = closedN - 1; i >= Math.max(0, closedN - 30); i--) snapshots.push(snapshotOf(bars30, bars1, i, contract));
 
@@ -313,7 +316,7 @@ function rebuild(contract, code) {
     bar_min: BAR_MIN,
     forecast, night,
     entry: entry && { ...entry, bt: entryBt },
-    gap,
+    gap, gapv,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
@@ -419,7 +422,8 @@ try { const b = JSON.parse(await fs.readFile(ENTRY_BT_FILE, 'utf8')); if (b.vers
 await chipTracker.load();
 await newsTracker.load();
 await gapSignal.load();
-setInterval(() => gapSignal.save(), 60e3);
+await gapVwap.load();
+setInterval(() => { gapSignal.save(); gapVwap.save(); }, 60e3);
 newsTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => newsTracker.refresh(log), 5 * 60e3);
 chipTracker.refresh(log); // 背景抓，不擋啟動
