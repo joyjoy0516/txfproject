@@ -16,6 +16,7 @@ import { LivePredictor } from './lib/predict-live.mjs';
 import { NightTracker, nightPaths } from './lib/nightcast.mjs';
 import { ChipTracker } from './lib/chips.mjs';
 import { analyzePosition } from './lib/position.mjs';
+import { NewsTracker } from './lib/news.mjs';
 import { entryNow, backtestEntries, VERSION as ENTRY_VERSION } from './lib/entry.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -56,6 +57,7 @@ async function refreshHistory() {
 // ---------- 夜盤進行中更新（近 30 個交易日逐筆資料回測，每 3 小時更新） ----------
 const nightTracker = new NightTracker(DATA, log);
 const chipTracker = new ChipTracker(DATA);
+const newsTracker = new NewsTracker(DATA);
 let nightAt = 0, nightBusy = false;
 async function refreshNightTraining(force = false) {
   if (nightBusy || !predictor.hist || (!force && Date.now() - nightAt < 3 * 3600e3)) return;
@@ -167,6 +169,9 @@ await predictor.load();
 await nightTracker.load();
 try { const b = JSON.parse(await fs.readFile(ENTRY_BT_FILE, 'utf8')); if (b.version === ENTRY_VERSION) { entryBt = b; entryBtAt = Date.parse(b.at) || 0; } } catch {}
 await chipTracker.load();
+await newsTracker.load();
+newsTracker.refresh(log); // 背景抓，不擋啟動
+setInterval(() => newsTracker.refresh(log), 5 * 60e3);
 chipTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => chipTracker.refresh(log), 5 * 60e3);
 setInterval(() => refreshNightTraining(), 30 * 60e3);
@@ -397,6 +402,10 @@ const server = http.createServer(async (req, res) => {
       });
       return send(200, { ...r, price_time: state.quote_time ? `${state.now.slice(0, 10)} ${state.quote_time}` : state.now, live: state.live, session_name: state.session_name, regime_since: state.forecast.regime.since });
     } catch (e) { return send(500, { error: e.message }); }
+  }
+  if (url.pathname === '/api/news') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(newsTracker.view()));
   }
   if (url.pathname === '/api/state') {
     res.writeHead(state ? 200 : 503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });

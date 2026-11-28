@@ -10,6 +10,8 @@
 
 | 區塊 | 說明 | 主要程式 |
 |---|---|---|
+| 摘要（首頁） | 壓力支撐、開盤前預測、夜盤每小時判斷、恐慌指數、最近的評級轉換，一頁看完 | `public/index.html` |
+| 美股時事 | 美國經濟數據行事曆（ForexFactory）、大型科技／半導體股財報日期（Nasdaq）、川普 Truth Social 最新貼文（trumpstruth.org 存檔） | `lib/news.mjs` |
 | K 線與壓力支撐 | 即時 N 分 K（預設 10 分，線上設定為 5 分）；壓力支撐由密集成交帶、放量轉折、影線拒絕、Pivot 四種來源聚類而成 | `lib/market.mjs`、`lib/levels.mjs` |
 | 行情判斷（日線） | 依 20／60 日均線判斷多方／空方／盤整，附前一日盤 Floor Pivot 參考價位 | `lib/regime.mjs` |
 | 技術評級 | 均線組與震盪指標投票，得出強力買入～強力賣出與看漲 % | `lib/rating.mjs` |
@@ -70,6 +72,7 @@ node server.mjs
 |---|---|
 | `GET /` | 前端頁面 |
 | `GET /api/state` | 目前完整狀態（JSON） |
+| `GET /api/news` | 美股時事：經濟數據、財報、川普貼文 |
 | `GET /api/stream` | Server-Sent Events，狀態有變化時推送 |
 | `GET /api/position?dir=1&cost=34300&lots=1&loss=20000` | 部位回測。`dir`：1 做多／-1 放空；`cost`：成本價；`lots`：口數；`loss`：最大可承受虧損（元，選填） |
 
