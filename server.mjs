@@ -19,7 +19,6 @@ import { analyzePosition } from './lib/position.mjs';
 import { NewsTracker } from './lib/news.mjs';
 import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
-import { entryNow, backtestEntries, VERSION as ENTRY_VERSION } from './lib/entry.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -82,37 +81,6 @@ async function refreshNightTraining(force = false) {
     log(`夜盤回測：${nightTracker.bt.nights} 個夜盤（${nightTracker.bt.from}～${nightTracker.bt.to}）`);
   } catch (e) { log('夜盤回測失敗：', e.message); nightAt = Date.now() - 2.5 * 3600e3; }
   finally { nightBusy = false; }
-}
-
-// ---------- 雙週期進場評估回測（最近 3 年；每 6 小時更新） ----------
-// 已收完的盤結果存在 entry-bt-cache.json（2023/11 起的部分是用富邦歷史 1 分 K 在本機算好上傳的），
-// 這裡只讀最近 40 天的逐筆資料補算新的盤，避免小主機記憶體不夠
-let entryBt = null, entryBtAt = 0, entryBtBusy = false;
-const entryCache = { v: null, key: null };
-const ENTRY_BT_FILE = path.join(DATA, 'entry-bt.json');
-const ENTRY_CACHE_FILE = path.join(DATA, 'entry-bt-cache.json');
-async function refreshEntryBt() {
-  if (entryBtBusy || Date.now() - entryBtAt < 6 * 3600e3) return;
-  entryBtBusy = true;
-  try {
-    const since = addDays(taipeiNow().date, -365 * 3);
-    const byExp = {};
-    const files = (await fs.readdir(path.join(DATA, 'daily')).catch(() => []))
-      .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) >= addDays(taipeiNow().date, -40)).sort();
-    for (const f of files) {
-      const d = f.slice(0, 10);
-      const day = daily[d] || await loadDailyFile(DATA, d).catch(() => null);
-      if (day) for (const [e, m] of Object.entries(day)) Object.assign((byExp[e] ||= {}), m);
-    }
-    for (const [c, m] of Object.entries(live)) { byExp[c] ||= {}; for (const [k, v] of Object.entries(m)) if (!byExp[c][k]) byExp[c][k] = v; }
-    const cache = JSON.parse(await fs.readFile(ENTRY_CACHE_FILE, 'utf8').catch(() => 'null'));
-    const r = await backtestEntries(byExp, { cache, since, log });
-    entryBt = r.summary;
-    entryBtAt = Date.now();
-    await fs.writeFile(ENTRY_CACHE_FILE, JSON.stringify(r.cache)).catch((e) => log('回測快取存檔失敗', e.message));
-    await fs.writeFile(ENTRY_BT_FILE, JSON.stringify(entryBt)).catch(() => {});
-  } catch (e) { log('進場評估回測失敗：', e.message); entryBtAt = Date.now() - 5 * 3600e3; }
-  finally { entryBtBusy = false; }
 }
 
 // ---------- 恐慌指數（台指VIX） ----------
@@ -286,16 +254,6 @@ function rebuild(contract, code) {
     const nm = session === 'night' ? (tn.min - 900 + 1440) % 1440 : null;
     night = nightTracker.update({ [contract]: merged }, nm, nowKey);
   } catch (e) { log('夜盤追蹤錯誤：', e.message); }
-  // 進場評估固定每 30 秒更新一次（對齊每分鐘的 :00、:30 秒）
-  const e30 = `${contract}|${Math.floor(Date.now() / 30e3)}`;
-  if (!entryCache.v || entryCache.key !== e30) {
-    try {
-      const v = entryNow({ minuteMap: merged, price, nowKey });
-      entryCache.v = v && { ...v, updated: new Date().toLocaleTimeString('zh-TW', { hour12: false, timeZone: 'Asia/Taipei' }) };
-    } catch (e) { log('進場評估錯誤：', e.message); }
-    entryCache.key = e30;
-  }
-  const entry = entryCache.v;
   let gap = null;
   let gapv = null;
   try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap); } catch (e) { log('跳空訊號錯誤：', e.message); }
@@ -315,7 +273,6 @@ function rebuild(contract, code) {
     transitions: transitionsOf(bars30, closedN, contract, session ? liveRating : null),
     bar_min: BAR_MIN,
     forecast, night,
-    entry: entry && { ...entry, bt: entryBt },
     gap, gapv,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
@@ -418,7 +375,6 @@ await fs.mkdir(DATA, { recursive: true });
 // （原本誤放在 saveLive() 裡，每分鐘重複執行並疊加定時器）
 await predictor.load();
 await nightTracker.load();
-try { const b = JSON.parse(await fs.readFile(ENTRY_BT_FILE, 'utf8')); if (b.version === ENTRY_VERSION) { entryBt = b; entryBtAt = Date.parse(b.at) || 0; } } catch {}
 await chipTracker.load();
 await newsTracker.load();
 await gapSignal.load();
@@ -429,13 +385,11 @@ setInterval(() => newsTracker.refresh(log), 5 * 60e3);
 chipTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => chipTracker.refresh(log), 5 * 60e3);
 setInterval(() => refreshNightTraining(), 30 * 60e3);
-setInterval(() => refreshEntryBt(), 30 * 60e3);
 refreshHistory(); // 背景下載，不擋啟動
 setInterval(() => refreshHistory(), 10 * 60e3);
 log('回補期交所逐筆成交資料…');
 lastBackfill = Date.now();
 await backfill();
 await tick();
-refreshEntryBt(); // 背景計算，不擋啟動
 server.listen(PORT, () => log(`台指期 ${BAR_MIN} 分 K 壓力支撐 → http://localhost:${PORT}`));
 process.on('SIGINT', async () => { await saveLive().catch(() => {}); process.exit(0); });
