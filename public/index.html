@@ -411,6 +411,23 @@ details.xp>div{margin-top:6px}
 .eideal2 .ip{font:740 1.2rem ui-monospace,monospace;color:var(--ink)}
 .eideal2 .ip small{font-size:.68rem;color:var(--muted);margin-left:6px;font-weight:600}
 @media(max-width:720px){.esum{grid-template-columns:1fr;justify-items:center}.eparts2{width:100%}.eparts2>div{grid-template-columns:6em 48px 2.8em minmax(0,1fr)}.eideal2{grid-template-columns:1fr}}
+.ck2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ck2>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0d141c}
+.ck2 h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;font-size:.84rem;color:#c9d5d1}
+.ckv{font-size:.74rem;font-weight:650;padding:6px 9px;border-radius:8px;margin-bottom:6px;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent)}
+.cki{display:grid;grid-template-columns:12px 5.2em 4.6em minmax(0,1fr);gap:8px;align-items:start;padding:5px 0;border-top:1px solid #18212b;font-size:.74rem}
+.cki i{width:10px;height:10px;border-radius:50%;background:var(--cc);margin-top:3px}
+.cki span{color:#c9d5d1}.cki b{font:700 .78rem ui-monospace,monospace;color:var(--cc)}
+.cki p{margin:0;color:var(--muted);font-size:.7rem;line-height:1.45}.cki p small{display:block;color:#6f7d88}
+.ntbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;font-size:.74rem;color:var(--muted)}
+.ntbar button,.rkbtn{background:#111922;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:.74rem;padding:5px 10px;cursor:pointer}
+.ntbar button.on{border-color:#4fe0b5;color:#4fe0b5}
+.rkgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rkgrid>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0d141c;font-size:.74rem;color:var(--muted)}
+.rkgrid h4{margin:0 0 8px;font-size:.84rem;color:#c9d5d1}
+.rkgrid .big{font:760 1.5rem ui-monospace,monospace;color:var(--ink)}
+.rkmeter{height:8px;border-radius:5px;background:#1a242e;overflow:hidden;margin:8px 0 4px}.rkmeter i{display:block;height:100%;background:var(--cc)}
+@media(max-width:720px){.ck2,.rkgrid{grid-template-columns:1fr}}
 .gvset{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:.74rem;color:var(--muted)}
 .gvset input{width:7.5em;background:#0b1118;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:650 .82rem ui-monospace,monospace;padding:5px 8px}
 .gvset input.s{width:4.5em}
@@ -560,11 +577,22 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="entry">
+  <section class="panel" id="ckPanel"><div class="ptitle"><h2>進場前檢查</h2><span class="hint" id="ckHint">依你自己的交易紀錄・即時更新</span></div>
+    <div id="ckBody"><div class="fwait">資料準備中…</div></div>
+    <details class="xp"><summary>依據與注意事項</summary><div>
+      ・區間位置＝現價在近 60 分鐘高低區間的位置；做多看離低點多近，做空看離高點多近。0–40% 勝率 82–91%，60–80% 只有 30%。<br>
+      ・前 15 分鐘逆勢（跌了才買、漲了才空）：71 筆、勝率 73%、獲利因子 7.3；順勢追單約打平。<br>
+      ・時段：19:00–21:30 勝率 83% 最好；00:00 以後淨虧。<br>
+      ・另外兩個習慣提醒：5 分鐘內進出的單約打平；虧錢的單有 57% 曾經浮盈 50 點以上，浮盈到 50 點就把停損移到進場價。<br>
+      <b style="color:var(--amber)">這只是下單前的對照表，不是買賣訊號。</b>把這些條件寫成自動進場規則，5 年回測是虧的（36 種參數組合都沒有穩定賺錢）；你的優勢在判斷轉折，這裡只幫你避開紀錄裡虧錢的情境。資料只有兩週、又是恐慌指數 50 以上的極端行情，平常的盤不一定適用。
+    </div></details>
+  </section>
   <section class="panel" id="gvPanel"><div class="ptitle"><h2>跳空日・反彈失敗做空</h2><span class="hint">只在跳空日做・收盤前出清</span></div>
     <div id="gvBody"><div class="fwait">資料準備中…</div></div>
     <div class="vixbox" id="gvBox" hidden><svg id="gvChart" role="img" aria-label="今天的 5 分 K、VWAP 與進場點位"></svg></div>
     <div class="vixkey" id="gvKey" hidden><span><i style="background:#f2bd5a"></i>VWAP（預計進場線）</span><span><i style="background:#ff6b72"></i>停損</span><span><i style="background:#77a8ff"></i>進場</span><span><i style="background:#edf4f1"></i>現價</span></div>
     <div class="gvset"><label>本金 <input id="gvCap" type="number" inputmode="numeric" min="1"></label><label>每筆風險 <input id="gvRisk" class="s" type="number" inputmode="decimal" step="0.1" min="0.1">%</label><label>口數上限 <input id="gvMax" class="s" type="number" inputmode="numeric" min="1"></label><span>（建議口數＝本金 × 風險 ÷ 每口停損金額；設定只存在這個瀏覽器）</span></div>
+    <div class="ntbar"><button id="ntBtn" type="button">開啟訊號通知</button><button id="ntTest" type="button">測試通知</button><span id="ntMsg">跳空日開盤、反彈滿 6 根、做空訊號、移保本時跳出通知並響提示音（網頁要保持開著，可放在背景分頁）</span></div>
     <div class="ssub" id="gvStat" style="margin-top:10px"></div>
     <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
     <details class="xp"><summary>規則與注意事項</summary><div>
@@ -575,6 +603,13 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       5. 波動環境：近 20 個日盤平均日振幅 ≤0.99% 為低波動，建議不做；≥1.21% 為高波動，是這個策略最有效的環境。<br>
       回測用 2021-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 結果都差不多。<br>
       注意：獲利大多來自高波動時期（2025–2026）；2022–2023 這兩年每筆只有 +4～+10 點，平靜的市場幾乎沒有優勢。一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div></details>
+  </section>
+  <section class="panel" id="rkPanel"><div class="ptitle"><h2>風險計算機</h2><span class="hint">微台 1 點 10 元・本金與風險 % 跟上方共用</span></div>
+    <div class="rkgrid">
+      <div><h4>這筆可以做幾口</h4><div class="gvset" style="margin:0 0 8px"><label>停損點數 <input id="rkStop" class="s" type="number" inputmode="numeric" min="1"></label></div><div id="rkLots"></div></div>
+      <div><h4>今天的虧損上限</h4><div class="gvset" style="margin:0 0 8px"><label>上限 <input id="rkDay" class="s" type="number" inputmode="decimal" step="0.5" min="0.5">%</label><label>今天已實現損益 <input id="rkPnl" type="number" inputmode="numeric"> 元</label></div><div id="rkDayOut"></div></div>
+    </div>
+    <div class="ssub" style="margin-top:8px">口數＝本金 × 每筆風險 ÷（停損點數 ＋ 4 點成本）× 10 元。今天的損益要自己從券商輸入，只存在這個瀏覽器，隔天自動歸零。</div>
   </section>
 </section>
 
@@ -1254,6 +1289,61 @@ function gvDraw(D){
   const py=y(S.price);z+=`<line x1="${p.l}" y1="${py}" x2="${W-p.r}" y2="${py}" stroke="#edf4f1" stroke-opacity=".5" stroke-dasharray="2 3"/><rect x="${W-p.r+2}" y="${py-9}" width="${p.r-4}" height="18" rx="4" fill="#edf4f1"/><text x="${W-p.r/2+1}" y="${py+4}" fill="#080b10" font-size="10.5" font-weight="700" text-anchor="middle">${fmt(S.price)}</text>`;
   svg.innerHTML=z;
 }
+function renderCheck(){
+  const C=S.check,el=$('#ckBody');
+  if(!C){el.innerHTML='<div class="fwait">休市中，開盤後即時更新。</div>';$('#ckHint').textContent='依你自己的交易紀錄・即時更新';return}
+  $('#ckHint').textContent=`${C.at} 更新・現價 ${fmt(C.price)}${C.vwap?`・VWAP ${fmt(C.vwap)}（${C.vwap_diff>0?'+':''}${fmt(C.vwap_diff)}）`:''}`;
+  const cc={g:'#4fe0b5',y:'#f2bd5a',r:'#ff6b72'};
+  const side=(nm,X)=>`<div><h4><span>${nm}</span><small style="color:var(--muted)">符合 ${X.green}/3</small></h4><div class="ckv" style="--cc:${cc[X.verdict.g]}">${esc(X.verdict.t)}</div>${X.items.map(it=>`<div class="cki" style="--cc:${cc[it.g]}"><i></i><span>${it.k}</span><b>${esc(it.v)}</b><p>${esc(it.note)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</p></div>`).join('')}</div>`;
+  el.innerHTML=`<div class="ck2">${side('做多',C.long)}${side('做空',C.short)}</div><div class="ssub" style="margin-top:8px">提醒：進場後至少抱 5 分鐘再判斷；浮盈到 50 點就把停損移到進場價。</div>`;
+}
+
+// ---- 風險計算機 ----
+const rkSet={stop:+(store.get('rk.stop')||100),day:+(store.get('rk.day')||2)};
+const twDate=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+function rkPnl(){const v=store.get('rk.pnl.'+twDate());return v==null?0:+v}
+function renderRisk(){
+  const per=(rkSet.stop+4)*10,budget=gvSet.cap*gvSet.risk/100,n=Math.floor(budget/per);
+  $('#rkLots').innerHTML=`<div class="big">${n>=1?Math.min(n,gvSet.max):'0'} <small style="font-size:.8rem;color:var(--muted)">口</small></div>每口停損約 ${fmt(per)} 元・每筆風險預算 ${fmt(Math.round(budget))} 元（本金 ${fmt(gvSet.cap)} × ${gvSet.risk}%）${n<1?'<br><b style="color:#ff6b72">停損太大，1 口就超過風險預算</b>':n>gvSet.max?`<br>（已套用口數上限 ${gvSet.max}）`:''}`;
+  const lim=gvSet.cap*rkSet.day/100,pnl=rkPnl(),used=pnl<0?-pnl/lim:0,cc=used>=1?'#ff6b72':used>=0.7?'#f2bd5a':'#4fe0b5';
+  const left=Math.max(0,lim+Math.min(0,pnl));
+  $('#rkDayOut').innerHTML=`<div class="big" style="color:${cc}">${used>=1?'停手':fmt(Math.round(left))+' <small style="font-size:.8rem;color:var(--muted)">元可再虧</small>'}</div><div class="rkmeter" style="--cc:${cc}"><i style="width:${Math.min(100,used*100).toFixed(0)}%"></i></div>今天上限 ${fmt(Math.round(lim))} 元（本金 × ${rkSet.day}%）・已用 ${Math.round(used*100)}%${used>=1?'<br><b style="color:#ff6b72">已達今天的虧損上限，建議今天不再進場。</b>':used>=0.7?'<br><b style="color:#f2bd5a">接近上限，下一筆請縮小口數或停手。</b>':pnl>0?`<br>今天已賺 ${fmt(pnl)} 元`:''}`;
+  const a=document.activeElement;if(a&&a.closest&&a.closest('#rkPanel'))return;
+  $('#rkStop').value=rkSet.stop;$('#rkDay').value=rkSet.day;$('#rkPnl').value=pnl||'';
+}
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='rkStop'||id==='rkDay'){const v=+e.target.value;if(!(v>0))return;rkSet[id==='rkStop'?'stop':'day']=v;store.set(id==='rkStop'?'rk.stop':'rk.day',v);renderRisk()}
+  if(id==='rkPnl'){store.set('rk.pnl.'+twDate(),+e.target.value||0);renderRisk()}});
+
+// ---- 訊號通知 ----
+let ntOn=store.get('nt.on')==='1',actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,0.25].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.3,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.2);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+0.22)})}catch(e){}}
+function notify(key,title,body){
+  if(!ntOn)return;const k='nt.sent.'+key;if(store.get(k))return;store.set(k,'1');
+  beep();try{if(window.Notification&&Notification.permission==='granted')new Notification(title,{body,tag:key})}catch(e){}
+  const old=document.title;document.title='🔔 '+title;setTimeout(()=>document.title=old,15000);
+}
+function ntUI(){const b=$('#ntBtn');if(!b)return;b.classList.toggle('on',ntOn);b.textContent=ntOn?'通知已開啟（按一下關閉）':'開啟訊號通知';
+  if(ntOn&&window.Notification&&Notification.permission==='denied')$('#ntMsg').textContent='瀏覽器封鎖了通知，只會響提示音和改分頁標題；要跳出通知請到瀏覽器網站設定允許通知。'}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='ntBtn'){ntOn=!ntOn;store.set('nt.on',ntOn?'1':'0');if(ntOn){beep();try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}}ntUI()}
+  if(e.target.id==='ntTest'){const was=ntOn;ntOn=true;store.set('nt.sent.test','');try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}notify('test'+Date.now(),'測試通知','訊號出現時會像這樣跳出來');ntOn=was}
+});
+function checkAlerts(){
+  const G=S.gapv,gp=S.gap;if(!G)return;const d=G.date;
+  const tn=new Date(Date.now()+8*3600e3),mn=tn.getUTCHours()*60+tn.getUTCMinutes(),dw=tn.getUTCDay();
+  if(G.r1===null&&gp&&gp.trigger&&dw>=1&&dw<=5&&mn>=8*60+30&&mn<8*60+45)notify(`pre-${d}`,'跳空日觸發價',`開盤若 ≤ ${fmt(gp.trigger)} 就是跳空日`);
+  if(G.r1!==true)return;
+  notify(`gap-${d}`,'今天是跳空日',`開盤 ${gp&&gp.today?fmt(gp.today.open):''}，開始等反彈失敗的做空點`);
+  const D=G.day;if(!D)return;const tr=D.trades||[];
+  if(D.above>=D.need&&!tr.some(t=>t.status==='open'||t.status==='pending')&&tr.length<3&&D.plan)notify(`ready-${d}-${tr.length}`,'反彈已滿 6 根',`5 分 K 收盤跌破 ${fmt(D.plan.entry)} 就做空，停損 ${fmt(D.plan.stop)}`);
+  for(const t of tr){
+    if(t.status==='open'||t.status==='pending'){const L=gvLots(t.risk);notify(`sig-${d}-${t.signal_at}`,'做空訊號',`進場約 ${fmt(t.entry)}，停損 ${fmt(t.stop)}（${fmt(t.risk)} 點），建議 ${L.n} 口`)}
+    if(t.be)notify(`be-${d}-${t.signal_at}`,'已移保本',`停損移到進場價 ${fmt(t.entry)}，之後最差打平`);
+    if(t.pnl!=null)notify(`exit-${d}-${t.signal_at}`,t.status==='stopped'?(t.be?'保本出場':'停損出場'):'收盤出場',`${fmt(t.exit)}，${t.pnl>0?'+':''}${fmt(t.pnl)} 點`);
+  }
+}
+
 function renderGapVwap(){
   const G=S.gapv,el=$('#gvBody');if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
@@ -1294,7 +1384,7 @@ function renderGapVwap(){
   $('#gvCap').value=gvSet.cap;$('#gvRisk').value=gvSet.risk;$('#gvMax').value=gvSet.max;
 }
 document.addEventListener('change',e=>{const id=e.target.id;if(!['gvCap','gvRisk','gvMax'].includes(id))return;
-  const v=+e.target.value;if(!(v>0))return;const k={gvCap:'cap',gvRisk:'risk',gvMax:'max'}[id];gvSet[k]=v;store.set('gv.'+k,v);renderGapVwap()});
+  const v=+e.target.value;if(!(v>0))return;const k={gvCap:'cap',gvRisk:'risk',gvMax:'max'}[id];gvSet[k]=v;store.set('gv.'+k,v);renderGapVwap();renderRisk()});
 
 function render(){
   if(!S)return;
@@ -1329,7 +1419,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
   else if(tab==='predict'){if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
-  else if(tab==='entry')renderGapVwap();
+  else if(tab==='entry'){renderCheck();renderGapVwap();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear')renderFear(S.fear);
@@ -1361,7 +1451,7 @@ posInit();
 document.addEventListener('submit',e=>{if(e.target.id==='pForm'){e.preventDefault();posAt=0;posRun()}});
 setTab(tab,false);
 
-function onState(s){S=s;if(view)view=S.snapshots.find(x=>x.t===view.t)||view;render()}
+function onState(s){S=s;if(view)view=S.snapshots.find(x=>x.t===view.t)||view;render();try{checkAlerts()}catch(e){}}
 // 先抓一次；SSE 經過 Cloudflare 臨時網址可能被緩衝，6 秒沒收到推送就改用輪詢
 let lastMsg=0;
 const poll=()=>fetch('api/state',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(s&&s.bars)onState(s)}).catch(()=>{});

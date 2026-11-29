@@ -19,6 +19,7 @@ import { analyzePosition } from './lib/position.mjs';
 import { NewsTracker } from './lib/news.mjs';
 import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
+import { checklist } from './lib/checklist.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -257,6 +258,8 @@ function rebuild(contract, code) {
   let gap = null;
   let gapv = null;
   try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap, predictor.hist); } catch (e) { log('跳空訊號錯誤：', e.message); }
+  let check = null;
+  try { check = session ? checklist(merged, price) : null; } catch (e) { log('進場前檢查錯誤：', e.message); }
   const snapshots = [];
   for (let i = closedN - 1; i >= Math.max(0, closedN - 30); i--) snapshots.push(snapshotOf(bars30, bars1, i, contract));
 
@@ -273,7 +276,7 @@ function rebuild(contract, code) {
     transitions: transitionsOf(bars30, closedN, contract, session ? liveRating : null),
     bar_min: BAR_MIN,
     forecast, night,
-    gap, gapv,
+    gap, gapv, check,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
