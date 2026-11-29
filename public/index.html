@@ -592,7 +592,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="vixbox" id="gvBox" hidden><svg id="gvChart" role="img" aria-label="今天的 5 分 K、VWAP 與進場點位"></svg></div>
     <div class="vixkey" id="gvKey" hidden><span><i style="background:#f2bd5a"></i>VWAP（預計進場線）</span><span><i style="background:#ff6b72"></i>停損</span><span><i style="background:#77a8ff"></i>進場</span><span><i style="background:#edf4f1"></i>現價</span></div>
     <div class="gvset"><label>本金 <input id="gvCap" type="number" inputmode="numeric" min="1"></label><label>每筆風險 <input id="gvRisk" class="s" type="number" inputmode="decimal" step="0.1" min="0.1">%</label><label>口數上限 <input id="gvMax" class="s" type="number" inputmode="numeric" min="1"></label><span>（建議口數＝本金 × 風險 ÷ 每口停損金額；設定只存在這個瀏覽器）</span></div>
-    <div class="ntbar"><button id="ntBtn" type="button">開啟訊號通知</button><button id="ntTest" type="button">測試通知</button><span id="ntMsg">跳空日開盤、反彈滿 6 根、做空訊號、移保本時跳出通知並響提示音（網頁要保持開著，可放在背景分頁）</span></div>
+    <div class="ntbar"><button id="ntBtn" type="button">開啟訊號通知</button><button id="ntTest" type="button">測試通知</button><span id="ntMsg">跳空日開盤、反彈滿 6 根、做空訊號、移保本，以及放空參考區接近／觸發／出場時，跳出通知並響提示音（網頁要保持開著，可放在背景分頁）</span></div>
     <div class="ssub" id="gvStat" style="margin-top:10px"></div>
     <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
     <details class="xp"><summary>規則與注意事項</summary><div>
@@ -603,6 +603,19 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       5. 波動環境：近 20 個日盤平均日振幅 ≤0.99% 為低波動，建議不做；≥1.21% 為高波動，是這個策略最有效的環境。<br>
       回測用 2021-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 結果都差不多。<br>
       注意：獲利大多來自高波動時期（2025–2026）；2022–2023 這兩年每筆只有 +4～+10 點，平靜的市場幾乎沒有優勢。一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div></details>
+  </section>
+  <section class="panel" id="szPanel"><div class="ptitle"><h2>今日放空參考區</h2><span class="hint">只在高波動時啟用・停損 0.3%・收盤前出清</span></div>
+    <div id="szBody"><div class="fwait">資料準備中…</div></div>
+    <div class="ssub" id="szStat" style="margin-top:10px"></div>
+    <div class="table-wrap" id="szHist" style="margin-top:8px"></div>
+    <details class="xp"><summary>規則與注意事項</summary><div>
+      1. 啟用條件：近 20 個日盤的平均日振幅 ≥2%（高波動）。不到 2% 只顯示點位，不建議做。<br>
+      2. 放空點位：前一個交易日日盤收盤價 × 1.01。日盤價格碰到就放空；開盤就已經在點位之上，就開盤放空。<br>
+      3. 停損：進場價 +0.3%（約 110–130 點）。不移保本、不設停利，13:44 收盤前出清。每天最多 1 筆。<br>
+      4. 這是「大賺小賠」：勝率只有約 37%，多數會小賠出場，要靠少數大賺的單撐起來；連續停損好幾次是正常的。<br>
+      5. 前一日最高、近 5 日最高只當參考：回測裡空在這兩個點位勝率更低。<br>
+      注意：優勢幾乎全部來自 2026 年這波下跌行情（50 筆、平均每筆 +101 點）；2022–2024 高波動時 12 筆、平均每筆 −13 點；中等波動時（1.21–2%）平均每筆 −6 點。行情一轉強，最先賠的就是這種逆勢空單。網站只提示，不會幫你下單。僅供研究，不構成投資建議。
+    </div></details>
   </section>
   <section class="panel" id="rkPanel"><div class="ptitle"><h2>風險計算機</h2><span class="hint">微台 1 點 10 元・本金與風險 % 跟上方共用</span></div>
     <div class="rkgrid">
@@ -1330,6 +1343,12 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='ntTest'){const was=ntOn;ntOn=true;store.set('nt.sent.test','');try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}notify('test'+Date.now(),'測試通知','訊號出現時會像這樣跳出來');ntOn=was}
 });
 function checkAlerts(){
+  const Z=S.sz;
+  if(Z&&Z.active&&Z.target&&Z.today){const T=Z.today,d=Z.target;
+    if(!T.touched&&!T.done&&Z.level-S.price<=Math.round(Z.level*0.001))notify(`sznear-${d}`,'接近放空參考區',`現價 ${fmt(S.price)}，碰到 ${fmt(Z.level)} 就放空（停損 ${fmt(Math.round(Z.level*1.003))}）`);
+    if(T.touched)notify(`szin-${d}`,'放空參考區：已觸發',`${T.entry_at} 空 ${fmt(T.entry)}，停損 ${fmt(T.stop)}（${fmt(T.risk)} 點），建議 ${gvLots(T.risk).n} 口`);
+    if(T.pnl!=null)notify(`szout-${d}`,T.status==='stopped'?'放空參考區：停損':'放空參考區：收盤出場',`${fmt(T.exit)}，${T.pnl>0?'+':''}${fmt(T.pnl)} 點`);
+  }
   const G=S.gapv,gp=S.gap;if(!G)return;const d=G.date;
   const tn=new Date(Date.now()+8*3600e3),mn=tn.getUTCHours()*60+tn.getUTCMinutes(),dw=tn.getUTCDay();
   if(G.r1===null&&gp&&gp.trigger&&dw>=1&&dw<=5&&mn>=8*60+30&&mn<8*60+45)notify(`pre-${d}`,'跳空日觸發價',`開盤若 ≤ ${fmt(gp.trigger)} 就是跳空日`);
@@ -1342,6 +1361,31 @@ function checkAlerts(){
     if(t.be)notify(`be-${d}-${t.signal_at}`,'已移保本',`停損移到進場價 ${fmt(t.entry)}，之後最差打平`);
     if(t.pnl!=null)notify(`exit-${d}-${t.signal_at}`,t.status==='stopped'?(t.be?'保本出場':'停損出場'):'收盤出場',`${fmt(t.exit)}，${t.pnl>0?'+':''}${fmt(t.pnl)} 點`);
   }
+}
+
+function renderShortZone(){
+  const Z=S.sz,el=$('#szBody');if(!Z){el.innerHTML='<div class="fwait">資料準備中…</div>';$('#szStat').innerHTML='';$('#szHist').innerHTML='';return}
+  const sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
+  const when=Z.target?'今天':'下一個交易日',T=Z.today,risk=Math.round(Z.level*Z.stop_pct/100),L=gvLots(risk);
+  let h=`<div class="rgc" style="margin:0 0 10px"><span style="--cc:${Z.active?'#ff6b72':'#8fb4ff'}">波動環境<i>${Z.active?'高波動・啟用':'不夠高・不啟用'}</i></span><span>近 20 日平均日振幅 <b>${Z.vol20.toFixed(2)}%</b>（≥${Z.vol_min}% 才啟用）</span></div>`;
+  if(!Z.active)h+=`<div class="sbig" style="--sc:var(--muted)"><b>不啟用</b><span>波動不夠高，回測沒有優勢</span></div><div class="ssub">${when}的點位（僅參考）：前日收盤 +1% <b>${fmt(Z.level)}</b>・前一日最高 ${fmt(Z.prev_high)}・近 5 日最高 ${fmt(Z.high5)}</div>`;
+  else{
+    let big;
+    if(!Z.target)big=['等下一個交易日','#f2bd5a',`日盤價格碰到 ${fmt(Z.level)} 就放空`];
+    else if(!T)big=['等開盤','#f2bd5a',`日盤價格碰到 ${fmt(Z.level)} 就放空；開盤就在上方則開盤空`];
+    else if(!T.touched)big=['等反彈到放空點',T.done?'var(--muted)':'#f2bd5a',`今天最高 ${fmt(T.high)}，還差 ${fmt(Z.level-S.price)} 點${T.done?'（今天沒碰到）':''}`];
+    else if(T.status==='open')big=['放空中','#ff6b72',`${T.entry_at} 空 ${fmt(T.entry)}${T.at_open?'（開盤就在點位之上）':''}・目前 ${sg(T.unreal)} 點`];
+    else big=[T.status==='stopped'?'今天已停損':'今天已收盤出場',col(T.pnl),`${T.entry_at} 空 ${fmt(T.entry)} → ${T.exit_at} ${fmt(T.exit)}，${sg(T.pnl)} 點`];
+    h+=`<div class="sbig" style="--sc:${big[1]}"><b>${big[0]}</b><span>${big[2]}</span></div>`;
+    const E=T&&T.touched?T.entry:Z.level,st=T&&T.touched?T.stop:Math.round(Z.level*(1+Z.stop_pct/100)),rk=st-E,LL=gvLots(rk);
+    h+=`<div class="eh3">${when}的點位${Z.target?'':'（收盤後算好）'}</div>
+      <div class="eplan"><div><span>放空：前日收盤 +1%</span><b>${fmt(E)}</b><small>前日（${md(Z.prev)}）收盤 ${fmt(Z.prev_close)}</small></div><div style="--vc:#ff6b72"><span>停損：+0.3%</span><b>${fmt(st)}</b><small>${fmt(rk)} 點</small></div><div><span>建議口數</span><b>${LL.n}</b><small>最多虧約 ${fmt(LL.n*LL.per)} 元</small></div><div><span>出場</span><b>13:44</b><small>不移保本、不設停利</small></div></div>
+      <div class="ssub" style="margin-top:6px">參考（回測勝率較低，不做訊號）：前一日最高 ${fmt(Z.prev_high)}・近 5 日最高 ${fmt(Z.high5)}。下單前可以對照上方「進場前檢查」的做空欄。</div>`;
+  }
+  el.innerHTML=h;
+  const B=Z.backtest,H=B.hv,Lv=Z.live_stats,BY=B.by_year;
+  $('#szStat').innerHTML=`5 年回測（${B.from}～${B.to}，只算高波動日）：${H.n} 筆，勝率 ${H.win}%，<b>平均賺 +${H.avg_win}／平均賠 ${H.avg_loss} 點（賺賠比 ${(H.avg_win/-H.avg_loss).toFixed(1)}）</b>，平均每筆 +${H.avg} 點，最大回落 ${fmt(H.mdd)} 點。分年平均每筆：${Object.entries(BY).map(([y,v])=>`${y} ${v.avg>0?'+':''}${v.avg}（${v.n} 筆）`).join('、')}。<b style="color:var(--amber)">優勢集中在 2026 年；中等波動時平均每筆 ${B.mid.avg} 點，所以不啟用。</b>・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
+  $('#szHist').innerHTML=(Z.history||[]).length?`<table><thead><tr><th>日期</th><th>放空</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${Z.history.map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}${x.at_open?'（開盤）':''}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${x.exit_at} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`:'';
 }
 
 function renderGapVwap(){
@@ -1419,7 +1463,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
   else if(tab==='predict'){if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
-  else if(tab==='entry'){renderCheck();renderGapVwap();renderRisk();ntUI()}
+  else if(tab==='entry'){renderCheck();renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear')renderFear(S.fear);

@@ -20,6 +20,7 @@ import { NewsTracker } from './lib/news.mjs';
 import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
 import { checklist } from './lib/checklist.mjs';
+import { ShortZone } from './lib/shortzone.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -62,6 +63,7 @@ const chipTracker = new ChipTracker(DATA);
 const newsTracker = new NewsTracker(DATA);
 const gapSignal = new GapSignal(DATA);
 const gapVwap = new GapVwap(DATA);
+const shortZone = new ShortZone(DATA);
 let nightAt = 0, nightBusy = false;
 async function refreshNightTraining(force = false) {
   if (nightBusy || !predictor.hist || (!force && Date.now() - nightAt < 3 * 3600e3)) return;
@@ -258,6 +260,8 @@ function rebuild(contract, code) {
   let gap = null;
   let gapv = null;
   try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap, predictor.hist); } catch (e) { log('跳空訊號錯誤：', e.message); }
+  let sz = null;
+  try { sz = shortZone.update(merged, taipeiNow(), predictor.hist); } catch (e) { log('放空參考區錯誤：', e.message); }
   let check = null;
   try { check = session ? checklist(merged, price) : null; } catch (e) { log('進場前檢查錯誤：', e.message); }
   const snapshots = [];
@@ -276,7 +280,7 @@ function rebuild(contract, code) {
     transitions: transitionsOf(bars30, closedN, contract, session ? liveRating : null),
     bar_min: BAR_MIN,
     forecast, night,
-    gap, gapv, check,
+    gap, gapv, check, sz,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
@@ -382,7 +386,8 @@ await chipTracker.load();
 await newsTracker.load();
 await gapSignal.load();
 await gapVwap.load();
-setInterval(() => { gapSignal.save(); gapVwap.save(); }, 60e3);
+await shortZone.load();
+setInterval(() => { gapSignal.save(); gapVwap.save(); shortZone.save(); }, 60e3);
 newsTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => newsTracker.refresh(log), 5 * 60e3);
 chipTracker.refresh(log); // 背景抓，不擋啟動
