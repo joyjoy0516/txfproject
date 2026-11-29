@@ -503,9 +503,9 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 <section class="pane" data-pane="news">
   <section class="panel"><div class="ptitle"><h2>美股相關時事</h2><span class="hint">台灣時間</span></div>
     <div id="newsCal"><div class="fwait">讀取中…</div></div>
-    <details class="xp"><summary>資料來源與說明</summary><div>經濟數據：ForexFactory 行事曆（只列美國中、高重要性，★＝高重要性；下週行事曆通常在週日晚上公布）。財報：Nasdaq 財報行事曆，列出市值 3,000 億美元以上或跟台股相關的科技、半導體公司；盤前公布約在台灣當天晚上、盤後公布約在台灣隔天清晨。特定人物出席國會作證等事件無法自動取得。</div></details>
+    <details class="xp"><summary>資料來源與說明</summary><div>經濟數據：ForexFactory 行事曆（只列美國中、高重要性，★＝高重要性；下週行事曆通常在週日晚上公布）。財報：Nasdaq 財報行事曆，列出市值 3,000 億美元以上或跟台股相關的科技、半導體公司；盤前公布約在台灣當天晚上、盤後公布約在台灣隔天清晨。「事件」是手動維護的重大事件（例如國會聽證），其他項目自動更新。</div></details>
   </section>
-  <section class="panel"><div class="ptitle"><h2>川普最新貼文</h2><span class="hint">Truth Social・英文原文</span></div>
+  <section class="panel"><div class="ptitle"><h2>川普最新貼文</h2><span class="hint">Truth Social・中文翻譯</span></div>
     <div id="newsTrump"><div class="fwait">讀取中…</div></div>
     <div class="disc" id="newsFoot"></div>
   </section>
@@ -571,7 +571,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       1. 條件：早盤 08:45 開盤價比夜盤 05:00 收盤低 0.2% 以上（跳空日）。<br>
       2. 等反彈：價格連續 6 根 5 分 K（30 分鐘）收在當盤 VWAP（成交量加權平均價）之上。<br>
       3. 進場：5 分 K 收盤跌回 VWAP 之下，下一分鐘開盤做空。<br>
-      4. 停損：這段反彈（含訊號那根）的最高點。不設目標，13:44 前出清。同時只持有一筆，每天最多 3 筆。<br>
+      4. 停損：這段反彈（含訊號那根）的最高點；極高波動（近 20 日平均振幅 ≥2%）時停損上限為進場價 +0.3%。浮盈達到停損距離後，停損移到進場價（移保本）。不設停利，13:44 前出清。同時只持有一筆，每天最多 3 筆。<br>
       5. 波動環境：近 20 個日盤平均日振幅 ≤0.99% 為低波動，建議不做；≥1.21% 為高波動，是這個策略最有效的環境。<br>
       回測用 2021-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 結果都差不多。<br>
       注意：獲利大多來自高波動時期（2025–2026）；2022–2023 這兩年每筆只有 +4～+10 點，平靜的市場幾乎沒有優勢。一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div></details>
@@ -832,18 +832,19 @@ function renderNews(){
   const today=taipeiToday(),days={};
   for(const e of NEWS.events)(days[e.date]||={ev:[],er:[]}).ev.push(e);
   for(const e of NEWS.earnings)(days[e.us_date]||={ev:[],er:[]}).er.push(e);
+  for(const e of NEWS.major||[])((days[e.date]||={ev:[],er:[]}).mj||=[]).push(e);
   const keys=Object.keys(days).sort().filter(k=>k>=addDays2(today,-6));
   const row=(t,title,right)=>`<div class="nrow"><span>${t}</span><span>${title}</span><em>${right||''}</em></div>`;
   const html=keys.map(k=>{const D=days[k],ev=[...D.ev].sort((a,b)=>a.ts-b.ts);
-    const rows=ev.map(e=>row(e.allDay?'全日':e.time,`<b style="${e.high?'':'font-weight:500'}">${esc(e.title)}</b>${e.high?'<span class="star">★</span>':''}`,[e.forecast?`預估 ${esc(e.forecast)}`:'',e.previous?`前值 ${esc(e.previous)}`:''].filter(Boolean).join('・')));
+    const rows=(D.mj||[]).map(e=>row('事件',`<b>${esc(e.title)}</b>${e.star?'<span class="star">★</span>':''}${e.note?`<br><small style="color:var(--muted)">${esc(e.note)}</small>`:''}`,esc(e.time||''))).concat(ev.map(e=>row(e.allDay?'全日':e.time,`<b style="${e.high?'':'font-weight:500'}">${esc(e.title)}</b>${e.high?'<span class="star">★</span>':''}`,[e.forecast?`預估 ${esc(e.forecast)}`:'',e.previous?`前值 ${esc(e.previous)}`:''].filter(Boolean).join('・'))));
     for(const w of ['盤前','盤後','時間未定']){const L=D.er.filter(x=>x.when===w);if(L.length)rows.push(row(w==='時間未定'?'財報':w,`財報：${L.map(x=>`<b>${esc(shortName(x.name))}</b>`).join('、')}`,w==='盤前'?'約台灣當晚':w==='盤後'?'約台灣隔天清晨':''))}
     const cls=k<today?' past':k===today?' today':'';
     return `<div class="nday${cls}"><h3>${+k.slice(5,7)}/${+k.slice(8,10)} 週${'日一二三四五六'[new Date(k+'T00:00:00Z').getUTCDay()]}${k===today?'<small>今天</small>':''}</h3>${rows.join('')}</div>`}).join('');
   const future=keys.some(k=>k>=today);
   $('#newsCal').innerHTML=(future?'':'<div class="fwait">這週的數據都已公布；下週行事曆通常在週日晚上公布，屆時會自動更新。</div>')+(html||'<div class="fwait">目前沒有資料</div>');
-  $('#newsTrump').innerHTML=(NEWS.trump||[]).map(t=>`<div class="tpost"><time>${+t.date.slice(5,7)}/${+t.date.slice(8,10)} ${t.time}</time>${esc(t.text)}${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">原文</a>`:''}</div>`).join('')||'<div class="fwait">目前沒有資料</div>';
+  $('#newsTrump').innerHTML=(NEWS.trump||[]).map(t=>`<div class="tpost"><time>${+t.date.slice(5,7)}/${+t.date.slice(8,10)} ${t.time}</time>${esc(t.zh||t.text)}${t.zh?`<details class="xp" style="margin-top:4px"><summary>英文原文</summary><div>${esc(t.text)}</div></details>`:''}${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">Truth Social</a>`:''}</div>`).join('')||'<div class="fwait">目前沒有資料</div>';
   const up=NEWS.updated||{},er=NEWS.errors||{},hm2=x=>x?new Date(x).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'}):'—';
-  $('#newsFoot').innerHTML=`貼文來源：trumpstruth.org（Truth Social 公開存檔），每 10 分鐘更新・最後更新 ${hm2(up.trump)}。行事曆最後更新 ${hm2(up.events)}、財報 ${hm2(up.earnings)}。${Object.keys(er).length?'<span style="color:var(--amber)">部分來源暫時抓不到，顯示上一次的資料。</span>':''}`;
+  $('#newsFoot').innerHTML=`貼文來源：trumpstruth.org（Truth Social 公開存檔），中文由 Google 翻譯自動產生，可能有誤，以英文原文為準；每 10 分鐘更新・最後更新 ${hm2(up.trump)}。行事曆最後更新 ${hm2(up.events)}、財報 ${hm2(up.earnings)}。${Object.keys(er).length?'<span style="color:var(--amber)">部分來源暫時抓不到，顯示上一次的資料。</span>':''}`;
 }
 
 // ---------- 壓力支撐階梯 ----------
@@ -1267,27 +1268,28 @@ function renderGapVwap(){
     const tr=D.trades||[],act=tr.find(t=>t.status==='open'||t.status==='pending');
     if(act){const L=gvLots(act.risk),lots=L.n;
       h=`<div class="sbig" style="--sc:#ff6b72"><b>做空中</b><span>${act.signal_at} 反彈失敗，跌回 VWAP ${fmt(act.vwap)} 之下${act.status==='pending'?'（等下一分鐘開盤進場）':''}</span></div>
-        <div class="eplan" style="margin-top:8px"><div><span>進場${act.entry_at?` ${act.entry_at}`:'（暫估）'}</span><b>${fmt(act.entry)}</b><small>做空</small></div><div style="--vc:#ff6b72"><span>停損</span><b>${fmt(act.stop)}</b><small>${fmt(act.risk)} 點</small></div><div><span>建議口數</span><b>${lots||'—'}</b><small>${L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過 ${gvSet.risk}%）`:`最多虧約 ${fmt(lots*L.per)} 元`}</small></div><div style="--vc:${col(act.live)}"><span>目前損益</span><b>${act.live==null?'—':sg(act.live)+' 點'}</b><small>${act.live==null||!lots?'未扣成本':`${lots} 口約 ${sg(act.live*10*lots)} 元`}</small></div></div>
-        <div class="ssub" style="margin-top:6px">13:44 前出清；碰到停損就出場。</div>`}
+        <div class="eplan" style="margin-top:8px"><div><span>進場${act.entry_at?` ${act.entry_at}`:'（暫估）'}</span><b>${fmt(act.entry)}</b><small>做空</small></div><div style="--vc:${act.be?'#4fe0b5':'#ff6b72'}"><span>${act.be?'停損（已移保本）':'停損'}</span><b>${fmt(act.stop)}</b><small>${act.be?'最差打平':`${fmt(act.risk)} 點${act.capped?'・上限 0.3%':''}`}</small></div><div><span>建議口數</span><b>${lots||'—'}</b><small>${L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過 ${gvSet.risk}%）`:`最多虧約 ${fmt(lots*L.per)} 元`}</small></div><div style="--vc:${col(act.live)}"><span>目前損益</span><b>${act.live==null?'—':sg(act.live)+' 點'}</b><small>${act.live==null||!lots?'未扣成本':`${lots} 口約 ${sg(act.live*10*lots)} 元`}</small></div></div>
+        <div class="ssub" style="margin-top:6px">${act.be?`<b style="color:#4fe0b5">${act.be_time} 已移保本</b>：停損移到進場價，之後最差打平，讓獲利跑到 13:44。`:`<b>保本觸發價 ${fmt(act.be_at)}</b>：價格跌到這裡（賺到 ${fmt(act.risk)} 點），停損就移到進場價 ${fmt(act.entry)}。`}13:44 前出清。</div>`}
     else{const left=Math.max(0,D.need-D.above),below=S.price<D.vwap,P=D.plan;
       h=`<div class="sbig" style="--sc:var(--amber)"><b>跳空日・等反彈失敗</b><span>VWAP ${fmt(D.vwap)}，現價 ${fmt(S.price)}（${below?'在 VWAP 之下':'在 VWAP 之上'}）</span></div>
         <div class="ssub">${D.above>=D.need?`<b style="color:#ff6b72">反彈已滿 ${D.need} 根</b>：只要一根 5 分 K 收盤跌回 VWAP 之下，就做空。`:`等價格反彈到 VWAP 之上並站穩：目前連續 <b>${D.above}</b>／${D.need} 根 5 分 K 收在 VWAP 之上${D.above?`，還差 ${left} 根`:''}。`}${tr.length>=3?'<br>今天已做滿 3 筆，不再進場。':''}</div>`;
       if(P&&tr.length<3){const L=gvLots(P.risk);
         h+=`<div class="eh3">預計點位${D.above>=D.need?'（條件已成立，等收盤跌破）':'（反彈滿 6 根後才生效，點位會隨盤中更新）'}</div>
-        <div class="eplan"><div><span>進場：5 分 K 收盤跌破</span><b>${fmt(P.entry)}</b><small>VWAP，做空</small></div><div style="--vc:#ff6b72"><span>停損：反彈高點</span><b>${fmt(P.stop)}</b><small>${fmt(P.risk)} 點</small></div><div><span>建議口數</span><b>${L.n||'—'}</b><small>${L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過 ${gvSet.risk}%）`:`最多虧約 ${fmt(L.n*L.per)} 元`}</small></div><div><span>出場</span><b>13:44</b><small>收盤前出清</small></div></div>`}}
+        <div class="eplan"><div><span>進場：5 分 K 收盤跌破</span><b>${fmt(P.entry)}</b><small>VWAP，做空</small></div><div style="--vc:#ff6b72"><span>停損：${P.capped?'上限 0.3%':'反彈高點'}</span><b>${fmt(P.stop)}</b><small>${fmt(P.risk)} 點${P.capped?`（反彈高點 ${fmt(P.bounce_hi)} 太遠）`:''}</small></div><div><span>建議口數</span><b>${L.n||'—'}</b><small>${L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過 ${gvSet.risk}%）`:`最多虧約 ${fmt(L.n*L.per)} 元`}</small></div><div><span>保本觸發價</span><b>${fmt(P.be_at)}</b><small>跌到這裡停損移到進場價</small></div></div>`}}
     const done=tr.filter(t=>t.pnl!=null);
-    if(done.length)h+=`<div class="ssub" style="margin-top:8px">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?'停損':'收盤'} ${fmt(t.exit)}，<b style="color:${col(t.pnl)}">${sg(t.pnl)} 點</b>`).join('；')}</div>`;
+    if(done.length)h+=`<div class="ssub" style="margin-top:8px">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?(t.be?'保本出場':'停損'):'收盤'} ${fmt(t.exit)}，<b style="color:${col(t.pnl)}">${sg(t.pnl)} 點</b>`).join('；')}</div>`;
   }
   const RG=G.regime;
-  if(RG){const lv={low:['低波動','#8fb4ff'],mid:['中波動','#f2bd5a'],high:['高波動','#ff6b72']}[RG.level],B0=G.backtest.by_regime[RG.level];
+  if(RG){const lv=RG.extreme?['極高波動','#ff6b72']:{low:['低波動','#8fb4ff'],mid:['中波動','#f2bd5a'],high:['高波動','#ff6b72']}[RG.level],B0=G.backtest.by_regime[RG.extreme?'extreme':RG.level];
     h=`<div class="rgc" style="margin:0 0 10px"><span style="--cc:${lv[1]}">波動環境<i>${lv[0]}</i></span><span>近 20 日平均日振幅 <b>${RG.vol20.toFixed(2)}%</b>（低 ≤${RG.lo}%、高 ≥${RG.hi}%）</span><span>5 年回測此環境：${B0.n} 筆・勝率 ${B0.win}%・平均每筆 ${B0.avg>0?'+':''}${B0.avg} 點</span></div>`
-      +(RG.ok?'':`<div class="ewarn"><b>低波動：優勢不足，建議不做。</b>5 年回測在低波動時平均每筆約 −1 點、勝率 38%；下方訊號僅供參考。</div>`)+h}
+      +(RG.ok?'':`<div class="ewarn"><b>低波動：優勢不足，建議不做。</b>5 年回測在低波動時平均每筆約 −3 點、勝率 34%；下方訊號僅供參考。</div>`)
+      +`<div class="ssub" style="margin:-4px 0 10px">出場方式（大賺小賠）：浮盈達到停損距離後<b>移保本</b>${RG.extreme?'；<b>極高波動時停損上限 0.3%</b>（反彈高點太遠就用上限，約 '+fmt(Math.round(S.price*0.003))+' 點），賠小、讓賺的單抱到收盤':''}。</div>`+h}
   el.innerHTML=h;
   gvDraw(G.r1?G.day:null);
   const B=G.backtest,Lv=G.live_stats;
   const F=B.filtered,BY=B.by_year;
-  $('#gvStat').innerHTML=`5 年回測（${B.from}～${B.to}）：${B.n} 筆，勝率 ${B.win_pct}%，平均每筆 +${B.avg} 點，最大回落 ${fmt(B.mdd)} 點；<b>排除低波動後 ${F.n} 筆、勝率 ${F.win}%、平均每筆 +${F.avg} 點</b>。每筆：2022 +${BY[2022]}、2023 +${BY[2023]}、2024 +${BY[2024]}、2025 +${BY[2025]}、2026 +${BY[2026]}（2022–2023 是策略找出來之後才驗證的樣本外年份，優勢明顯較弱）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
-  $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${(G.history||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`;
+  $('#gvStat').innerHTML=`5 年回測（${B.from}～${B.to}，移保本＋極高波動停損上限）：${B.n} 筆，勝率 ${B.win_pct}%，<b>平均賺 +${B.avg_win}／平均賠 ${B.avg_loss} 點（賺賠比 ${(B.avg_win/-B.avg_loss).toFixed(1)}）</b>，平均每筆 +${B.avg} 點，最大回落 ${fmt(B.mdd)} 點；排除低波動後 ${F.n} 筆、平均每筆 +${F.avg} 點。每筆：2022 +${BY[2022]}、2023 +${BY[2023]}、2024 +${BY[2024]}、2025 +${BY[2025]}、2026 +${BY[2026]}。比起舊版（停損在反彈高點、不移保本：平均賠 ${B.old.avg_loss}、最大回落 ${fmt(B.old.mdd)}），賠得少、回落小，但平均每筆略少（${B.old.avg} → ${B.avg}）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
+  $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${(G.history||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.init_stop??x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?(x.be?'保本':'停損'):'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`;
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.gvset'))return;
   $('#gvCap').value=gvSet.cap;$('#gvRisk').value=gvSet.risk;$('#gvMax').value=gvSet.max;
 }
