@@ -572,8 +572,9 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       2. 等反彈：價格連續 6 根 5 分 K（30 分鐘）收在當盤 VWAP（成交量加權平均價）之上。<br>
       3. 進場：5 分 K 收盤跌回 VWAP 之下，下一分鐘開盤做空。<br>
       4. 停損：這段反彈（含訊號那根）的最高點。不設目標，13:44 前出清。同時只持有一筆，每天最多 3 筆。<br>
-      回測用 2023-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 也都三年都賺。<br>
-      注意：這是在「跳空日做空」之上再多挑一層，仍可能有運氣成分；2026 年的大波動貢獻了一半以上的獲利，2024 年每筆只有 +26 點；一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div></details>
+      5. 波動環境：近 20 個日盤平均日振幅 ≤0.99% 為低波動，建議不做；≥1.21% 為高波動，是這個策略最有效的環境。<br>
+      回測用 2021-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 結果都差不多。<br>
+      注意：獲利大多來自高波動時期（2025–2026）；2022–2023 這兩年每筆只有 +4～+10 點，平靜的市場幾乎沒有優勢。一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div></details>
   </section>
 </section>
 
@@ -1029,6 +1030,7 @@ function fcard(r,F){
     <div class="pbar"><i style="left:${c.p*100}%"></i></div><div class="pscale"><span>跌</span><span>50%</span><span>漲</span></div>
     ${live}
     <div class="fsub" style="--lc:${wi?'var(--muted)':LC[it.label]}"><span>盤中走勢（收 vs 開）</span><span><b>${it.label}</b> ${pfF(it.p)}${wi?'<span class="tg late" style="margin-left:6px">回測不準</span>':''}</span></div>
+    <div class="ssub" style="margin-top:4px">盤中走勢的預測接近擲硬幣（5 年樣本外約 50%，換成機器學習模型也一樣），僅供參考，不要當進場依據。</div>
     <details class="xp"><summary>主要依據</summary><div class="drv">${drv}</div></details></div>`;
 }
 function renderForecast(){
@@ -1276,10 +1278,15 @@ function renderGapVwap(){
     const done=tr.filter(t=>t.pnl!=null);
     if(done.length)h+=`<div class="ssub" style="margin-top:8px">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?'停損':'收盤'} ${fmt(t.exit)}，<b style="color:${col(t.pnl)}">${sg(t.pnl)} 點</b>`).join('；')}</div>`;
   }
+  const RG=G.regime;
+  if(RG){const lv={low:['低波動','#8fb4ff'],mid:['中波動','#f2bd5a'],high:['高波動','#ff6b72']}[RG.level],B0=G.backtest.by_regime[RG.level];
+    h=`<div class="rgc" style="margin:0 0 10px"><span style="--cc:${lv[1]}">波動環境<i>${lv[0]}</i></span><span>近 20 日平均日振幅 <b>${RG.vol20.toFixed(2)}%</b>（低 ≤${RG.lo}%、高 ≥${RG.hi}%）</span><span>5 年回測此環境：${B0.n} 筆・勝率 ${B0.win}%・平均每筆 ${B0.avg>0?'+':''}${B0.avg} 點</span></div>`
+      +(RG.ok?'':`<div class="ewarn"><b>低波動：優勢不足，建議不做。</b>5 年回測在低波動時平均每筆約 −1 點、勝率 38%；下方訊號僅供參考。</div>`)+h}
   el.innerHTML=h;
   gvDraw(G.r1?G.day:null);
   const B=G.backtest,Lv=G.live_stats;
-  $('#gvStat').innerHTML=`3 年回測（2024～2026）：${B.n} 筆，勝率 ${B.win_pct}%，平均每筆 <b>+${B.avg} 點</b>，最大回落 ${fmt(B.mdd)} 點；每筆 2024 +${B.by_year[2024]}、2025 +${B.by_year[2025]}、2026 +${B.by_year[2026]}。以本金 ${fmt(B.equity.start)}、每筆風險 1% 模擬：→ ${fmt(B.equity.end)}（<b>+${B.equity.pct}%</b>，最大回落 ${B.equity.mdd_pct}%）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
+  const F=B.filtered,BY=B.by_year;
+  $('#gvStat').innerHTML=`5 年回測（${B.from}～${B.to}）：${B.n} 筆，勝率 ${B.win_pct}%，平均每筆 +${B.avg} 點，最大回落 ${fmt(B.mdd)} 點；<b>排除低波動後 ${F.n} 筆、勝率 ${F.win}%、平均每筆 +${F.avg} 點</b>。每筆：2022 +${BY[2022]}、2023 +${BY[2023]}、2024 +${BY[2024]}、2025 +${BY[2025]}、2026 +${BY[2026]}（2022–2023 是策略找出來之後才驗證的樣本外年份，優勢明顯較弱）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
   $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${(G.history||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`;
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.gvset'))return;
   $('#gvCap').value=gvSet.cap;$('#gvRisk').value=gvSet.risk;$('#gvMax').value=gvSet.max;

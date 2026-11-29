@@ -256,7 +256,7 @@ function rebuild(contract, code) {
   } catch (e) { log('夜盤追蹤錯誤：', e.message); }
   let gap = null;
   let gapv = null;
-  try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap); } catch (e) { log('跳空訊號錯誤：', e.message); }
+  try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap, predictor.hist); } catch (e) { log('跳空訊號錯誤：', e.message); }
   const snapshots = [];
   for (let i = closedN - 1; i >= Math.max(0, closedN - 30); i--) snapshots.push(snapshotOf(bars30, bars1, i, contract));
 
