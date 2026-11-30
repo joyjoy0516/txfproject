@@ -408,6 +408,7 @@ await fs.mkdir(DATA, { recursive: true });
 // （原本誤放在 saveLive() 裡，每分鐘重複執行並疊加定時器）
 await predictor.load();
 await nightTracker.load();
+await nightTracker.loadLong();
 await chipTracker.load();
 await newsTracker.load();
 await gapSignal.load();

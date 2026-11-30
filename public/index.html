@@ -1093,7 +1093,7 @@ const hitMark=h=>h==null?'':h?'<span class="ok1">✓</span>':'<span class="ok0">
 function setPsub(v){psub=v;$$('#pseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===v));$$('.psub').forEach(x=>x.classList.toggle('on',x.dataset.psub===v))}
 function renderNight(){
   const N=S.night;
-  if(!N||!N.current){$('#nBody').innerHTML='<div class="fwait">正在下載近 30 個交易日的逐筆資料並回測…</div>';return}
+  if(!N||!N.current){$('#nBody').innerHTML='<div class="fwait">正在準備夜盤資料…</div>';return}
   const c=N.current,st=N.stats,sd=c.sdate,nx=addDay(sd);
   $('#nT').textContent=`${md(sd)} 夜盤`;
   $('#nSt').innerHTML=c.in_progress?'<b style="color:var(--green)">● 進行中</b>・每小時更新':c.final?`已收盤（${+nx.slice(5,7)}/${+nx.slice(8,10)} 05:00）`:'—';
@@ -1120,7 +1120,8 @@ function renderNight(){
     return `<tr><td>${md(r.sdate)}${late?' <span class="tg late">補算</span>':''}</td><td>${res(r.final?.chg,r.final?.up,r.final?.close)}</td><td class="hm">${cell(m['20:00'])}</td><td>${cell(m['22:00'])}</td><td class="hm">${cell(m['23:00'])}</td><td>${cell(m['00:00'])}</td><td class="hm">${cell(m['02:00'])}</td></tr>`});
   else rows=N.bt_records.map(r=>{const m=Object.fromEntries(r.cps.map(x=>[x.t,x]));return `<tr><td>${md(r.sdate)}</td><td>${res(r.chg,r.up,r.close)}</td><td class="hm">${cell(m['20:00'])}</td><td>${cell(m['22:00'])}</td><td class="hm">${cell(m['23:00'])}</td><td>${cell(m['00:00'])}</td><td class="hm">${cell(m['02:00'])}</td></tr>`});
   $('#nRows').innerHTML=rows.join('')||'<tr><td colspan="7" style="text-align:left;color:var(--muted)">實盤紀錄會從今晚開始累積</td></tr>';
-  $('#nNote').innerHTML=`回測：${md(st.from)}～${md(st.to)} 共 <b>${st.nights}</b> 個夜盤（期交所逐筆資料只保留約 30 個交易日，之後會每天累積）。對照組「每晚都猜${st.base_up>=.5?'收紅':'收黑'}」命中 ${Math.round(st.baseline*100)}%，綠色＝明顯高於對照組。實盤命中（不含補算）：${N.live_score.n?`${N.live_score.hit}/${N.live_score.n}`:'尚無'}。「收紅／收黑」＝夜盤收盤高於／低於早盤收盤。`;
+  const TR=st.trade||[],tr=t=>TR.find(x=>x.t===t);
+  $('#nNote').innerHTML=`回測：${md(st.from)}～${md(st.to)} 共 <b>${fmt(st.nights)}</b> 個夜盤（${st.source==='5y'?'5 年 1 分 K，用網站同一套方法':'近 30 個交易日'}）。對照組「每晚都猜${st.base_up>=.5?'收紅':'收黑'}」命中 ${Math.round(st.baseline*100)}%，綠色＝明顯高於對照組。實盤命中（不含補算）：${N.live_score.n?`${N.live_score.hit}/${N.live_score.n}`:'尚無'}。「收紅／收黑」＝夜盤收盤高於／低於早盤收盤。${TR.length?`<br><b style="color:var(--amber)">注意：越晚越準，是因為大部分漲跌在判斷當下已經發生。</b>照判斷方向進場、抱到 05:00 收盤，剩下那段走勢只猜對約 ${Math.round(Math.min(...TR.map(x=>x.acc))*100)}～${Math.round(Math.max(...TR.map(x=>x.acc))*100)}%，扣 4 點成本後平均每筆 ${tr('18:00')?`18:00 ${tr('18:00').avg>0?'+':''}${tr('18:00').avg}、`:''}${tr('22:00')?`22:00 ${tr('22:00').avg>0?'+':''}${tr('22:00').avg}、`:''}${tr('00:00')?`00:00 ${tr('00:00').avg>0?'+':''}${tr('00:00').avg} 點`:''}，沒有交易優勢；只能當「目前的領先能不能守住」的參考，不是進場訊號。`:''}`;
 }
 
 // ---------- 行情判斷 ----------
