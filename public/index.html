@@ -5,7 +5,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:radial-gradient(circle at 70% -10%,#173129 0,transparent 35%),var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.wrap{max-width:1120px;margin:auto;padding:0 22px}
+.wrap{max-width:1440px;margin:auto;padding:0 28px}
 
 /* ---------- 頂部：價格＋摘要（固定） ---------- */
 .top{position:sticky;top:0;z-index:20;background:#0b1017e6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
@@ -439,6 +439,11 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 .vixtip{position:absolute;pointer-events:none;background:#0b1017f0;border:1px solid #34404d;border-radius:8px;padding:5px 9px;font:600 .72rem ui-monospace,monospace;color:var(--ink);white-space:nowrap;transform:translate(-50%,-110%)}
 .vixhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
 .vixhead h3{margin:0;font-size:.9rem}
+.tabar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px;font-size:.74rem;color:var(--muted)}
+.tabar button{background:#111922;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.74rem;padding:4px 11px;cursor:pointer}
+.tabar button[aria-pressed="true"]{border-color:#77a8ff;color:var(--ink);background:#77a8ff1f}
+.talist{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:.72rem;color:var(--muted)}.talist b{color:#c9d5d1}
+@media(max-width:720px){.talist{grid-template-columns:1fr}}
 .vixkey{display:flex;gap:12px;flex-wrap:wrap;font-size:.66rem;color:var(--muted);margin-top:6px}
 .vixkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 @media(max-width:980px){.mgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr)}}
@@ -531,6 +536,8 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="panel">
       <div class="meta" id="contractMeta">—</div>
       <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與壓力支撐"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div>
+      <div class="tabar" id="taBar"><span>技術名詞：</span><button data-ta="ma">均線 MA5／MA20</button><button data-ta="cross">黃金／死亡交叉</button><button data-ta="kd">KD 交叉</button><button data-ta="engulf">吞噬</button><button data-ta="break">突破／跌破</button><button data-ta="wick">長影線</button></div>
+      <details class="xp"><summary>技術名詞說明與回測</summary><div id="taNote"></div></details>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
     </div>
     <div class="panel" id="rgPanel" style="margin-top:16px">
@@ -727,7 +734,7 @@ let psub=null,nFilter='live',sub='trans',tFilter='all',tAll=false,hAll=false,fFi
 // ---------- K 線圖（依容器寬度繪製，手機字級不縮小） ----------
 function drawChart(bars,d,curPrice,forming){
   const s=$('#chart'),box=$('#chartBox');
-  const W=Math.max(300,Math.round(box.clientWidth||760)),mob=W<560,H=mob?Math.round(Math.min(300,Math.max(230,W*.72))):330;
+  const W=Math.max(300,Math.round(box.clientWidth||760)),mob=W<560,H=mob?Math.round(Math.min(320,Math.max(240,W*.75))):Math.round(Math.min(520,Math.max(360,W*.36)));
   const p={l:4,r:mob?52:58,t:12,b:22};
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bmn=S.bar_min||1,n=mob?(bmn>=15?36:48):(bmn>=15?64:90);
@@ -757,11 +764,67 @@ function drawChart(bars,d,curPrice,forming){
     if(t.up){const yb=Math.min(y(q.l)+12,H-p.b-2);mk.push([q.t,xx,yb+2]);z+=`<g class="tmk${sel}" data-bar="${q.t}" tabindex="0" role="button" aria-label="${lab}"><circle cx="${xx}" cy="${yb-2}" r="13" fill="transparent"/><path d="M${xx} ${yb-6} l5 8 h-10z" fill="${c}"/></g>`}
     else{const yt=Math.max(y(q.h)-12,p.t+2);mk.push([q.t,xx,yt-2]);z+=`<g class="tmk${sel}" data-bar="${q.t}" tabindex="0" role="button" aria-label="${lab}"><circle cx="${xx}" cy="${yt+2}" r="13" fill="transparent"/><path d="M${xx} ${yt+6} l5 -8 h-10z" fill="${c}"/></g>`}});
   tMarks={W,H,list:mk};
+  if(taInit().size){
+    const full=forming?bars.slice(0,-1):bars,TA=taDetect(full),off=bars.length-b.length;
+    if(taOn.has('ma'))[['m5','#f2bd5a'],['m20','#77a8ff']].forEach(([k,col])=>{const pts=b.map((q,i)=>{const v=TA[k][off+i];return v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`}).filter(Boolean);if(pts.length>1)z+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="1.3" stroke-opacity=".85"/>`});
+    const fs=mob?9:10.5;
+    for(const o of TA.out){const i=o.i-off;if(i<0||i>=b.length)continue;const q=b[i],tg=o.tags.filter(([nm])=>taOn.has(TA_GROUP[nm]));if(!tg.length)continue;
+      let upN=0,dnN=0;
+      for(const [nm,dir] of tg){const col=dir>0?'#4fe0b5':'#ff6b72',xx=Math.min(Math.max(x(i),22),W-p.r-22);
+        const yy=dir>0?Math.min(y(q.l)+27+dnN++*(fs+3),H-p.b-3):Math.max(y(q.h)-21-upN++*(fs+3),p.t+fs);
+        z+=`<text x="${xx}" y="${yy}" fill="${col}" font-size="${fs}" font-weight="650" text-anchor="middle" paint-order="stroke" stroke="#0b1118" stroke-width="3">${nm}</text>`}}
+  }
   const yy=y(curPrice);
   z+=`<line x1="${p.l}" y1="${yy}" x2="${W-p.r}" y2="${yy}" stroke="#edf4f1" stroke-opacity=".5"/><rect x="${W-p.r+2}" y="${yy-9}" width="${p.r-4}" height="18" rx="4" fill="#edf4f1"/><text x="${W-p.r/2+1}" y="${yy+4}" fill="#080b10" font-size="10.5" font-weight="700" text-anchor="middle">${fmt(curPrice)}</text>`;
   s.innerHTML=z;
   tPopPlace();
 }
+
+
+// ---------- 常用技術分析名詞（research/ta_patterns.mjs，同一套判斷） ----------
+function taDetect(b) {
+  const n = b.length, c = b.map((x) => x.c), ma = (k, i) => { if (i < k - 1) return null; let s = 0; for (let j = i - k + 1; j <= i; j++) s += c[j]; return s / k; };
+  const m5 = c.map((_, i) => ma(5, i)), m20 = c.map((_, i) => ma(20, i));
+  const K = [], D = []; let k = 50, d = 50;
+  for (let i = 0; i < n; i++) { const lo = Math.min(...b.slice(Math.max(0, i - 8), i + 1).map((x) => x.l)), hi = Math.max(...b.slice(Math.max(0, i - 8), i + 1).map((x) => x.h)); const rsv = hi > lo ? (c[i] - lo) / (hi - lo) * 100 : 50; k = k * 2 / 3 + rsv / 3; d = d * 2 / 3 + k / 3; K.push(k); D.push(d); }
+  const out = [];
+  for (let i = 1; i < n; i++) {
+    const q = b[i], p = b[i - 1], tags = [], same = p.session === q.session && p.t.slice(0, 10) >= '';
+    const rngs = b.slice(Math.max(0, i - 14), i).map((x) => x.h - x.l), avgR = rngs.length ? rngs.reduce((a, x) => a + x, 0) / rngs.length : q.h - q.l;
+    const bodies = b.slice(Math.max(0, i - 14), i).map((x) => Math.abs(x.c - x.o)), avgB = bodies.length ? bodies.reduce((a, x) => a + x, 0) / bodies.length : 1;
+    if (m5[i] != null && m20[i] != null && m5[i - 1] != null && m20[i - 1] != null) {
+      if (m5[i - 1] <= m20[i - 1] && m5[i] > m20[i]) tags.push(['黃金交叉', 1]);
+      if (m5[i - 1] >= m20[i - 1] && m5[i] < m20[i]) tags.push(['死亡交叉', -1]);
+    }
+    if (i >= 9) {
+      if (K[i - 1] <= D[i - 1] && K[i] > D[i] && K[i] < 25) tags.push(['KD低檔金叉', 1]);
+      if (K[i - 1] >= D[i - 1] && K[i] < D[i] && K[i] > 75) tags.push(['KD高檔死叉', -1]);
+    }
+    const body = Math.abs(q.c - q.o), pb = Math.abs(p.c - p.o);
+    if (q.c > q.o && p.c < p.o && q.c >= p.o && q.o <= p.c && body >= avgB * 1.2 && pb > 0) tags.push(['多頭吞噬', 1]);
+    if (q.c < q.o && p.c > p.o && q.c <= p.o && q.o >= p.c && body >= avgB * 1.2 && pb > 0) tags.push(['空頭吞噬', -1]);
+    if (i >= 21) {
+      const h20 = Math.max(...b.slice(i - 20, i).map((x) => x.h)), l20 = Math.min(...b.slice(i - 20, i).map((x) => x.l));
+      const ph20 = Math.max(...b.slice(i - 21, i - 1).map((x) => x.h)), pl20 = Math.min(...b.slice(i - 21, i - 1).map((x) => x.l));
+      if (q.c > h20 && !(p.c > ph20)) tags.push(['突破前高', 1]);
+      if (q.c < l20 && !(p.c < pl20)) tags.push(['跌破前低', -1]);
+    }
+    const rg = q.h - q.l, up = q.h - Math.max(q.o, q.c), dn = Math.min(q.o, q.c) - q.l;
+    if (rg >= avgR * 1.3 && up >= rg * 0.6) tags.push(['長上影線', -1]);
+    if (rg >= avgR * 1.3 && dn >= rg * 0.6) tags.push(['長下影線', 1]);
+    if (tags.length) out.push({ i, t: q.t, tags });
+  }
+  return { out, m5, m20 };
+}
+
+const TA_GROUP={'黃金交叉':'cross','死亡交叉':'cross','KD低檔金叉':'kd','KD高檔死叉':'kd','多頭吞噬':'engulf','空頭吞噬':'engulf','突破前高':'break','跌破前低':'break','長上影線':'wick','長下影線':'wick'};
+const TA_BT={"黃金交叉": {"n": 8368, "acc30": 48.9}, "死亡交叉": {"n": 8367, "acc30": 45.7}, "KD低檔金叉": {"n": 3499, "acc30": 51.3}, "KD高檔死叉": {"n": 5205, "acc30": 47.2}, "多頭吞噬": {"n": 10451, "acc30": 49.6}, "空頭吞噬": {"n": 10372, "acc30": 46.4}, "突破前高": {"n": 10552, "acc30": 48.6}, "跌破前低": {"n": 8850, "acc30": 45.7}, "長上影線": {"n": 2727, "acc30": 48.1}, "長下影線": {"n": 3558, "acc30": 48.8}};
+const TA_DESC={'黃金交叉':'短均線（MA5）由下往上穿過長均線（MA20），傳統解讀偏多','死亡交叉':'MA5 由上往下穿過 MA20，傳統解讀偏空','KD低檔金叉':'KD 指標在 25 以下（超賣區）K 線往上穿過 D 線，傳統解讀反彈','KD高檔死叉':'KD 在 75 以上（超買區）K 線往下穿過 D 線，傳統解讀回檔','多頭吞噬':'紅 K 實體完全包住前一根黑 K，傳統解讀止跌轉強','空頭吞噬':'黑 K 實體完全包住前一根紅 K，傳統解讀轉弱','突破前高':'收盤突破前 20 根 K 棒的最高點，傳統解讀轉強','跌破前低':'收盤跌破前 20 根 K 棒的最低點，傳統解讀轉弱','長上影線':'上影線占整根 60% 以上且振幅偏大，代表上方賣壓','長下影線':'下影線占整根 60% 以上且振幅偏大，代表下方有買盤'};
+const TA_BULL=['黃金交叉','KD低檔金叉','多頭吞噬','突破前高','長下影線'];
+let taOn=null;const taInit=()=>taOn||(taOn=new Set(((typeof store!=='undefined'&&store.get('ta.on'))||'ma,cross').split(',').filter(Boolean)));
+function taUI(){taInit();$$('#taBar button').forEach(b=>b.setAttribute('aria-pressed',taOn.has(b.dataset.ta)?'true':'false'));
+  const el=$('#taNote');if(el&&!el.dataset.done){el.dataset.done=1;el.innerHTML=`<div class="talist">${Object.keys(TA_DESC).map(k=>`<div><b style="color:${TA_BULL.includes(k)?'#4fe0b5':'#ff6b72'}">${k}</b>：${TA_DESC[k]}。5 年回測 ${fmt(TA_BT[k].n)} 次，30 分鐘後照傳統解讀方向走 ${TA_BT[k].acc30}%</div>`).join('')}</div><div class="ssub" style="margin-top:8px">回測：2021/12～2026/11 台指期 5 分 K，約 27.5 萬根。<b style="color:var(--amber)">每個名詞照傳統解讀的方向走只有 46～51%，跟丟銅板差不多，</b>只用來幫你看懂盤面，不要單獨當進場依據。名詞在 K 棒收盤後才確認，形成中的 K 棒不標。均線：黃線 MA5、藍線 MA20。</div>`}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#taBar button');if(!b)return;taInit();const k=b.dataset.ta;taOn.has(k)?taOn.delete(k):taOn.add(k);store.set('ta.on',[...taOn].join(','));taUI();render()});
 
 // ---------- K 線箭頭：點擊看轉換詳情 ----------
 let tSel=null,tMarks={W:760,H:330,list:[]};
@@ -1467,7 +1530,7 @@ function render(){
     const bar=isLive?S.bar:{h:d.high,l:d.low,v:d.volume};
     $('#barHigh').textContent=fmt(bar.h);$('#barLow').textContent=fmt(bar.l);$('#barVolume').textContent=fmt(bar.v);$('#atr').textContent=fmt(d.atr);
     renderLadder(d,price);renderRegime(price);const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
-    drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
+    drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
   else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
   else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
