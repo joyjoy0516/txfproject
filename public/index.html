@@ -627,7 +627,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <section class="panel">
     <div class="fhead"><h2 id="fcT">早盤判斷</h2><div class="st" id="fcSt"></div></div>
     <div class="fcards" id="fcCards" style="grid-template-columns:minmax(0,560px)"></div>
-    <details class="xp"><summary>怎麼看</summary><div>開盤前更新＝前一日盤收盤後，再加入當晚夜盤（15:00–05:00）的結果，在早盤 08:45 開盤前定案的判斷。「對昨收」＝早盤（08:45–13:45）收盤比前一個日盤收盤高或低，就是一般說的漲跌；「盤中走勢」＝早盤收盤比開盤高或低。漲機率 55% 以上判「偏漲」、45% 以下判「偏跌」，中間為「方向不明」，方向不明不計入命中率。<br>回測方式：只用「當時已知」的資料訓練，每 10 個交易日重新訓練一次，逐日往後預測（walk-forward），不偷看未來。「每天猜同一邊」是最簡單的對照組，命中率要明顯高於它才算有用；「有把握時」只算漲機率 ≥55% 或 ≤45% 的日子。<br>前一日收盤時就做的判斷（不含夜盤）回測只有約 53%，接近擲硬幣，所以不列出。</div></details>
+    <details class="xp"><summary>怎麼看</summary><div>開盤前更新＝前一日盤收盤後，再加入當晚夜盤（15:00–05:00）的結果，在早盤 08:45 開盤前定案的判斷。「對昨收」＝早盤（08:45–13:45）收盤比前一個日盤收盤高或低，就是一般說的漲跌；「盤中走勢」＝早盤收盤比開盤高或低。漲機率 55% 以上判「偏漲」、45% 以下判「偏跌」，中間為「方向不明」，方向不明不計入命中率。<br>回測方式：只用「當時已知」的資料訓練，每 10 個交易日重新訓練一次，逐日往後預測（walk-forward），不偷看未來。「每天猜同一邊」是最簡單的對照組，命中率要明顯高於它才算有用；「有把握時」只算漲機率 ≥55% 或 ≤45% 的日子。<br>前一日收盤時就做的判斷（不含夜盤）回測只有約 53%，接近擲硬幣，所以不列出。<br><span id="fHowBt"></span></div></details>
   </section>
   </div>
   <div class="psub" data-psub="night">
@@ -636,7 +636,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div id="nBody"></div>
     <div class="ptitle" style="margin-top:16px"><h2 style="font-size:.9rem">每小時判斷</h2><span class="hint">格內最下方＝該時點的回測命中率</span></div>
     <div class="ncp" id="nCp"></div>
-    <details class="xp"><summary>怎麼看</summary><div>判斷的是「夜盤 05:00 收盤會高於還是低於早盤收盤」。方向＝夜盤目前對早盤收盤是漲還是跌；機率＝依剩餘時間通常還會波動多大，算出這個領先守到收盤的可能性，不假設後面往哪邊走。所以越接近收盤越準；美股開盤前後（約 22:00–00:00）波動最大，判斷最容易翻轉。13:45 早盤收盤時就判斷夜盤，回測只有 54%（比每晚猜同一邊還差），所以不提供。</div></details>
+    <details class="xp"><summary>怎麼看</summary><div>判斷的是「夜盤 05:00 收盤會高於還是低於早盤收盤」。方向＝夜盤目前對早盤收盤是漲還是跌；機率＝依剩餘時間通常還會波動多大，算出這個領先守到收盤的可能性，不假設後面往哪邊走。所以越接近收盤越準；美股開盤前後（約 22:00–00:00）波動最大，判斷最容易翻轉。13:45 早盤收盤時就判斷夜盤，回測只有 54%（比每晚猜同一邊還差），所以不提供。<br><span id="nHowBt"></span></div></details>
   </section>
   <section class="panel"><div class="tbar"><h2 style="margin:0;font-size:1rem">夜盤紀錄</h2><div class="seg" id="nseg"><button data-f="live" aria-pressed="true">實盤</button><button data-f="bt" aria-pressed="false">回測</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>夜盤</th><th>收盤結果</th><th class="hm">20:00</th><th>22:00</th><th class="hm">23:00</th><th>00:00</th><th class="hm">02:00</th></tr></thead><tbody id="nRows"></tbody></table></div>
@@ -1347,6 +1347,13 @@ function checkAlerts(){
   }
 }
 
+function howBt(){
+  const N=S.night&&S.night.stats,F=S.forecast&&S.forecast.stats,y=d=>d?`${d.slice(0,4)}/${+d.slice(5,7)}/${+d.slice(8,10)}`:'—';
+  if(N)$('#nHowBt').innerHTML=`<b>回測資料：</b>${y(N.from)}～${y(N.to)}，共 ${fmt(N.nights)} 個夜盤（${N.source==='5y'?'約 5 年的 1 分 K，用網站同一套方法逐夜補算':'近 30 個交易日'}）。每個格子下方的「回測 xx%」就是這段期間在該時間點的命中率。`;
+  const B=F&&(F.B_close||F.A_close),C=S.forecast&&S.forecast.current,NT=C&&((C.B&&C.B.close&&C.B.close.n_train)||(C.A&&C.A.close&&C.A.close.n_train));
+  if(B)$('#fHowBt').innerHTML=`<b>回測資料：</b>${y(B.from)}～${y(B.to)}，共 ${fmt(B.n)} 個交易日（約 ${Math.round(B.n/250*10)/10} 年）逐日預測；每次只用當時以前的日資料訓練${NT?`（約 ${fmt(NT)} 個交易日）`:''}。`;
+}
+
 function renderHour(){
   const R=S.hr,el=$('#hrBody');if(!R){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const C=R.current,E=R.err;
@@ -1462,7 +1469,7 @@ function render(){
     renderLadder(d,price);renderRegime(price);const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
-  else if(tab==='predict'){renderHour();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
+  else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
   else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
