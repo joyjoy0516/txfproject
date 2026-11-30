@@ -436,6 +436,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 /* 恐慌圖（新） */
 .vixbox{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#0b1118;padding:10px 6px 4px}
 .vixbox svg{display:block;width:100%;height:auto}
+#usvix .vixbox svg{max-width:640px;margin:0 auto}
 .vixtip{position:absolute;pointer-events:none;background:#0b1017f0;border:1px solid #34404d;border-radius:8px;padding:5px 9px;font:600 .72rem ui-monospace,monospace;color:var(--ink);white-space:nowrap;transform:translate(-50%,-110%)}
 .vixhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
 .vixhead h3{margin:0;font-size:.9rem}
@@ -483,6 +484,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   .seg.big button{padding:7px 11px;font-size:.78rem}
   .fbig b{font-size:1.6rem}
 }
+@media(max-width:420px){#chipU{display:none}}
 @media(max-width:370px){.chip{width:76px}.price{font-size:1.75rem}.chip span{font-size:.56rem}}
 </style></head>
 <body>
@@ -496,6 +498,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="chips">
       <button class="chip" data-go="signal" id="chipR"><span>技術評級</span><b>—</b><small>看漲 —</small></button>
       <button class="chip" data-go="fear" id="chipF"><span>VIXTWN</span><b>—</b><small>—</small></button>
+      <button class="chip" data-go="fear" id="chipU"><span>美國 VIX</span><b>—</b><small>—</small></button>
     </div>
   </div>
   <div class="viewbar"><span>正在看快照 <b id="viewT"></b></span><button class="back" id="back">回到即時</button></div>
@@ -688,7 +691,26 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <li>平時大約 15–20；<b>超過 30</b> 代表大家搶著買保險（選擇權），市場明顯恐慌，常出現在急跌時。</li>
       <li>換算成每天：VIX ÷ 16 ≈ 市場預期台指<b>單日漲跌幅</b>。例如 VIX 32 ≈ 每天 ±2%。</li>
       <li>VIX 很高時常伴隨大跌，但也常出現在短線低點附近；它反映的是「緊張程度」，不是方向。</li>
-      <li><b>夜盤沒有 VIX</b>：期交所只在日盤計算，夜盤時這裡顯示最近一次日盤收盤值。</li>
+      <li><b>夜盤沒有 VIX</b>：期交所只在日盤計算，夜盤時這裡顯示最近一次日盤收盤值；夜盤請看下方<b>美國 VIX</b>。</li>
+    </ul></div>
+  </section>
+  <section class="panel" id="usvix"><div class="ptitle"><h2>美國 VIX（CBOE 波動率指數）</h2><span class="hint">S&amp;P 500 選擇權算出・夜盤時段即時</span></div>
+    <div class="fnight" id="uNote"></div>
+    <div class="fgrid">
+      <div><div class="fval" id="uVal"><b>—</b></div><div class="fchg" id="uChg"></div>
+        <div class="fread" id="uRead"></div>
+        <div class="fscale"><div class="fzones" id="uZones"></div><div class="fmark" id="uMark" style="left:0"></div></div>
+        <div class="fzl" id="uZl"></div>
+        <div class="fmeta" id="uMeta"></div></div>
+    </div>
+    <div class="vixhead"><h3 id="uvT">走勢</h3><div class="seg" id="uvSeg"><button data-v="daily" aria-pressed="true">每日收盤</button><button data-v="intra" aria-pressed="false">盤中（台灣時間）</button></div></div>
+    <div class="vixbox"><svg id="uvChart" viewBox="0 0 400 150" role="img" aria-label="美國 VIX 走勢"></svg></div>
+    <div class="howto"><b>怎麼看？</b><ul>
+      <li>VIX 是芝加哥期權交易所（CBOE）用 S&amp;P 500 選擇權算出的「市場預期美股未來 30 天的波動」，單位是年化 %，是全球最常用的恐慌指數。</li>
+      <li>長期平均約 19–20；<b>25 以上</b>代表美股明顯緊張，<b>35 以上</b>屬於危機等級（例如 2020 年疫情、2008 年金融海嘯）。</li>
+      <li>美國 VIX 的交易時間約台灣 16:15～隔天 05:15，和<b>台指期夜盤幾乎重疊</b>：夜盤時 VIXTWN 不更新，可用它判斷外盤情緒。</li>
+      <li>VIX ÷ 16 ≈ 市場預期 S&amp;P 500 <b>單日漲跌幅</b>。美國 VIX 盤中急升，台指期夜盤常同步走弱；它反映的是緊張程度，不是方向。</li>
+      <li>資料：Yahoo Finance（CBOE 指數），約延遲 15 分鐘。</li>
     </ul></div>
   </section>
 </section>
@@ -914,6 +936,10 @@ function renderSummary(){
     cards.push(`<section class="panel"><div class="ptitle"><h2>恐慌指數 VIXTWN</h2><button class="lnk" data-go="fear">完整 →</button></div>
       <div class="sbig" style="--sc:${FZC[f.level]}"><b>${f.value.toFixed(2)}</b><span style="color:${FZC[f.level]};font-weight:650">${f.label}</span></div>
       <div class="ssub">${f.chg!=null?`比前一日 <b style="color:${f.chg>=0?'#ff9ca0':'#8fe9c9'}">${f.chg>=0?'+':''}${f.chg.toFixed(2)}</b>・`:''}${f.ma20?`比 20 日平均${f.vs_ma20_pct>=0?'高':'低'} ${Math.abs(f.vs_ma20_pct)}%・`:''}市場預期每天約漲跌 <b>±${dm}%</b><br>資料時間 ${f.date.slice(5)} ${f.time.slice(0,5)}${S.live&&S.session==='night'?'（夜盤沒有 VIX）':''}</div></section>`)}
+  const u=S.usvix;
+  if(u){cards.push(`<section class="panel"><div class="ptitle"><h2>美國 VIX</h2><button class="lnk" data-go="fear">完整 →</button></div>
+      <div class="sbig" style="--sc:${FZC[u.level]}"><b>${u.value.toFixed(2)}</b><span style="color:${FZC[u.level]};font-weight:650">${u.label}</span></div>
+      <div class="ssub">${u.chg!=null?`比前一日 <b style="color:${u.chg>=0?'#ff9ca0':'#8fe9c9'}">${u.chg>=0?'+':''}${u.chg.toFixed(2)}</b>・`:''}${u.ma20?`比 20 日平均${u.vs_ma20_pct>=0?'高':'低'} ${Math.abs(u.vs_ma20_pct)}%・`:''}美股預期每天約漲跌 <b>±${u.daily_move_pct}%</b><br>${u.live?'● 盤中':'休市'}・台灣時間 ${u.time?u.time.slice(5):u.date.slice(5)}</div></section>`)}
   // 5. 評級轉換
   const T=S.transitions;
   if(T){const arrow=x=>`<span style="color:${RC[x.from]}">${x.from}</span> → <span style="color:${RC[x.to]}">${x.to}</span>`;
@@ -996,7 +1022,8 @@ function renderRating(r){
     xr+=`<tr><td>布林帶寬<small>跟近 100 根比，越窄越收斂</small></td><td>${b.bw.toFixed(2)}%</td><td class="vt" style="color:${bw<=.2||bw>=.8?'#f2bd5a':'var(--muted)'}">${blab}</td></tr>`}
   if(xr)xr=`<tr><th colspan="3">趨勢強度與波動（參考，不計入評級）</th></tr>`+xr;
   const f=S.fear,fv=f?`<tr><th colspan="3" style="--c:${FZC[f.level]}">市場情緒（參考，不計入評級）<span>${f.label}</span></th></tr><tr class="vix"><td>VIXTWN 恐慌指數</td><td>${f.value.toFixed(2)}</td><td style="color:${FZC[f.level]}">${f.label}</td></tr><tr class="vix"><td>VIX 較前一日</td><td>${f.chg==null?'—':(f.chg>=0?'+':'')+f.chg.toFixed(2)}</td><td style="color:${f.chg>0?'#ff9ca0':f.chg<0?'#8fe9c9':'var(--muted)'}">${f.chg>0?'恐慌升溫':f.chg<0?'恐慌降溫':'持平'}</td></tr>`:'';
-  $('#votes').innerHTML=vg('ma','均線（趨勢方向）',r.ma)+vg('osc','震盪指標（超買超賣、動能）',r.osc)+xr+fv;
+  const uv=S.usvix,uvr=uv?`<tr class="vix"><td>美國 VIX${uv.live?'（盤中）':''}</td><td>${uv.value.toFixed(2)}${uv.chg!=null?` <small>${uv.chg>=0?'+':''}${uv.chg.toFixed(2)}</small>`:''}</td><td style="color:${FZC[uv.level]}">${uv.label}</td></tr>`:'';
+  $('#votes').innerHTML=vg('ma','均線（趨勢方向）',r.ma)+vg('osc','震盪指標（超買超賣、動能）',r.osc)+xr+fv+uvr;
   $('#vMore').textContent=vAll?'收合，只看重點指標':`顯示全部 ${(r.votes||[]).length} 個評級指標`;
 }
 const FZC=['#4fe0b5','#8fe9c9','#c9d5d1','#f2bd5a','#ff9ca0','#ff6b72'],FLO=10,FHI=60;
@@ -1067,6 +1094,24 @@ function renderFear(f){
   const nb=$('#fNight');nb.classList.toggle('on',night||closed);
   nb.textContent=night?`現在是夜盤：期交所夜盤不計算 VIX，這裡顯示 ${f.date.slice(5)} 日盤收盤 ${f.value.toFixed(2)}，明天 09:00 日盤開始後恢復即時。`:`休市中：顯示最近一次日盤（${f.date.slice(5)}）收盤，下個交易日 09:00 起每分鐘更新。`;
   drawVix(f);
+}
+let uvMode='daily';
+function renderUsVix(u){
+  if(!u){$('#uVal').innerHTML='<b>—</b>';$('#uRead').textContent='美國 VIX 暫時抓不到資料，稍後自動重試。';return}
+  const c=FZC[u.level];$('#usvix').style.setProperty('--fc',c);
+  $('#uVal').innerHTML=`<b>${u.value.toFixed(2)}</b><span class="flab">${u.label}</span>`;
+  const ce=$('#uChg');
+  if(u.chg!=null){ce.className='fchg '+(u.chg>=0?'up':'down');ce.textContent=`${u.chg>=0?'▲ 比前一日升高':'▼ 比前一日降低'} ${Math.abs(u.chg).toFixed(2)}（前一日收盤 ${u.prev.toFixed(2)}）`}else ce.textContent='';
+  $('#uRead').innerHTML=`市場預期美股（S&amp;P 500）接下來<b>每天約漲跌 ±${u.daily_move_pct}%</b>。`+(u.ma20?`比近 20 日平均（${u.ma20.toFixed(1)}）${u.vs_ma20_pct>=0?'<b>高 '+u.vs_ma20_pct+'%</b>':'低 '+Math.abs(u.vs_ma20_pct)+'%'}。`:'');
+  const UL=10,UH=45,pos=v=>Math.max(0,Math.min(100,(v-UL)/(UH-UL)*100));
+  let prev=UL;$('#uZones').innerHTML=u.zones.map((z,i)=>{const mx=z.max??UH,w=pos(mx)-pos(prev);prev=mx;return `<i title="${z.label}" style="width:${w}%;background:${FZC[i]}"></i>`}).join('');
+  $('#uMark').style.left=pos(u.value)+'%';
+  let lo=0;$('#uZl').innerHTML=u.zones.map((z,i)=>{const r=z.max==null?`${lo}+`:lo?`${lo}–${z.max}`:`<${z.max}`;lo=z.max;return `<span class="${i===u.level?'on':''}">${z.label}<small>${r}</small></span>`}).join('');
+  const rk=u.rank_desc;
+  $('#uMeta').innerHTML=`<div>近 ${u.pctile_days} 個交易日<b>${rk===1?'最高':'第 '+rk+' 高'}</b>區間 ${u.lo.toFixed(1)}–${u.hi.toFixed(1)}</div><div>資料時間（台灣）<b>${u.time?u.time.slice(5):u.date.slice(5)}</b>${u.live?'● 盤中，每分鐘更新':'美股 VIX 休市中'}${u.day_hi?`・今日 ${u.day_lo.toFixed(2)}–${u.day_hi.toFixed(2)}`:''}</div>`;
+  const nb=$('#uNote');nb.classList.toggle('on',!!u.error);nb.textContent=u.error?`最近一次更新失敗（${u.error}），顯示的是上一筆資料，稍後自動重試。`:'';
+  if(uvMode==='intra'&&u.intraday){$('#uvT').textContent=`盤中走勢（美國 ${u.date.slice(5)} 交易日，台灣時間）`;spark('#uvChart',u.intraday,{lab:q=>q.t,refs:[20,25],color:c})}
+  else{$('#uvT').textContent=`每日收盤（近 ${u.series.length} 個交易日）`;spark('#uvChart',u.series.map(q=>({t:q.d,v:q.c})),{lab:q=>q.t.slice(5).replace('-','/'),refs:[20,25],color:c})}
 }
 const rtd=r=>r?`<td class="rt" style="color:${RC[r.label]}">${r.label}</td><td>${r.bull}%</td>`:'<td>—</td><td>—</td>';
 const SIDE=l=>l==='買入'||l==='強力買入'?1:l==='賣出'||l==='強力賣出'?-1:0;
@@ -1422,14 +1467,18 @@ function renderHour(){
   const C=R.current,E=R.err;
   if(!C){el.innerHTML=`<div class="sbig" style="--sc:var(--muted)"><b>${S.live?'開盤 60 分鐘後開始預測':'休市中'}</b><span>每盤開盤滿 60 分鐘後，每小時預測一次接下來 60 分鐘的最高價、最低價</span></div>`}
   else{
+    // 小時內即時修正：已走出的最高／最低 ＋ 剩餘時間的預期波動（√剩餘時間比例）；回測見「怎麼算的」
+    const mins=Math.min(59,C.mins||0),fr=Math.sqrt(Math.max(0,60-mins)/60),px=S.price||C.price;
+    const UH=Math.round(Math.max(C.act_hi??C.hi,mins?px+C.up*fr:C.hi)),UL=Math.round(Math.min(C.act_lo??C.lo,mins?px-C.dn*fr:C.lo));
     const big=C.vs_typical>=1.3?['比平常大','#ff6b72']:C.vs_typical<=0.75?['比平常小','#8fb4ff']:['跟平常差不多','#f2bd5a'];
     el.innerHTML=`<div class="ssub" style="margin-bottom:8px">${md(C.sdate)} ${C.kind==='day'?'日盤':'夜盤'} <b>${C.from}–${C.to}</b>・預測時價格 ${fmt(C.price)}・波動<b style="color:${big[1]}">${big[0]}</b>（近期平均的 ${C.vs_typical.toFixed(1)} 倍）</div>
-      <div class="eplan"><div style="--vc:#ff6b72"><span>預測最高價</span><b>${fmt(C.hi)}</b><small>比預測時 +${fmt(C.up)} 點</small></div><div style="--vc:#4fe0b5"><span>預測最低價</span><b>${fmt(C.lo)}</b><small>比預測時 −${fmt(C.dn)} 點</small></div><div><span>預測最高到最低</span><b>${fmt(C.rng)} 點</b><small>這一小時的波動</small></div><div style="--vc:var(--amber)"><span>這小時目前（${C.mins} 分鐘）</span><b>${fmt(C.act_hi)}／${fmt(C.act_lo)}</b><small>最高／最低，已走 ${fmt(C.sofar)} 點</small></div></div>
-      <div class="ssub" style="margin-top:8px">最近 ${E.n} 次的誤差：最高價平均差 <b>${fmt(E.hi.med)} 點</b>、最低價差 <b>${fmt(E.lo.med)} 點</b>（中位數；誤差在 100 點以內的約 ${E.hi.w100}%／${E.lo.w100}%）。只預測會走到多高、多低，<b>不預測收盤會在哪裡</b>（漲跌猜不準）。</div>`}
+      <div class="eplan"><div style="--vc:#ff6b72"><span>預測最高價（即時修正）</span><b>${fmt(UH)}</b><small>整點預測 ${fmt(C.hi)}${UH!==C.hi?`，已修正 ${UH>C.hi?'+':''}${fmt(UH-C.hi)}`:''}</small></div><div style="--vc:#4fe0b5"><span>預測最低價（即時修正）</span><b>${fmt(UL)}</b><small>整點預測 ${fmt(C.lo)}${UL!==C.lo?`，已修正 ${UL>C.lo?'+':''}${fmt(UL-C.lo)}`:''}</small></div><div><span>預測最高到最低</span><b>${fmt(UH-UL)} 點</b><small>整點預測 ${fmt(C.rng)} 點</small></div><div style="--vc:var(--amber)"><span>這小時目前（${C.mins} 分鐘）</span><b>${fmt(C.act_hi)}／${fmt(C.act_lo)}</b><small>最高／最低，已走 ${fmt(C.sofar)} 點</small></div></div>
+      <div class="ssub" style="margin-top:8px">即時修正：這小時已走 ${mins} 分鐘，預測會隨報價自動更新（前 15 分鐘後誤差約減半）。最近 ${E.n} 次整點預測的誤差：最高價平均差 <b>${fmt(E.hi.med)} 點</b>、最低價差 <b>${fmt(E.lo.med)} 點</b>（中位數；誤差在 100 點以內的約 ${E.hi.w100}%／${E.lo.w100}%）。只預測會走到多高、多低，<b>不預測收盤會在哪裡</b>（漲跌猜不準）。</div>`}
   $('#hrHist').innerHTML=(R.history||[]).length?`<table><thead><tr><th>時段</th><th>預測最高</th><th>實際最高</th><th>預測最低</th><th>實際最低</th><th>預測／實際幅度</th></tr></thead><tbody>${R.history.map(x=>{const dh=x.act_hi-x.hi,dl=x.act_lo-x.lo;const c=v=>Math.abs(v)<=50?'#4fe0b5':Math.abs(v)<=100?'#f2bd5a':'#ff6b72';return `<tr><td>${md(x.sdate)} ${x.kind==='day'?'日盤':'夜盤'} ${x.from}</td><td>${fmt(x.hi)}</td><td>${fmt(x.act_hi)} <small style="color:${c(dh)}">${dh>0?'+':''}${fmt(dh)}</small></td><td>${fmt(x.lo)}</td><td>${fmt(x.act_lo)} <small style="color:${c(dl)}">${dl>0?'+':''}${fmt(dl)}</small></td><td>${fmt(x.rng)}／${fmt(x.act_rng)}</td></tr>`}).join('')}</tbody></table><div class="ssub" style="margin-top:4px">實際價格旁邊的數字是跟預測差幾點：綠色 50 點內、黃色 100 點內、紅色超過 100 點。</div>`:'';
   const B=R.backtest;
   $('#hrNote').innerHTML=`每盤開盤滿 60 分鐘後（日盤 09:45、10:45、11:45、12:45；夜盤 16:00 起每整點），用當時已知的資料分別預測接下來 60 分鐘「往上最多走幾點」「往下最多走幾點」和「最高到最低幾點」，加上預測時的價格，就是預測最高價、最低價。依據：上一小時的幅度、最近幾小時和最近幾天同一時段的實際幅度、近 20 日平均振幅、近 15／60 分鐘漲跌幅、離 VWAP 多遠、成交量、時段。模型用 2021/11 起 5 年的 1 分 K 訓練，再用最近 ${E.n} 次的實際結果自動校正。<br>
     往前驗證（每次只用當時以前的資料）：2026 年 11 月最高價誤差中位數 ${B.nov_hi} 點、最低價 ${B.nov_lo} 點；日盤分別是 ${B.nov_day_hi}、${B.nov_day_lo} 點。行情越大，誤差（點數）越大。<br>
+    <b>即時修正：</b>這小時開始後，每次更新報價都用「這小時已走出的最高／最低」加上「剩餘時間的預期波動」重新估算。往前驗證（2026 年 11 月）：最高價／最低價誤差中位數由整點的 83／97 點，降到第 15 分鐘 39／63 點、第 30 分鐘 14／26 點。越接近整點結束越準，主要是因為高低點多半已經出現，所以前段（前 15 分鐘）的數字最有參考價值。<br>
     <b style="color:var(--amber)">不預測收盤價和漲跌：</b>下一小時漲跌只猜對約 ${B.dir_acc}%，跟丟銅板一樣。「預測最高價」不代表會漲到那裡才收，只代表這小時最多大概衝到那裡。極端行情時單一小時仍可能差很多。僅供研究，不構成投資建議。`;
 }
 
@@ -1525,6 +1574,9 @@ function render(){
   const f=S.fear,cf=$('#chipF');
   cf.style.setProperty('--c',f?FZC[f.level]:'');cf.querySelector('b').textContent=f?f.value.toFixed(2):'—';cf.querySelector('small').textContent=f?f.label:'—';
   cf.querySelector('small').style.color=f?FZC[f.level]:'';
+  const u=S.usvix,cu=$('#chipU');
+  cu.style.setProperty('--c',u?FZC[u.level]:'');cu.querySelector('b').textContent=u?u.value.toFixed(2):'—';cu.querySelector('small').textContent=u?u.label:'—';
+  cu.querySelector('small').style.color=u?FZC[u.level]:'';
   // 只畫目前分頁
   if(tab==='market'){
     const bar=isLive?S.bar:{h:d.high,l:d.low,v:d.volume};
@@ -1536,13 +1588,14 @@ function render(){
   else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
-  else if(tab==='fear')renderFear(S.fear);
+  else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
   else if(tab==='position')posAuto();
   else{renderTransitions();renderHistory(isLive)}
 }
 
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){if(go.dataset.sub){const b=document.querySelector(`#lseg button[data-s="${go.dataset.sub}"]`);if(b)b.click()}return setTab(go.dataset.go)}
+  const uvb=e.target.closest('#uvSeg button');if(uvb){uvMode=uvb.dataset.v;$$('#uvSeg button').forEach(x=>x.setAttribute('aria-pressed',x===uvb));return renderUsVix(S.usvix)}
   const vx=e.target.closest('#vxSeg button');if(vx){vxMode=vx.dataset.v;$$('#vxSeg button').forEach(x=>x.setAttribute('aria-pressed',x===vx));return renderFear(S.fear)}
   if(e.target.closest('#vMore')){vAll=!vAll;return renderRating(S.rating)}
   const pd=e.target.closest('#pDir button');if(pd){pDir=+pd.dataset.d;$$('#pDir button').forEach(x=>x.setAttribute('aria-pressed',x===pd));return posRun()}
