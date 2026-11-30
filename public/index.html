@@ -411,14 +411,6 @@ details.xp>div{margin-top:6px}
 .eideal2 .ip{font:740 1.2rem ui-monospace,monospace;color:var(--ink)}
 .eideal2 .ip small{font-size:.68rem;color:var(--muted);margin-left:6px;font-weight:600}
 @media(max-width:720px){.esum{grid-template-columns:1fr;justify-items:center}.eparts2{width:100%}.eparts2>div{grid-template-columns:6em 48px 2.8em minmax(0,1fr)}.eideal2{grid-template-columns:1fr}}
-.ck2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ck2>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0d141c}
-.ck2 h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;font-size:.84rem;color:#c9d5d1}
-.ckv{font-size:.74rem;font-weight:650;padding:6px 9px;border-radius:8px;margin-bottom:6px;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent)}
-.cki{display:grid;grid-template-columns:12px 5.2em 4.6em minmax(0,1fr);gap:8px;align-items:start;padding:5px 0;border-top:1px solid #18212b;font-size:.74rem}
-.cki i{width:10px;height:10px;border-radius:50%;background:var(--cc);margin-top:3px}
-.cki span{color:#c9d5d1}.cki b{font:700 .78rem ui-monospace,monospace;color:var(--cc)}
-.cki p{margin:0;color:var(--muted);font-size:.7rem;line-height:1.45}.cki p small{display:block;color:#6f7d88}
 .ntbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;font-size:.74rem;color:var(--muted)}
 .ntbar button,.rkbtn{background:#111922;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:.74rem;padding:5px 10px;cursor:pointer}
 .ntbar button.on{border-color:#4fe0b5;color:#4fe0b5}
@@ -582,16 +574,6 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="entry">
-  <section class="panel" id="ckPanel"><div class="ptitle"><h2>進場前檢查</h2><span class="hint" id="ckHint">依你自己的交易紀錄・即時更新</span></div>
-    <div id="ckBody"><div class="fwait">資料準備中…</div></div>
-    <details class="xp"><summary>依據與注意事項</summary><div>
-      ・區間位置＝現價在近 60 分鐘高低區間的位置；做多看離低點多近，做空看離高點多近。0–40% 勝率 82–91%，60–80% 只有 30%。<br>
-      ・前 15 分鐘逆勢（跌了才買、漲了才空）：71 筆、勝率 73%、獲利因子 7.3；順勢追單約打平。<br>
-      ・時段：19:00–21:30 勝率 83% 最好；00:00 以後淨虧。<br>
-      ・另外兩個習慣提醒：5 分鐘內進出的單約打平；虧錢的單有 57% 曾經浮盈 50 點以上，浮盈到 50 點就把停損移到進場價。<br>
-      <b style="color:var(--amber)">這只是下單前的對照表，不是買賣訊號。</b>把這些條件寫成自動進場規則，5 年回測是虧的（36 種參數組合都沒有穩定賺錢）；你的優勢在判斷轉折，這裡只幫你避開紀錄裡虧錢的情境。資料只有兩週、又是恐慌指數 50 以上的極端行情，平常的盤不一定適用。
-    </div></details>
-  </section>
   <section class="panel" id="gvPanel"><div class="ptitle"><h2>跳空日・反彈失敗做空</h2><span class="hint">只在跳空日做・收盤前出清</span></div>
     <div id="gvBody"><div class="fwait">資料準備中…</div></div>
     <div class="vixbox" id="gvBox" hidden><svg id="gvChart" role="img" aria-label="今天的 5 分 K、VWAP 與進場點位"></svg></div>
@@ -1312,15 +1294,6 @@ function gvDraw(D){
   const py=y(S.price);z+=`<line x1="${p.l}" y1="${py}" x2="${W-p.r}" y2="${py}" stroke="#edf4f1" stroke-opacity=".5" stroke-dasharray="2 3"/><rect x="${W-p.r+2}" y="${py-9}" width="${p.r-4}" height="18" rx="4" fill="#edf4f1"/><text x="${W-p.r/2+1}" y="${py+4}" fill="#080b10" font-size="10.5" font-weight="700" text-anchor="middle">${fmt(S.price)}</text>`;
   svg.innerHTML=z;
 }
-function renderCheck(){
-  const C=S.check,el=$('#ckBody');
-  if(!C){el.innerHTML='<div class="fwait">休市中，開盤後即時更新。</div>';$('#ckHint').textContent='依你自己的交易紀錄・即時更新';return}
-  $('#ckHint').textContent=`${C.at} 更新・現價 ${fmt(C.price)}${C.vwap?`・VWAP ${fmt(C.vwap)}（${C.vwap_diff>0?'+':''}${fmt(C.vwap_diff)}）`:''}`;
-  const cc={g:'#4fe0b5',y:'#f2bd5a',r:'#ff6b72'};
-  const side=(nm,X)=>`<div><h4><span>${nm}</span><small style="color:var(--muted)">符合 ${X.green}/3</small></h4><div class="ckv" style="--cc:${cc[X.verdict.g]}">${esc(X.verdict.t)}</div>${X.items.map(it=>`<div class="cki" style="--cc:${cc[it.g]}"><i></i><span>${it.k}</span><b>${esc(it.v)}</b><p>${esc(it.note)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</p></div>`).join('')}</div>`;
-  el.innerHTML=`<div class="ck2">${side('做多',C.long)}${side('做空',C.short)}</div><div class="ssub" style="margin-top:8px">提醒：進場後至少抱 5 分鐘再判斷；浮盈到 50 點就把停損移到進場價。</div>`;
-}
-
 // ---- 風險計算機 ----
 const rkSet={stop:+(store.get('rk.stop')||100),day:+(store.get('rk.day')||2)};
 const twDate=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
@@ -1406,7 +1379,7 @@ function renderShortZone(){
     const E=T&&T.touched?T.entry:Z.level,st=T&&T.touched?T.stop:Math.round(Z.level*(1+Z.stop_pct/100)),rk=st-E,LL=gvLots(rk);
     h+=`<div class="eh3">${when}的點位${Z.target?'':'（收盤後算好）'}</div>
       <div class="eplan"><div><span>放空：前日收盤 +1%</span><b>${fmt(E)}</b><small>前日（${md(Z.prev)}）收盤 ${fmt(Z.prev_close)}</small></div><div style="--vc:#ff6b72"><span>停損：+0.3%</span><b>${fmt(st)}</b><small>${fmt(rk)} 點</small></div><div><span>建議口數</span><b>${LL.n}</b><small>最多虧約 ${fmt(LL.n*LL.per)} 元</small></div><div><span>出場</span><b>13:44</b><small>不移保本、不設停利</small></div></div>
-      <div class="ssub" style="margin-top:6px">參考（回測勝率較低，不做訊號）：前一日最高 ${fmt(Z.prev_high)}・近 5 日最高 ${fmt(Z.high5)}。下單前可以對照上方「進場前檢查」的做空欄。</div>`;
+      <div class="ssub" style="margin-top:6px">參考（回測勝率較低，不做訊號）：前一日最高 ${fmt(Z.prev_high)}・近 5 日最高 ${fmt(Z.high5)}。</div>`;
   }
   el.innerHTML=h;
   const B=Z.backtest,H=B.hv,Lv=Z.live_stats,BY=B.by_year;
@@ -1489,7 +1462,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
   else if(tab==='predict'){renderHour();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
-  else if(tab==='entry'){renderCheck();renderGapVwap();renderShortZone();renderRisk();ntUI()}
+  else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear')renderFear(S.fear);
