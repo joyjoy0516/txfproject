@@ -21,6 +21,7 @@ import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
 import { checklist } from './lib/checklist.mjs';
 import { ShortZone } from './lib/shortzone.mjs';
+import { hourRange } from './lib/hourrange.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -64,6 +65,7 @@ const newsTracker = new NewsTracker(DATA);
 const gapSignal = new GapSignal(DATA);
 const gapVwap = new GapVwap(DATA);
 const shortZone = new ShortZone(DATA);
+let hrCache = { key: null, v: null };
 let nightAt = 0, nightBusy = false;
 async function refreshNightTraining(force = false) {
   if (nightBusy || !predictor.hist || (!force && Date.now() - nightAt < 3 * 3600e3)) return;
@@ -223,6 +225,27 @@ function prevSessionOf(bars30, skey) {
   return { h: Math.max(...bs.map((b) => b.h)), l: Math.min(...bs.map((b) => b.l)), c: bs[bs.length - 1].c };
 }
 
+/** 一小時波動預測用：近 20 個交易日、每個日期選成交量最大的合約（換月前的近月合約成交很少、分鐘不連續），再補上記憶體裡最近幾天和即時資料 */
+const hrDays = {}; // date → 主力合約分鐘資料
+const pickMain = (f) => { let best = null, bv = -1; for (const [c, mm] of Object.entries(f || {})) { let v = 0; for (const x of Object.values(mm)) v += x[4]; if (v > bv) { bv = v; best = c; } } return best ? f[best] : null; };
+async function loadHrDays() {
+  const today = taipeiNow().date, keep = new Set();
+  for (let i = 1, found = 0; i < 45 && found < 20; i++) {
+    const d = addDays(today, -i), dow = new Date(`${d}T00:00:00Z`).getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    if (!hrDays[d]) { const f = daily[d] || await loadDailyFile(DATA, d).catch(() => null); const mm = pickMain(f); if (mm && Object.keys(mm).length) hrDays[d] = mm; }
+    if (hrDays[d]) { keep.add(d); found++; }
+  }
+  for (const d of Object.keys(hrDays)) if (!keep.has(d)) delete hrDays[d];
+}
+function mainMinutes(contract) {
+  const out = {};
+  for (const d of Object.keys(hrDays).sort()) Object.assign(out, hrDays[d]);
+  for (const d of Object.keys(daily).sort()) { const mm = pickMain(daily[d]); if (mm && !hrDays[d]) Object.assign(out, mm); }
+  for (const [k, v] of Object.entries(live[contract] || {})) if (!(k in out)) out[k] = v;
+  return out;
+}
+
 function rebuild(contract, code) {
   const merged = Object.assign({}, live[contract] || {});
   for (const d of Object.keys(daily)) Object.assign(merged, daily[d][contract] || {}); // 官方逐筆優先
@@ -262,6 +285,12 @@ function rebuild(contract, code) {
   try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap, predictor.hist); } catch (e) { log('跳空訊號錯誤：', e.message); }
   let sz = null;
   try { sz = shortZone.update(merged, taipeiNow(), predictor.hist); } catch (e) { log('放空參考區錯誤：', e.message); }
+  let hr = null;
+  try {
+    const hk = `${Object.keys(merged).length}|${nowKey}|${Boolean(session)}`;
+    if (hrCache.key !== hk && shortZone.days) hrCache = { key: hk, v: hourRange(mainMinutes(contract), shortZone.days, Boolean(session)) };
+    hr = hrCache.v;
+  } catch (e) { log('一小時波動預測錯誤：', e.message); }
   let check = null;
   try { check = session ? checklist(merged, price) : null; } catch (e) { log('進場前檢查錯誤：', e.message); }
   const snapshots = [];
@@ -280,7 +309,7 @@ function rebuild(contract, code) {
     transitions: transitionsOf(bars30, closedN, contract, session ? liveRating : null),
     bar_min: BAR_MIN,
     forecast, night,
-    gap, gapv, check, sz,
+    gap, gapv, check, sz, hr,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
@@ -398,6 +427,8 @@ setInterval(() => refreshHistory(), 10 * 60e3);
 log('回補期交所逐筆成交資料…');
 lastBackfill = Date.now();
 await backfill();
+await loadHrDays().catch((e) => log('一小時波動資料載入失敗：', e.message));
+setInterval(() => loadHrDays().catch(() => {}), 3600e3);
 await tick();
 server.listen(PORT, () => log(`台指期 ${BAR_MIN} 分 K 壓力支撐 → http://localhost:${PORT}`));
 process.on('SIGINT', async () => { await saveLive().catch(() => {}); process.exit(0); });

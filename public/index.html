@@ -428,6 +428,11 @@ details.xp>div{margin-top:6px}
 .rkgrid .big{font:760 1.5rem ui-monospace,monospace;color:var(--ink)}
 .rkmeter{height:8px;border-radius:5px;background:#1a242e;overflow:hidden;margin:8px 0 4px}.rkmeter i{display:block;height:100%;background:var(--cc)}
 @media(max-width:720px){.ck2,.rkgrid{grid-template-columns:1fr}}
+.hrbar{position:relative;height:34px;border-radius:8px;background:#111922;border:1px solid var(--line);margin:12px 0 6px}
+.hrbar .band{position:absolute;top:6px;bottom:6px;border-radius:5px;background:color-mix(in srgb,#77a8ff 28%,transparent);border:1px solid #77a8ff66}
+.hrbar .mid{position:absolute;top:2px;bottom:2px;width:2px;background:#77a8ff}
+.hrbar .now{position:absolute;top:0;bottom:0;width:3px;border-radius:2px;background:var(--amber)}
+.hrbar small{position:absolute;bottom:-17px;transform:translateX(-50%);font:600 .64rem ui-monospace,monospace;color:var(--muted);white-space:nowrap}
 .gvset{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:.74rem;color:var(--muted)}
 .gvset input{width:7.5em;background:#0b1118;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:650 .82rem ui-monospace,monospace;padding:5px 8px}
 .gvset input.s{width:4.5em}
@@ -627,6 +632,11 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="predict">
+  <section class="panel" id="hrPanel"><div class="ptitle"><h2>接下來一小時預計波動</h2><span class="hint" id="hrHint">每小時預測一次・只預測幅度，不預測漲跌</span></div>
+    <div id="hrBody"><div class="fwait">資料準備中…</div></div>
+    <div class="table-wrap" id="hrHist" style="margin-top:10px"></div>
+    <details class="xp"><summary>怎麼算的、準不準</summary><div id="hrNote"></div></details>
+  </section>
   <div class="tbar"><div class="seg big" id="pseg"><button data-p="day" aria-pressed="true">早盤預測</button><button data-p="night" aria-pressed="false">夜盤進行中</button></div></div>
   <div class="psub on" data-psub="day">
   <section class="panel"><div class="ptitle"><h2>開盤跳空訊號</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤</span></div>
@@ -1363,6 +1373,23 @@ function checkAlerts(){
   }
 }
 
+function renderHour(){
+  const R=S.hr,el=$('#hrBody');if(!R){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
+  const C=R.current;
+  if(!C){el.innerHTML=`<div class="sbig" style="--sc:var(--muted)"><b>${S.live?'開盤 60 分鐘後開始預測':'休市中'}</b><span>每盤開盤滿 60 分鐘後，每小時預測一次接下來 60 分鐘的波動（最高到最低）</span></div>`}
+  else{
+    const big=C.vs_typical>=1.3?['比平常大','#ff6b72']:C.vs_typical<=0.75?['比平常小','#8fb4ff']:['跟平常差不多','#f2bd5a'];
+    const mx=Math.max(C.hi,C.sofar||0)*1.12,X=v=>(v/mx*100).toFixed(1)+'%';
+    el.innerHTML=`<div class="sbig" style="--sc:#77a8ff"><b>約 ${fmt(C.mid)} 點</b><span>${C.from}–${C.to}（${C.kind==='day'?'日盤':'夜盤'}）最高到最低・八成機率在 <b>${fmt(C.lo)}～${fmt(C.hi)} 點</b>・<b style="color:${big[1]}">${big[0]}</b>（近期平均的 ${C.vs_typical.toFixed(1)} 倍）</span></div>
+      <div class="hrbar"><div class="band" style="left:${X(C.lo)};width:calc(${X(C.hi)} - ${X(C.lo)})"></div><div class="mid" style="left:${X(C.mid)}"></div>${C.sofar!=null?`<div class="now" style="left:${X(C.sofar)}"></div>`:''}<small style="left:${X(C.lo)}">${fmt(C.lo)}</small><small style="left:${X(C.hi)}">${fmt(C.hi)}</small></div>
+      <div class="ssub" style="margin-top:22px">這小時已經走了 ${C.mins} 分鐘，目前最高到最低 <b style="color:var(--amber)">${fmt(C.sofar)} 點</b>${C.sofar>C.hi?'（已超過八成區間上緣，波動比預期大）':''}。藍色是八成區間，黃色是目前已走出的幅度。<br>用法：停損放在 ${fmt(C.lo)} 點以內，容易被正常波動掃到；期待這小時走超過 ${fmt(C.hi)} 點，機會只有約一成。</div>`}
+  $('#hrHist').innerHTML=(R.history||[]).length?`<table><thead><tr><th>時段</th><th>預計</th><th>八成區間</th><th>實際</th><th></th></tr></thead><tbody>${R.history.map(x=>{const ok=x.actual>=x.lo&&x.actual<=x.hi;return `<tr><td>${md(x.sdate)} ${x.kind==='day'?'日盤':'夜盤'} ${x.from}–${x.to}</td><td>${fmt(x.mid)} 點</td><td>${fmt(x.lo)}～${fmt(x.hi)}</td><td>${fmt(x.actual)} 點</td><td style="color:${ok?'#4fe0b5':'#ff6b72'}">${ok?'在區間內':x.actual>x.hi?'比預期大':'比預期小'}</td></tr>`}).join('')}</tbody></table>`:'';
+  const B=R.backtest;
+  $('#hrNote').innerHTML=`每盤開盤滿 60 分鐘後（日盤 09:45、10:45、11:45、12:45；夜盤 16:00 起每整點），用當時已知的資料預測接下來 60 分鐘最高到最低會差多少點。依據：上一小時的幅度、最近幾小時和最近幾天同一時段的實際幅度、近 20 日平均振幅、近 15／60 分鐘漲跌幅、離 VWAP 多遠、成交量、時段。模型用 2021/11 起 5 年的 1 分 K 訓練；再用最近 ${R.calib.n} 次的實際結果自動校正（目前預測 × ${R.calib.ratio}），並用實際誤差算出八成區間。<br>
+    往前滾動驗證（${B.from}～${B.to}，約 ${fmt(B.n)} 次，每次只用當時以前的資料）：八成區間實際命中 ${B.hit80}%（2026 年 11 月 ${B.hit80_nov}%）。只猜一個數字的話，誤差在 ±30% 內約 ${B.err30}%，所以請看區間，不要只看中間值。<br>
+    <b style="color:var(--amber)">不預測漲跌：</b>同一套資料猜下一小時漲或跌，只猜對約 ${B.dir_acc}%，跟丟銅板一樣，沒有參考性。極端行情（例如一天漲跌 4% 以上）時，單一小時仍可能遠超過區間。僅供研究，不構成投資建議。`;
+}
+
 function renderShortZone(){
   const Z=S.sz,el=$('#szBody');if(!Z){el.innerHTML='<div class="fwait">資料準備中…</div>';$('#szStat').innerHTML='';$('#szHist').innerHTML='';return}
   const sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
@@ -1462,7 +1489,7 @@ function render(){
     renderLadder(d,price);renderRegime(price);const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
-  else if(tab==='predict'){if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
+  else if(tab==='predict'){renderHour();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
   else if(tab==='entry'){renderCheck();renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
