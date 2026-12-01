@@ -1634,7 +1634,10 @@ function render(){
   if(q){const up=(q.chg??0)>=0;cn.style.setProperty('--c',up?'#4fe0b5':'#ff6b72');cn.querySelector('b').textContent=fmt(Math.round(q.price));cn.querySelector('small').textContent=q.chg_pct!=null?`${up?'+':''}${q.chg_pct.toFixed(2)}%`:'—';cn.querySelector('small').style.color=up?'#4fe0b5':'#ff6b72'}
   else{cn.querySelector('b').textContent='—';cn.querySelector('small').textContent='—'}
   const dx=S.dxy,cd=$('#chipD');
-  if(dx){const up=(dx.chg??0)>=0,col=up?'#4fe0b5':'#ff6b72';cd.style.setProperty('--c',col);cd.querySelector('b').textContent=dx.price.toFixed(2);cd.querySelector('small').textContent=dx.chg_pct!=null?`${up?'+':''}${dx.chg_pct.toFixed(2)}%`:'—';cd.querySelector('small').style.color=col}
+  if(dx){const col={bad:'#ff6b72',neutral:'#f2bd5a',good:'#4fe0b5'}[dx.tone]||'#f2bd5a',sp=v=>v==null?'—':`${v>0?'+':''}${v}%`;
+    cd.style.setProperty('--c',col);cd.querySelector('b').textContent=dx.price.toFixed(2);
+    cd.querySelector('small').textContent=dx.label?`${dx.label}${dx.chg20!=null?` ${sp(dx.chg20)}`:''}`:(dx.chg_pct!=null?sp(dx.chg_pct):'—');cd.querySelector('small').style.color=col;
+    cd.title=`美元指數 ${dx.price.toFixed(2)}：${dx.label||''}（${dx.note||''}）\n今天 ${sp(dx.chg_pct)}・近 20 日 ${sp(dx.chg20)}・近 60 日 ${sp(dx.chg60)}\n近 1 年區間 ${dx.lo1y??'—'}～${dx.hi1y??'—'}・20 日均 ${dx.ma20??'—'}・60 日均 ${dx.ma60??'—'}\n分級：110 以上極端強勢、105～110 強勢、100～105 偏強（急漲或創一年新高時對台股不利）、100 以下偏弱\n紅＝對台股不利、黃＝中性、綠＝有利；只當背景，不是進場訊號`}
   else{cd.querySelector('b').textContent='—';cd.querySelector('small').textContent='—'}
   // 只畫目前分頁
   if(tab==='market'){
