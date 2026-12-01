@@ -110,7 +110,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 
 /* 訊號 */
 .sgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
-.gauge{display:block;width:100%;max-width:300px;margin:0 auto}
+.gauge{display:block;width:100%;max-width:560px;margin:0 auto}
 .rlabel{text-align:center;font:760 1.7rem/1.1 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif;margin-top:-6px;color:var(--rc)}
 .rsub{display:flex;justify-content:center;gap:16px;color:var(--muted);font-size:.74rem;margin-top:6px}
 .rsub b{color:var(--ink);font-weight:650}
@@ -513,6 +513,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <button role="tab" data-tab="summary" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>摘要</button>
     <button role="tab" data-tab="market" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>盤勢</button>
     <button role="tab" data-tab="signal" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg>訊號</button>
+    <button role="tab" data-tab="chips" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>籌碼</button>
     <button role="tab" data-tab="entry" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>進場</button>
     <button role="tab" data-tab="predict" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg>預測</button>
     <button role="tab" data-tab="position" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg>部位</button>
@@ -573,19 +574,22 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 
 <section class="pane" data-pane="signal">
   <div>
-    <section class="panel"><div class="ptitle"><h2>技術評級</h2><span class="hint">18 個指標投票</span></div>
-      <svg class="gauge" id="gauge" viewBox="0 0 300 165" role="img" aria-label="技術評級儀表"></svg>
+    <section class="panel"><div class="ptitle"><h2>技術評級</h2><span class="hint">18 個指標投票・分數 −1～+1</span></div>
+      <svg class="gauge" id="gauge" viewBox="0 0 420 250" role="img" aria-label="技術評級儀表"></svg>
       <div class="rlabel" id="rLabel">—</div>
       <div class="rsub" id="rCounts"></div>
       <div class="bb"><div class="bbh"><span class="u" id="bullPct">看漲 —</span><span class="d" id="bearPct">看跌 —</span></div><div class="bbar"><i id="bullBar" style="background:var(--green);width:50%"></i><i id="bearBar" style="background:var(--red);width:50%"></i></div></div>
       <div class="subr"><div id="rMa">均線</div><div id="rOsc">震盪指標</div></div>
-      <div class="disc">看漲／看跌 % 是 18 個技術指標的投票共識（中立算一半），不是上漲機率。</div>
+      <div class="disc">看漲／看跌 % 是 18 個技術指標的投票共識（中立算一半），不是上漲機率。儀表分數：−1＝全部賣出、+1＝全部買入；±0.1 以內為中立、±0.5 以上為強力買入／賣出。</div>
       <details class="xp" id="vNote"><summary>指標明細（各指標的判斷）</summary>
       <table class="vtab"><tbody id="votes"></tbody></table>
       <button class="vmore" id="vMore" type="button"></button>
       <div class="ssub" style="margin-top:8px">均線類：現價高於均線算買入、低於算賣出。震盪類依各指標的超買超賣與方向判斷。評級由 18 個指標投票，這裡先列出最有代表性的幾個，其餘點「顯示全部」。ADX／DMI 與布林通道是另外加的參考，不計入評級：ADX 告訴你現在有沒有趨勢（盤整時很多指標會一直給錯訊號），布林通道告訴你價格在近期區間的哪個位置、波動是在收斂還是擴張。VIX 只反映市場緊張程度、不代表方向，也不計票。</div></details>
     </section>
   </div>
+</section>
+
+<section class="pane" data-pane="chips">
   <section class="panel" id="chips"><div class="ptitle"><h2>籌碼（收盤後）</h2><span class="hint" id="cDate">—</span></div>
     <div id="cBody"><div class="fwait">籌碼資料讀取中…</div></div>
     <div class="ccharts">
@@ -755,7 +759,7 @@ let S=null,view=null,lastPrice=null;
 const errText=e=>/DOCTYPE|520|fetch failed|timeout|aborted/i.test(e)?'期交所即時報價暫時無回應，自動重試中':e;
 
 // ---------- 分頁 ----------
-const TABS=['summary','market','signal','entry','predict','position','fear','news','log'];
+const TABS=['summary','market','signal','chips','entry','predict','position','fear','news','log'];
 let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'summary';
 function setTab(t,scroll){
   tab=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -1006,14 +1010,21 @@ function renderLadder(d,price){
 }
 
 function drawGauge(score){
-  const cx=150,cy=145,r=118,cols=['#ff6b72','#ff9ca0','#5d6b69','#8fe9c9','#4fe0b5'];
+  // 分數 −1（強力賣出）～ +1（強力買入）；小刻度每 0.1、大刻度每 0.5 標數字
+  const cx=210,cy=205,r=158,cols=['#ff6b72','#ff9ca0','#5d6b69','#8fe9c9','#4fe0b5'];
   const pt=(t,rr)=>{const a=Math.PI*(1-t);return[cx+rr*Math.cos(a),cy-rr*Math.sin(a)]};
+  const T=v=>(v+1)/2;
   let z='';
-  const cuts=[-1,-.5,-.1,.1,.5,1].map(v=>(v+1)/2); // 分界 -1,-0.5,-0.1,0.1,0.5,1
-  for(let i=0;i<5;i++){const [x1,y1]=pt(cuts[i]+.004,r),[x2,y2]=pt(cuts[i+1]-.004,r);z+=`<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${cols[i]}" stroke-width="14" fill="none" stroke-opacity=".8"/>`}
-  [['強力賣出',.03],['賣出',.27],['中立',.5],['買入',.73],['強力買入',.97]].forEach(([t,u])=>{const [lx,ly]=pt(u,r-30);z+=`<text x="${lx}" y="${ly}" fill="#687572" font-size="10.5" text-anchor="middle">${t}</text>`});
-  const t=(Math.max(-1,Math.min(1,score))+1)/2,[nx,ny]=pt(t,r-12);
-  z+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#edf4f1" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#edf4f1"/>`;
+  const cuts=[-1,-.5,-.1,.1,.5,1].map(T);
+  for(let i=0;i<5;i++){const [x1,y1]=pt(cuts[i]+.003,r),[x2,y2]=pt(cuts[i+1]-.003,r);z+=`<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${cols[i]}" stroke-width="20" fill="none" stroke-opacity=".8"/>`}
+  for(let k=-20;k<=20;k++){const v=k/20,major=k%10===0,mid=k%2===0&&!major,t=T(v); // 大刻度 0.5、中刻度 0.1（標數字）、小刻度 0.05
+    const [a1,b1]=pt(t,r+13),[a2,b2]=pt(t,r+(major?27:mid?22:18));
+    z+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="${major?'#9aa8a5':mid?'#6b7876':'#3f4a55'}" stroke-width="${major?2:mid?1.4:1}"/>`;
+    if(major||mid){const [lx,ly]=pt(t,r+(major?40:36));const lab=k===0?'0':`${v>0?'+':'−'}${Math.abs(v).toFixed(Math.abs(k)===20?0:1)}`;z+=`<text x="${lx}" y="${ly+4}" fill="${major?'#b5c2bf':'#5d6b69'}" font-size="${major?12.5:9.5}" font-weight="${major?700:400}" text-anchor="middle" font-family="ui-monospace,monospace">${lab}</text>`}}
+  [['強力賣出',-.78],['賣出',-.3],['中立',0],['買入',.3],['強力買入',.78]].forEach(([t,u])=>{const [lx,ly]=pt(T(u),r-36);z+=`<text x="${lx}" y="${ly+4}" fill="#7d8b88" font-size="12" text-anchor="middle">${t}</text>`});
+  const sc=Math.max(-1,Math.min(1,score)),t=T(sc),[nx,ny]=pt(t,r-16),col=sc>=.5?cols[4]:sc>=.1?cols[3]:sc>-.1?'#c9d5d1':sc>-.5?cols[1]:cols[0];
+  z+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#edf4f1" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="#edf4f1"/>`;
+  z+=`<text x="${cx}" y="${cy-30}" fill="${col}" font-size="26" font-weight="760" text-anchor="middle" font-family="ui-monospace,monospace">${sc>0?'+':''}${sc.toFixed(2)}</text>`;
   $('#gauge').innerHTML=z;
 }
 let vAll=false;
@@ -1645,7 +1656,7 @@ function render(){
     renderLadder(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     const lh=$('#lvHow');if(lh&&S.lookback_sessions){const f=S.lookback_from;lh.innerHTML=`<b>用了多久的資料：</b>最近 ${S.lookback_sessions} 盤（日盤、夜盤各算一盤，約 ${Math.round(S.lookback_sessions/2)} 個交易日${f?`，從 ${+f.slice(5,7)}/${+f.slice(8,10)} ${f.slice(11,16)} 起`:''}）的 ${S.bar_min||5} 分 K 與 1 分 K 成交量，加上前一盤的 Pivot。越近權重越大：轉折、影線每約 ${Math.round(80*(S.bar_min||5)/60)} 小時權重降到約 1/3，成交量每約 40 小時降到約 1/3，所以主要反映最近 1～2 天的價位。<b>適合當沖、短線</b>；好幾天以上的大壓力、大支撐請看下方「行情判斷（日線）」的日盤 Pivot，或日線前高、前低。`}
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
-  }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
+  }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
   else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
