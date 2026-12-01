@@ -437,6 +437,9 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 .vixbox{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#0b1118;padding:10px 6px 4px}
 .vixbox svg{display:block;width:100%;height:auto}
 #usvix .vixbox svg{max-width:640px;margin:0 auto}
+.nqkey{display:flex;gap:14px;flex-wrap:wrap;font-size:.7rem;color:var(--muted);margin-top:6px}
+.nqkey i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#nqPanel .stats{margin-top:4px}
 .vixtip{position:absolute;pointer-events:none;background:#0b1017f0;border:1px solid #34404d;border-radius:8px;padding:5px 9px;font:600 .72rem ui-monospace,monospace;color:var(--ink);white-space:nowrap;transform:translate(-50%,-110%)}
 .vixhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
 .vixhead h3{margin:0;font-size:.9rem}
@@ -484,6 +487,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   .seg.big button{padding:7px 11px;font-size:.78rem}
   .fbig b{font-size:1.6rem}
 }
+@media(max-width:560px){#chipN{display:none}}
 @media(max-width:420px){#chipU{display:none}}
 @media(max-width:370px){.chip{width:76px}.price{font-size:1.75rem}.chip span{font-size:.56rem}}
 </style></head>
@@ -499,6 +503,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <button class="chip" data-go="signal" id="chipR"><span>技術評級</span><b>—</b><small>看漲 —</small></button>
       <button class="chip" data-go="fear" id="chipF"><span>VIXTWN</span><b>—</b><small>—</small></button>
       <button class="chip" data-go="fear" id="chipU"><span>美國 VIX</span><b>—</b><small>—</small></button>
+      <button class="chip" data-go="market" id="chipN"><span>NQ 那斯達克</span><b>—</b><small>—</small></button>
     </div>
   </div>
   <div class="viewbar"><span>正在看快照 <b id="viewT"></b></span><button class="back" id="back">回到即時</button></div>
@@ -542,6 +547,13 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <div class="tabar" id="taBar"><span>技術名詞：</span><button data-ta="ma">均線 MA5／MA20</button><button data-ta="cross">黃金／死亡交叉</button><button data-ta="kd">KD 交叉</button><button data-ta="engulf">吞噬</button><button data-ta="break">突破／跌破</button><button data-ta="wick">長影線</button></div>
       <details class="xp"><summary>技術名詞說明與回測</summary><div id="taNote"></div></details>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
+    </div>
+    <div class="panel" id="nqPanel" style="margin-top:16px">
+      <div class="ptitle"><h2>NQ 對照（那斯達克 100 期貨）</h2><span class="hint" id="nqHint">和台指期夜盤連動最高</span></div>
+      <div class="stats" id="nqStats"></div>
+      <div class="vixbox"><svg id="nqChart" viewBox="0 0 760 220" role="img" aria-label="台指期與 NQ 夜盤以來漲跌幅"></svg></div>
+      <div class="nqkey"><span><i style="background:#f2bd5a"></i>台指期</span><span><i style="background:#8fb4ff"></i>NQ 那斯達克 100 期貨</span><span id="nqBase"></span></div>
+      <details class="xp"><summary>怎麼看</summary><div>兩條線都是「從夜盤開始（15:00）到現在的累積漲跌幅」。5 年回測：台指期夜盤每小時漲跌和 NQ 的相關係數約 0.83–0.85（每 15 分約 0.88），同方向約 83–85%，是美國期貨裡最高的（S&amp;P 500 約 0.8、道瓊約 0.6）。兩邊大多同時反應，<b>不是 NQ 先動台指期再跟</b>，沒有時間差可套利；較有用的是確認：台指期碰到壓力時 NQ 沒有同步創高，做空較有利；台指期在支撐附近而 NQ 走強，空單要小心。「差距」為正代表今晚台指期比 NQ 強。資料：Yahoo Finance，約延遲 10 分鐘。</div></details>
     </div>
     <div class="panel" id="rgPanel" style="margin-top:16px">
       <div class="ptitle"><h2>行情判斷（日線）</h2><span class="hint">背景資訊，不是買賣訊號</span></div>
@@ -940,6 +952,11 @@ function renderSummary(){
   if(u){cards.push(`<section class="panel"><div class="ptitle"><h2>美國 VIX</h2><button class="lnk" data-go="fear">完整 →</button></div>
       <div class="sbig" style="--sc:${FZC[u.level]}"><b>${u.value.toFixed(2)}</b><span style="color:${FZC[u.level]};font-weight:650">${u.label}</span></div>
       <div class="ssub">${u.chg!=null?`比前一日 <b style="color:${u.chg>=0?'#ff9ca0':'#8fe9c9'}">${u.chg>=0?'+':''}${u.chg.toFixed(2)}</b>・`:''}${u.ma20?`比 20 日平均${u.vs_ma20_pct>=0?'高':'低'} ${Math.abs(u.vs_ma20_pct)}%・`:''}美股預期每天約漲跌 <b>±${u.daily_move_pct}%</b><br>${u.live?'● 盤中':'休市'}・台灣時間 ${u.time?u.time.slice(5):u.date.slice(5)}</div></section>`)}
+  const nqv=nqView();
+  if(nqv){const {q,tx,gap}=nqv,c=v=>v==null?'':v>=0?'#4fe0b5':'#ff6b72',sg=v=>v==null?'—':`${v>=0?'+':''}${v.toFixed(2)}%`;
+    cards.push(`<section class="panel"><div class="ptitle"><h2>NQ 那斯達克期貨</h2><button class="lnk" data-go="market">完整 →</button></div>
+      <div class="sbig" style="--sc:${c(q.chg)}"><b>${fmt(Math.round(q.price))}</b><span style="color:${c(q.chg)};font-weight:650">${sg(q.chg_pct)}</span></div>
+      <div class="ssub">${q.night_start.slice(5)} 起：NQ <b style="color:${c(q.night_pct)}">${sg(q.night_pct)}</b>・台指期 <b style="color:${c(tx)}">${sg(tx)}</b>${gap!=null?`・台指期相對 <b style="color:${c(gap)}">${gap>=0?'強':'弱'} ${Math.abs(gap).toFixed(2)}%</b>`:''}<br>${q.live?'● 交易中':'休市'}・台灣時間 ${q.time.slice(5)}（約延遲 10 分鐘）</div></section>`)}
   // 5. 評級轉換
   const T=S.transitions;
   if(T){const arrow=x=>`<span style="color:${RC[x.from]}">${x.from}</span> → <span style="color:${RC[x.to]}">${x.to}</span>`;
@@ -1094,6 +1111,40 @@ function renderFear(f){
   const nb=$('#fNight');nb.classList.toggle('on',night||closed);
   nb.textContent=night?`現在是夜盤：期交所夜盤不計算 VIX，這裡顯示 ${f.date.slice(5)} 日盤收盤 ${f.value.toFixed(2)}，明天 09:00 日盤開始後恢復即時。`:`休市中：顯示最近一次日盤（${f.date.slice(5)}）收盤，下個交易日 09:00 起每分鐘更新。`;
   drawVix(f);
+}
+function nqView(){
+  const q=S.nq;if(!q)return null;
+  const bars=(S.bars||[]).filter(b=>b.t>=q.night_start);
+  const base=bars.length?bars[0].o:null,cur=S.price??(bars.length?bars.at(-1).c:null);
+  const tx=base&&cur?+((cur/base-1)*100).toFixed(2):null;
+  const gap=tx!=null&&q.night_pct!=null?+(tx-q.night_pct).toFixed(2):null;
+  return {q,bars,base,tx,gap};
+}
+function renderNq(){
+  const v=nqView(),st=$('#nqStats');if(!st)return;
+  if(!v){st.innerHTML='<div class="stat"><span>NQ</span><b>—</b></div>';$('#nqChart').innerHTML='';$('#nqBase').textContent='';return}
+  const {q,bars,base,tx,gap}=v,c=x=>x==null?'':x>=0?'#4fe0b5':'#ff6b72',sg=x=>x==null?'—':`${x>=0?'+':''}${x.toFixed(2)}%`;
+  st.innerHTML=`<div class="stat"><span>NQ 現價（比前一日）</span><b style="color:${c(q.chg)}">${fmt(Math.round(q.price))} ${sg(q.chg_pct)}</b></div>`+
+    `<div class="stat"><span>NQ ${q.night_start.slice(11)} 起</span><b style="color:${c(q.night_pct)}">${sg(q.night_pct)}</b></div>`+
+    `<div class="stat"><span>台指期 ${q.night_start.slice(11)} 起</span><b style="color:${c(tx)}">${sg(tx)}</b></div>`+
+    `<div class="stat"><span>差距（台指期 − NQ）</span><b style="color:${c(gap)}">${gap==null?'—':(gap>=0?'台指期強 ':'台指期弱 ')+Math.abs(gap).toFixed(2)+'%'}</b></div>`;
+  $('#nqHint').textContent=`${q.live?'● 交易中':'NQ 休市'}・資料 ${q.time.slice(5)}（約延遲 10 分鐘）${q.error?'・更新失敗，稍後重試':''}`;
+  $('#nqBase').textContent=`起點 ${q.night_start.slice(5)}：台指期 ${base?fmt(base):'—'}、NQ ${q.night_base?fmt(Math.round(q.night_base)):'—'}`;
+  // 圖：兩條累積漲跌幅
+  const W=760,H=220,p={l:8,r:54,t:12,b:22},t0=Date.parse(q.night_start.replace(' ','T')+':00+08:00');
+  const mins=t=>(Date.parse(t.replace(' ','T')+':00+08:00')-t0)/60e3;
+  const A=bars.map(b=>({m:mins(b.end||b.t),v:(b.c/base-1)*100})).filter(x=>x.m>=0);
+  if(base)A.unshift({m:0,v:0});
+  const B=q.night_base?q.curve.map(x=>({m:mins(x.t),v:(x.v/q.night_base-1)*100})).filter(x=>x.m>=0):[];
+  const all=[...A,...B];
+  if(all.length<2){$('#nqChart').innerHTML=`<text x="${W/2}" y="${H/2}" fill="#5d6b69" font-size="13" text-anchor="middle">夜盤開始後才有對照資料</text>`;return}
+  const mx=Math.max(840,...all.map(x=>x.m));let lo=Math.min(0,...all.map(x=>x.v)),hi=Math.max(0,...all.map(x=>x.v));const pd=Math.max(.15,(hi-lo)*.1);lo-=pd;hi+=pd;
+  const X=m=>p.l+(W-p.l-p.r)*m/mx,Y=v=>p.t+(hi-v)/(hi-lo)*(H-p.t-p.b);
+  let z=`<line x1="${p.l}" y1="${Y(0)}" x2="${W-p.r}" y2="${Y(0)}" stroke="#5d6b69" stroke-dasharray="3 4"/><text x="${W-p.r+4}" y="${Y(0)+4}" fill="#687572" font-size="11">0%</text>`;
+  for(let h=0;h<=mx/60;h+=2){const hh=(15+h)%24;z+=`<text x="${X(h*60)}" y="${H-6}" fill="#5d6b69" font-size="11" text-anchor="${h?'middle':'start'}">${String(hh).padStart(2,'0')}:00</text>`}
+  const path=(pts,col)=>{if(pts.length<2)return '';const d=pts.map((x,i)=>`${i?'L':'M'}${X(x.m).toFixed(1)} ${Y(x.v).toFixed(1)}`).join('');const L=pts.at(-1);return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/><circle cx="${X(L.m)}" cy="${Y(L.v)}" r="3.5" fill="${col}"/><text x="${W-p.r+4}" y="${Math.max(12,Math.min(H-p.b,Y(L.v)+4))}" fill="${col}" font-size="11" font-weight="700">${L.v>=0?'+':''}${L.v.toFixed(2)}%</text>`};
+  z+=path(B,'#8fb4ff')+path(A,'#f2bd5a');
+  $('#nqChart').innerHTML=z;
 }
 let uvMode='daily';
 function renderUsVix(u){
@@ -1577,11 +1628,14 @@ function render(){
   const u=S.usvix,cu=$('#chipU');
   cu.style.setProperty('--c',u?FZC[u.level]:'');cu.querySelector('b').textContent=u?u.value.toFixed(2):'—';cu.querySelector('small').textContent=u?u.label:'—';
   cu.querySelector('small').style.color=u?FZC[u.level]:'';
+  const q=S.nq,cn=$('#chipN');
+  if(q){const up=(q.chg??0)>=0;cn.style.setProperty('--c',up?'#4fe0b5':'#ff6b72');cn.querySelector('b').textContent=fmt(Math.round(q.price));cn.querySelector('small').textContent=q.chg_pct!=null?`${up?'+':''}${q.chg_pct.toFixed(2)}%`:'—';cn.querySelector('small').style.color=up?'#4fe0b5':'#ff6b72'}
+  else{cn.querySelector('b').textContent='—';cn.querySelector('small').textContent='—'}
   // 只畫目前分頁
   if(tab==='market'){
     const bar=isLive?S.bar:{h:d.high,l:d.low,v:d.volume};
     $('#barHigh').textContent=fmt(bar.h);$('#barLow').textContent=fmt(bar.l);$('#barVolume').textContent=fmt(bar.v);$('#atr').textContent=fmt(d.atr);
-    renderLadder(d,price);renderRegime(price);const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
+    renderLadder(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
   else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}

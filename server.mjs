@@ -11,6 +11,8 @@ import {
 import { computeLevels } from './lib/levels.mjs';
 import { computeRating } from './lib/rating.mjs';
 import { loadVixDaily, loadVixIntraday, computeFear, loadVixLive } from './lib/vix.mjs';
+import { UsVixTracker } from './lib/usvix.mjs';
+import { NqTracker } from './lib/nq.mjs';
 import { loadTxHistory } from './lib/history.mjs';
 import { LivePredictor } from './lib/predict-live.mjs';
 import { NightTracker, nightPaths } from './lib/nightcast.mjs';
@@ -43,6 +45,8 @@ let state = null;
 const snapCache = new Map();
 const clients = new Set();
 const vix = { daily: [], intraday: null, date: null, dailyAt: 0, intraAt: 0, error: null };
+const usVix = new UsVixTracker();
+const nq = new NqTracker();
 
 // ---------- 早盤預測（期交所歷史日資料，每小時更新本月） ----------
 const predictor = new LivePredictor(DATA, log);
@@ -310,6 +314,8 @@ function rebuild(contract, code) {
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
+    usvix: usVix.view(),
+    nq: nq.view(),
     snapshots, updated_at: new Date().toISOString(), now: nowKey, poll_ms: POLL_MS,
     error: lastError,
   };
@@ -419,6 +425,9 @@ newsTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => newsTracker.refresh(log), 5 * 60e3);
 chipTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => chipTracker.refresh(log), 5 * 60e3);
+usVix.refresh(log);
+setInterval(() => usVix.refresh(log), 60e3);
+setTimeout(() => { nq.refresh(log); setInterval(() => nq.refresh(log), 60e3); }, 20e3); // 和 VIX 錯開，降低 Yahoo 限流
 setInterval(() => refreshNightTraining(), 30 * 60e3);
 refreshHistory(); // 背景下載，不擋啟動
 setInterval(() => refreshHistory(), 10 * 60e3);
