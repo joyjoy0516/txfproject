@@ -13,6 +13,7 @@ import { computeRating } from './lib/rating.mjs';
 import { loadVixDaily, loadVixIntraday, computeFear, loadVixLive } from './lib/vix.mjs';
 import { UsVixTracker } from './lib/usvix.mjs';
 import { NqTracker } from './lib/nq.mjs';
+import { DxyTracker } from './lib/dxy.mjs';
 import { loadTxHistory } from './lib/history.mjs';
 import { LivePredictor } from './lib/predict-live.mjs';
 import { NightTracker, nightPaths } from './lib/nightcast.mjs';
@@ -47,6 +48,7 @@ const clients = new Set();
 const vix = { daily: [], intraday: null, date: null, dailyAt: 0, intraAt: 0, error: null };
 const usVix = new UsVixTracker();
 const nq = new NqTracker();
+const dxy = new DxyTracker();
 
 // ---------- 早盤預測（期交所歷史日資料，每小時更新本月） ----------
 const predictor = new LivePredictor(DATA, log);
@@ -316,6 +318,7 @@ function rebuild(contract, code) {
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
     usvix: usVix.view(),
     nq: nq.view(),
+    dxy: dxy.view(),
     snapshots, updated_at: new Date().toISOString(), now: nowKey, poll_ms: POLL_MS,
     error: lastError,
   };
@@ -428,6 +431,7 @@ setInterval(() => chipTracker.refresh(log), 5 * 60e3);
 usVix.refresh(log);
 setInterval(() => usVix.refresh(log), 60e3);
 setTimeout(() => { nq.refresh(log); setInterval(() => nq.refresh(log), 60e3); }, 20e3); // 和 VIX 錯開，降低 Yahoo 限流
+setTimeout(() => { dxy.refresh(log); setInterval(() => dxy.refresh(log), 120e3); }, 40e3); // 美元指數：每 2 分鐘，和 VIX、NQ 錯開
 setInterval(() => refreshNightTraining(), 30 * 60e3);
 refreshHistory(); // 背景下載，不擋啟動
 setInterval(() => refreshHistory(), 10 * 60e3);

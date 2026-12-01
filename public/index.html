@@ -488,6 +488,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   .fbig b{font-size:1.6rem}
 }
 @media(max-width:560px){#chipN{display:none}}
+@media(max-width:720px){#chipD{display:none}}
 @media(max-width:420px){#chipU{display:none}}
 @media(max-width:370px){.chip{width:76px}.price{font-size:1.75rem}.chip span{font-size:.56rem}}
 </style></head>
@@ -504,6 +505,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <button class="chip" data-go="fear" id="chipF"><span>VIXTWN</span><b>—</b><small>—</small></button>
       <button class="chip" data-go="fear" id="chipU"><span>美國 VIX</span><b>—</b><small>—</small></button>
       <button class="chip" data-go="market" id="chipN"><span>NQ 那斯達克</span><b>—</b><small>—</small></button>
+      <button class="chip" id="chipD" title="美元指數（DXY）：美元相對主要貨幣的強弱；走強時外資通常偏賣台股、新台幣偏貶"><span>美元指數</span><b>—</b><small>—</small></button>
     </div>
   </div>
   <div class="viewbar"><span>正在看快照 <b id="viewT"></b></span><button class="back" id="back">回到即時</button></div>
@@ -1631,6 +1633,9 @@ function render(){
   const q=S.nq,cn=$('#chipN');
   if(q){const up=(q.chg??0)>=0;cn.style.setProperty('--c',up?'#4fe0b5':'#ff6b72');cn.querySelector('b').textContent=fmt(Math.round(q.price));cn.querySelector('small').textContent=q.chg_pct!=null?`${up?'+':''}${q.chg_pct.toFixed(2)}%`:'—';cn.querySelector('small').style.color=up?'#4fe0b5':'#ff6b72'}
   else{cn.querySelector('b').textContent='—';cn.querySelector('small').textContent='—'}
+  const dx=S.dxy,cd=$('#chipD');
+  if(dx){const up=(dx.chg??0)>=0,col=up?'#4fe0b5':'#ff6b72';cd.style.setProperty('--c',col);cd.querySelector('b').textContent=dx.price.toFixed(2);cd.querySelector('small').textContent=dx.chg_pct!=null?`${up?'+':''}${dx.chg_pct.toFixed(2)}%`:'—';cd.querySelector('small').style.color=col}
+  else{cd.querySelector('b').textContent='—';cd.querySelector('small').textContent='—'}
   // 只畫目前分頁
   if(tab==='market'){
     const bar=isLive?S.bar:{h:d.high,l:d.low,v:d.volume};
