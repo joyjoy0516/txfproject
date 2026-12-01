@@ -68,6 +68,15 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 
 /* 盤勢 */
 .mgrid{grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr)}
+.mstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0 16px}
+.mstrip>div{border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0;background:var(--panel,#0f151d)}
+.mstrip span{display:block;color:var(--muted);font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstrip b{display:block;font:680 1.02rem ui-monospace,monospace;white-space:nowrap}
+.mstrip small{display:block;font-size:.66rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2>.panel{margin-top:0!important}
+.m2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media(max-width:980px){.mstrip{grid-template-columns:repeat(3,minmax(0,1fr))}.m2{grid-template-columns:1fr}}
+@media(max-width:520px){.mstrip{grid-template-columns:1fr 1fr}}
 #chartBox{margin:10px -6px 0;border-top:1px solid var(--line);position:relative}
 .tmk{cursor:pointer;outline:none}
 .tmk:hover path,.tmk:focus-visible path,.tmk.sel path{stroke:#edf4f1;stroke-width:1.5}
@@ -542,6 +551,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="market">
+  <div class="mstrip" id="mStrip"></div>
   <div class="cols mgrid">
     <div>
     <div class="panel">
@@ -551,23 +561,25 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <details class="xp"><summary>技術名詞說明與回測</summary><div id="taNote"></div></details>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
     </div>
-    <div class="panel" id="nqPanel" style="margin-top:16px">
+    </div>
+    <div class="panel">
+      <div class="ptitle"><h2>壓力支撐</h2><span class="hint">上方可能遇賣壓、下方可能有買盤</span></div>
+      <div class="lkey"><span class="k" style="--c:#ff9ca0"><i></i>壓力：較遠的上方價位</span><span class="k" style="--c:#f2bd5a"><i></i>短壓：1 個 ATR 內的上方價位</span><span class="k" style="--c:#77a8ff"><i></i>短撐：1 個 ATR 內的下方價位</span><span class="k" style="--c:#4fe0b5"><i></i>支撐：較遠的下方價位</span><span>淡色＝ATR 推估，附近沒有歷史價位、可靠度低</span></div><div id="ladder"></div>
+      <details class="xp"><summary>怎麼看</summary><div>「壓力」是價格往上時容易遇到賣單、漲不上去的區域；「支撐」是往下時容易有買單接住、跌不下去的區域。依價位由高到低排列，右側是距離現價幾點。ATR＝平均每根 K 棒的波動幅度（目前約 <span id="atrNote">—</span> 點）。來源：密集＝成交密集帶、轉折＝放量轉折、拒絕＝長影線、Pivot＝前一盤 Pivot／ATR。每個價位是區域估算，不是精確反轉點。<br><b style="color:var(--amber)">回測（2022–2026，約 3.7 萬次碰到價位）：</b>用同一套算法每 30 分鐘重算，碰到價位後先回 0.5 ATR（算反彈）的比例是 59.2%；但把價位往旁邊移 0.35 ATR、碰到「不是價位的價格」也有 58.7%，<b>價位本身沒有比隨便一個價格更容易反彈</b>。原本的強度分數也測過，強、弱價位結果一樣，所以不再顯示。59% 來自台指期短線衝一段後常先回一點的特性，日盤 62%、夜盤 57%，且逐年下降（2023 年 63% → 2026 年 57%）。請把價位當「離下一個整理區還有多遠」的距離參考，不要單靠價位進場。<br><span id="lvHow"></span></div></details>
+    </div>
+  </div>
+  <div class="m2">
+    <div class="panel" id="nqPanel">
       <div class="ptitle"><h2>NQ 對照（那斯達克 100 期貨）</h2><span class="hint" id="nqHint">和台指期夜盤連動最高</span></div>
       <div class="stats" id="nqStats"></div>
       <div class="vixbox"><svg id="nqChart" viewBox="0 0 760 220" role="img" aria-label="台指期與 NQ 夜盤以來漲跌幅"></svg></div>
       <div class="nqkey"><span><i style="background:#f2bd5a"></i>台指期</span><span><i style="background:#8fb4ff"></i>NQ 那斯達克 100 期貨</span><span id="nqBase"></span></div>
       <details class="xp"><summary>怎麼看</summary><div>兩條線都是「從夜盤開始（15:00）到現在的累積漲跌幅」。5 年回測：台指期夜盤每小時漲跌和 NQ 的相關係數約 0.83–0.85（每 15 分約 0.88），同方向約 83–85%，是美國期貨裡最高的（S&amp;P 500 約 0.8、道瓊約 0.6）。兩邊大多同時反應，<b>不是 NQ 先動台指期再跟</b>，沒有時間差可套利；較有用的是確認：台指期碰到壓力時 NQ 沒有同步創高，做空較有利；台指期在支撐附近而 NQ 走強，空單要小心。「差距」為正代表今晚台指期比 NQ 強。<br><b>近 60 分鐘落差：</b>過去 60 分鐘台指期實際走的點數，減掉「照 NQ 漲跌該走的點數」（近 60 天 NQ 漲 1%，台指期平均跟 1.2%）。時間對齊到 NQ 最新報價（約延遲 10 分鐘）。回測（近 60 天 5 分 K 42 個夜盤、近 2 年 1 小時 K 491 個夜盤）：落差出現後 60 分鐘，縮小或擴大的機率都在 47～55%，<b>沒有「差多少點就一定補」的門檻</b>；150 點內是雜訊；150～300 點近 60 天有約 53～59% 補回、但 2 年資料看不到；300 點以上台指期反而常繼續原方向（平均再走約 80～100 點），多半是台股自己的消息。只當參考，不是進場訊號。資料：Yahoo Finance，約延遲 10 分鐘。</div></details>
     </div>
-    <div class="panel" id="rgPanel" style="margin-top:16px">
+    <div class="panel" id="rgPanel">
       <div class="ptitle"><h2>行情判斷（日線）</h2><span class="hint">背景資訊，不是買賣訊號</span></div>
       <div id="rgBody"><div class="fwait">正在載入期交所歷史日資料…</div></div>
       <details class="xp"><summary>判斷方式與回測</summary><div>多方＝收盤在 20 日均線之上、20 日均線在 60 日均線之上、20 日均線往上；空方＝三項全部相反；其他＝盤整。均線反應較慢，行情剛反轉時（例如崩跌初期）仍可能顯示原來的行情。<br>R＝壓力、S＝支撐、P＝中軸（前一日盤的 Pivot），是價格可能停頓或轉折的位置，不是買賣指示；支撐被跌破後通常變成壓力，反之亦然。<br><b style="color:var(--amber)">回測（2024–2026）：</b>在參考價位掛單進場，扣成本後沒有比開盤直接進場好，「多方時拉回 S1 買」每年都虧；照行情跨日持有則輸給一直抱著，而且最大回檔約 11,600 點。所以這裡只列出參考價位，不給買賣點。</div></details>
-    </div>
-    </div>
-    <div class="panel">
-      <div class="ptitle"><h2>壓力支撐</h2><span class="hint">上方可能遇賣壓、下方可能有買盤</span></div>
-      <div class="lkey"><span class="k" style="--c:#ff9ca0"><i></i>壓力：較遠的上方價位</span><span class="k" style="--c:#f2bd5a"><i></i>短壓：1 個 ATR 內的上方價位</span><span class="k" style="--c:#77a8ff"><i></i>短撐：1 個 ATR 內的下方價位</span><span class="k" style="--c:#4fe0b5"><i></i>支撐：較遠的下方價位</span><span><b>★</b> 強度 40 以上的最強價位</span><span>淡色＝ATR 推估，附近沒有歷史價位、可靠度低</span></div><div id="ladder"></div>
-      <details class="xp"><summary>怎麼看</summary><div>「壓力」是價格往上時容易遇到賣單、漲不上去的區域；「支撐」是往下時容易有買單接住、跌不下去的區域。依價位由高到低排列，右側是距離現價幾點。ATR＝平均每根 K 棒的波動幅度（目前約 <span id="atrNote">—</span> 點）。強度 100＝±4.5 ATR 內最強的價位，由成交量、轉折次數、影線拒絕與 Pivot 疊加計分。來源：密集＝成交密集帶、轉折＝放量轉折、拒絕＝長影線、Pivot＝前一盤 Pivot／ATR。每個價位是區域估算，不是精確反轉點。<br><span id="lvHow"></span></div></details>
     </div>
   </div>
 </section>
@@ -1001,12 +1013,37 @@ function renderNews(){
 // ---------- 壓力支撐階梯 ----------
 function renderLadder(d,price){
   const all=groups.flatMap(([t,k,c])=>(d[k]||[]).map(v=>({...v,t,c})));
-  const strong=[...(d.strong_pressure||[]).map(v=>({...v,t:'壓力',c:'#ff9ca0'})),...(d.strong_support||[]).map(v=>({...v,t:'支撐',c:'#4fe0b5'}))];
-  for(const v of strong){const ok=(v.strength??0)>=40;const hit=all.find(x=>Math.abs(x.p-v.p)<1);if(hit){if(ok)hit.star=true}else if(ok)all.push({...v,star:true})}
   all.sort((a,b)=>b.p-a.p);
-  const row=v=>{const df=v.p-Math.round(price),st=v.strength??0;const est=v.src.length===1&&v.src[0]==='ATR';return `<div class="lrow${v.star?' star':''}${est?' est':''}" style="--c:${v.c}"><span class="lt">${v.t}${v.star?'<sup>★</sup>':''}</span><b>${fmt(v.p)}</b><i>${v.src.length===1&&v.src[0]==='ATR'?'<span>ATR 推估（附近沒有歷史價位）</span>':`<span>${v.src.map(s=>SRC[s]||s).join('·')}　強度 ${st}</span><u><s style="width:${Math.max(3,st)}%"></s></u>`}</i><em>${df>0?'+':''}${fmt(df)}</em></div>`};
+  const row=v=>{const df=v.p-Math.round(price);const est=v.src.length===1&&v.src[0]==='ATR';return `<div class="lrow${est?' est':''}" style="--c:${v.c}"><span class="lt">${v.t}</span><b>${fmt(v.p)}</b><i><span>${est?'ATR 推估（附近沒有歷史價位）':v.src.map(s=>SRC[s]||s).join('·')}</span></i><em>${df>0?'+':''}${fmt(df)}</em></div>`};
   const up=all.filter(v=>v.p>=price),dn=all.filter(v=>v.p<price);
-  $('#ladder').innerHTML='<div class="lhead"><span>類型</span><span>價位</span><span>來源・強度（底線越長越強）</span><span>距現價</span></div>'+up.map(row).join('')+`<div class="lnow">現價 ${fmt(price)}</div>`+dn.map(row).join('');
+  $('#ladder').innerHTML='<div class="lhead"><span>類型</span><span>價位</span><span>來源</span><span>距現價</span></div>'+up.map(row).join('')+`<div class="lnow">現價 ${fmt(price)}</div>`+dn.map(row).join('');
+}
+
+// ---------- 盤勢決策列 ----------
+function renderMStrip(d,price){
+  const cell=(t,v,sub,col)=>`<div><span>${t}</span><b style="${col?`color:${col}`:''}">${v}</b><small>${sub||'&nbsp;'}</small></div>`;
+  const sg=x=>`${x>0?'+':''}${fmt(x)}`,cells=[];
+  const C=S.hr&&S.hr.current;
+  if(C&&S.live){const mins=Math.min(59,C.mins||0),fr=Math.sqrt(Math.max(0,60-mins)/60),px=S.price||C.price;
+    const UH=Math.round(Math.max(C.act_hi??C.hi,mins?px+C.up*fr:C.hi)),UL=Math.round(Math.min(C.act_lo??C.lo,mins?px-C.dn*fr:C.lo));
+    cells.push(cell(`這小時預測（${C.from}–${C.to}）`,`${fmt(UL)}–${fmt(UH)}`,`上 ${sg(UH-Math.round(price))}・下 ${sg(UL-Math.round(price))}`));
+    const big=C.vs_typical>=1.3?['比平常大','#ff6b72']:C.vs_typical<=0.75?['比平常小','#8fb4ff']:['跟平常差不多','#f2bd5a'];
+    cells.push(cell('這小時波動',big[0],`近期平均的 ${C.vs_typical.toFixed(1)} 倍`,big[1]));
+  }else{cells.push(cell('這小時預測',S.live?'開盤 60 分後':'休市中','每小時預測高低點'));cells.push(cell('這小時波動','—',''))}
+  const real=v=>!(v.src.length===1&&v.src[0]==='ATR');
+  const ab=[...(d.short_pressure||[]),...(d.pressure||[])].filter(real).filter(v=>v.p>price).sort((a,b)=>a.p-b.p)[0];
+  const bl=[...(d.short_support||[]),...(d.support||[])].filter(real).filter(v=>v.p<price).sort((a,b)=>b.p-a.p)[0];
+  const atr=d.atr||0,inA=x=>atr?`${(Math.abs(x)/atr).toFixed(1)} ATR`:'';
+  cells.push(cell('上方最近壓力',ab?sg(ab.p-Math.round(price)):'—',ab?`${fmt(ab.p)}・${inA(ab.p-price)}`:'',ab?'#ff9ca0':''));
+  cells.push(cell('下方最近支撐',bl?sg(bl.p-Math.round(price)):'—',bl?`${fmt(bl.p)}・${inA(bl.p-price)}`:'',bl?'#4fe0b5':''));
+  const nv=nqView(),lg=nv&&nv.lag;
+  if(lg){const a=Math.abs(lg.pts),t=a<150?['雜訊範圍','#9aa8a5']:a<300?['偏大','#f2bd5a']:['台股自有消息居多','#ff9ca0'];
+    cells.push(cell('NQ 60 分落差',sg(lg.pts),t[0],t[1]))}
+  else cells.push(cell('NQ 60 分落差','—',S.nq?'資料不足':'無資料'));
+  const dx=S.dxy;
+  if(dx){const col={bad:'#ff6b72',neutral:'#f2bd5a',good:'#4fe0b5'}[dx.tone]||'#f2bd5a';cells.push(cell('美元指數',dx.price.toFixed(2),dx.label||'',col))}
+  else cells.push(cell('美元指數','—',''));
+  $('#mStrip').innerHTML=cells.join('');
 }
 
 function drawGauge(score){
@@ -1663,7 +1700,7 @@ function render(){
   if(tab==='market'){
     const bar=isLive?S.bar:{h:d.high,l:d.low,v:d.volume};
     $('#barHigh').textContent=fmt(bar.h);$('#barLow').textContent=fmt(bar.l);$('#barVolume').textContent=fmt(bar.v);$('#atr').textContent=fmt(d.atr);
-    renderLadder(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
+    renderLadder(d,price);renderMStrip(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     const lh=$('#lvHow');if(lh&&S.lookback_sessions){const f=S.lookback_from;lh.innerHTML=`<b>用了多久的資料：</b>最近 ${S.lookback_sessions} 盤（日盤、夜盤各算一盤，約 ${Math.round(S.lookback_sessions/2)} 個交易日${f?`，從 ${+f.slice(5,7)}/${+f.slice(8,10)} ${f.slice(11,16)} 起`:''}）的 ${S.bar_min||5} 分 K 與 1 分 K 成交量，加上前一盤的 Pivot。越近權重越大：轉折、影線每約 ${Math.round(80*(S.bar_min||5)/60)} 小時權重降到約 1/3，成交量每約 40 小時降到約 1/3，所以主要反映最近 1～2 天的價位。<b>適合當沖、短線</b>；好幾天以上的大壓力、大支撐請看下方「行情判斷（日線）」的日盤 Pivot，或日線前高、前低。`}
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
