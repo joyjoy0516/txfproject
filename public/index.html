@@ -496,10 +496,17 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   .seg.big button{padding:7px 11px;font-size:.78rem}
   .fbig b{font-size:1.6rem}
 }
-@media(max-width:560px){#chipN{display:none}}
-@media(max-width:720px){#chipD{display:none}}
-@media(max-width:420px){#chipU{display:none}}
-@media(max-width:370px){.chip{width:76px}.price{font-size:1.75rem}.chip span{font-size:.56rem}}
+@media(max-width:720px){
+  /* 手機：價格一行、5 個指標排成下方一整列，全部顯示 */
+  .prow{flex-wrap:wrap}
+  .chips{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .chip{width:auto;min-width:0;padding:5px 6px;border-radius:10px}
+  .chip span,.chip b,.chip small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip span{font-size:.56rem;letter-spacing:0}
+  .chip b{font-size:.8rem}
+  .chip small{font-size:.58rem}
+}
+@media(max-width:370px){.price{font-size:1.75rem}.chip b{font-size:.74rem}}
 </style></head>
 <body>
 <header class="top"><div class="wrap">
