@@ -556,7 +556,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <div class="stats" id="nqStats"></div>
       <div class="vixbox"><svg id="nqChart" viewBox="0 0 760 220" role="img" aria-label="台指期與 NQ 夜盤以來漲跌幅"></svg></div>
       <div class="nqkey"><span><i style="background:#f2bd5a"></i>台指期</span><span><i style="background:#8fb4ff"></i>NQ 那斯達克 100 期貨</span><span id="nqBase"></span></div>
-      <details class="xp"><summary>怎麼看</summary><div>兩條線都是「從夜盤開始（15:00）到現在的累積漲跌幅」。5 年回測：台指期夜盤每小時漲跌和 NQ 的相關係數約 0.83–0.85（每 15 分約 0.88），同方向約 83–85%，是美國期貨裡最高的（S&amp;P 500 約 0.8、道瓊約 0.6）。兩邊大多同時反應，<b>不是 NQ 先動台指期再跟</b>，沒有時間差可套利；較有用的是確認：台指期碰到壓力時 NQ 沒有同步創高，做空較有利；台指期在支撐附近而 NQ 走強，空單要小心。「差距」為正代表今晚台指期比 NQ 強。資料：Yahoo Finance，約延遲 10 分鐘。</div></details>
+      <details class="xp"><summary>怎麼看</summary><div>兩條線都是「從夜盤開始（15:00）到現在的累積漲跌幅」。5 年回測：台指期夜盤每小時漲跌和 NQ 的相關係數約 0.83–0.85（每 15 分約 0.88），同方向約 83–85%，是美國期貨裡最高的（S&amp;P 500 約 0.8、道瓊約 0.6）。兩邊大多同時反應，<b>不是 NQ 先動台指期再跟</b>，沒有時間差可套利；較有用的是確認：台指期碰到壓力時 NQ 沒有同步創高，做空較有利；台指期在支撐附近而 NQ 走強，空單要小心。「差距」為正代表今晚台指期比 NQ 強。<br><b>近 60 分鐘落差：</b>過去 60 分鐘台指期實際走的點數，減掉「照 NQ 漲跌該走的點數」（近 60 天 NQ 漲 1%，台指期平均跟 1.2%）。時間對齊到 NQ 最新報價（約延遲 10 分鐘）。回測（近 60 天 5 分 K 42 個夜盤、近 2 年 1 小時 K 491 個夜盤）：落差出現後 60 分鐘，縮小或擴大的機率都在 47～55%，<b>沒有「差多少點就一定補」的門檻</b>；150 點內是雜訊；150～300 點近 60 天有約 53～59% 補回、但 2 年資料看不到；300 點以上台指期反而常繼續原方向（平均再走約 80～100 點），多半是台股自己的消息。只當參考，不是進場訊號。資料：Yahoo Finance，約延遲 10 分鐘。</div></details>
     </div>
     <div class="panel" id="rgPanel" style="margin-top:16px">
       <div class="ptitle"><h2>行情判斷（日線）</h2><span class="hint">背景資訊，不是買賣訊號</span></div>
@@ -1130,16 +1130,26 @@ function nqView(){
   const base=bars.length?bars[0].o:null,cur=S.price??(bars.length?bars.at(-1).c:null);
   const tx=base&&cur?+((cur/base-1)*100).toFixed(2):null;
   const gap=tx!=null&&q.night_pct!=null?+(tx-q.night_pct).toFixed(2):null;
-  return {q,bars,base,tx,gap};
+  // 近 60 分鐘落差（點）：台指期實際走勢 − 照 NQ 該走的（β＝1.2，近 60 天 5 分 K 回歸）；對齊到 NQ 最新一筆的時間（NQ 約延遲 10 分鐘）
+  let lag=null;const C=q.curve||[];
+  if(C.length>=13){const ms=t=>Date.parse(t.replace(' ','T')+':00+08:00'),L=C.at(-1),tL=ms(L.t);
+    const P=C.filter(x=>ms(x.t)<=tL-60*60e3).at(-1);
+    const txAt=t=>{let v=null;for(const b of bars){if(ms(b.end)<=t)v=b.c;else break}return v};
+    const a=P&&txAt(ms(P.t)),b=txAt(tL);
+    if(P&&a&&b&&tL-ms(P.t)<=75*60e3)lag={pts:Math.round(b-a*(1+1.2*(L.v/P.v-1))),from:P.t.slice(11),to:L.t.slice(11)}}
+  return {q,bars,base,tx,gap,lag};
 }
 function renderNq(){
   const v=nqView(),st=$('#nqStats');if(!st)return;
   if(!v){st.innerHTML='<div class="stat"><span>NQ</span><b>—</b></div>';$('#nqChart').innerHTML='';$('#nqBase').textContent='';return}
-  const {q,bars,base,tx,gap}=v,c=x=>x==null?'':x>=0?'#4fe0b5':'#ff6b72',sg=x=>x==null?'—':`${x>=0?'+':''}${x.toFixed(2)}%`;
+  const {q,bars,base,tx,gap,lag}=v,c=x=>x==null?'':x>=0?'#4fe0b5':'#ff6b72',sg=x=>x==null?'—':`${x>=0?'+':''}${x.toFixed(2)}%`;
   st.innerHTML=`<div class="stat"><span>NQ 現價（比前一日）</span><b style="color:${c(q.chg)}">${fmt(Math.round(q.price))} ${sg(q.chg_pct)}</b></div>`+
     `<div class="stat"><span>NQ ${q.night_start.slice(11)} 起</span><b style="color:${c(q.night_pct)}">${sg(q.night_pct)}</b></div>`+
     `<div class="stat"><span>台指期 ${q.night_start.slice(11)} 起</span><b style="color:${c(tx)}">${sg(tx)}</b></div>`+
-    `<div class="stat"><span>差距（台指期 − NQ）</span><b style="color:${c(gap)}">${gap==null?'—':(gap>=0?'台指期強 ':'台指期弱 ')+Math.abs(gap).toFixed(2)+'%'}</b></div>`;
+    `<div class="stat"><span>差距（台指期 − NQ）</span><b style="color:${c(gap)}">${gap==null?'—':(gap>=0?'台指期強 ':'台指期弱 ')+Math.abs(gap).toFixed(2)+'%'}</b></div>`+
+    (()=>{if(!lag)return `<div class="stat"><span>近 60 分鐘落差</span><b style="color:var(--muted)">—</b><small style="display:block;margin-top:2px;font-size:.68rem;color:var(--muted)">夜盤滿 1 小時後才有</small></div>`;
+      const a=Math.abs(lag.pts),lv=a>=300?['台股自有消息居多，常繼續走','#ff6b72']:a>=150?['偏大，但回測不一定會補','#f2bd5a']:['雜訊範圍','var(--muted)'];
+      return `<div class="stat"><span>近 60 分鐘落差（${lag.from}–${lag.to}）</span><b style="color:${lv[1]}">${lag.pts>0?'台指期多走 ':lag.pts<0?'台指期少走 ':''}${fmt(a)} 點</b><small style="display:block;margin-top:2px;font-size:.68rem;color:${lv[1]}">${lv[0]}</small></div>`})();
   $('#nqHint').textContent=`${q.live?'● 交易中':'NQ 休市'}・資料 ${q.time.slice(5)}（約延遲 10 分鐘）${q.error?'・更新失敗，稍後重試':''}`;
   $('#nqBase').textContent=`起點 ${q.night_start.slice(5)}：台指期 ${base?fmt(base):'—'}、NQ ${q.night_base?fmt(Math.round(q.night_base)):'—'}`;
   // 圖：兩條累積漲跌幅
