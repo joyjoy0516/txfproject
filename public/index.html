@@ -572,7 +572,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="signal">
-  <div class="cols sgrid">
+  <div>
     <section class="panel"><div class="ptitle"><h2>技術評級</h2><span class="hint">18 個指標投票</span></div>
       <svg class="gauge" id="gauge" viewBox="0 0 300 165" role="img" aria-label="技術評級儀表"></svg>
       <div class="rlabel" id="rLabel">—</div>
@@ -580,11 +580,10 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <div class="bb"><div class="bbh"><span class="u" id="bullPct">看漲 —</span><span class="d" id="bearPct">看跌 —</span></div><div class="bbar"><i id="bullBar" style="background:var(--green);width:50%"></i><i id="bearBar" style="background:var(--red);width:50%"></i></div></div>
       <div class="subr"><div id="rMa">均線</div><div id="rOsc">震盪指標</div></div>
       <div class="disc">看漲／看跌 % 是 18 個技術指標的投票共識（中立算一半），不是上漲機率。</div>
-    </section>
-    <section class="panel"><div class="ptitle"><h2>指標明細</h2><span class="hint">數值與各自判斷</span></div>
+      <details class="xp" id="vNote"><summary>指標明細（各指標的判斷）</summary>
       <table class="vtab"><tbody id="votes"></tbody></table>
       <button class="vmore" id="vMore" type="button"></button>
-      <details class="xp"><summary>怎麼看</summary><div>均線類：現價高於均線算買入、低於算賣出。震盪類依各指標的超買超賣與方向判斷。評級由 18 個指標投票，這裡先列出最有代表性的幾個，其餘點「顯示全部」。ADX／DMI 與布林通道是另外加的參考，不計入評級：ADX 告訴你現在有沒有趨勢（盤整時很多指標會一直給錯訊號），布林通道告訴你價格在近期區間的哪個位置、波動是在收斂還是擴張。VIX 只反映市場緊張程度、不代表方向，也不計票。</div></details>
+      <div class="ssub" style="margin-top:8px">均線類：現價高於均線算買入、低於算賣出。震盪類依各指標的超買超賣與方向判斷。評級由 18 個指標投票，這裡先列出最有代表性的幾個，其餘點「顯示全部」。ADX／DMI 與布林通道是另外加的參考，不計入評級：ADX 告訴你現在有沒有趨勢（盤整時很多指標會一直給錯訊號），布林通道告訴你價格在近期區間的哪個位置、波動是在收斂還是擴張。VIX 只反映市場緊張程度、不代表方向，也不計票。</div></details>
     </section>
   </div>
   <section class="panel" id="chips"><div class="ptitle"><h2>籌碼（收盤後）</h2><span class="hint" id="cDate">—</span></div>
@@ -1029,7 +1028,7 @@ function renderRating(r){
   $('#bullBar').style.width=r.bull+'%';$('#bearBar').style.width=r.bear+'%';
   const sub=(id,name,x)=>{const e=$(id);e.style.setProperty('--c',RC[x.label]);e.innerHTML=`${name}<b>${x.label}</b>賣 ${x.sell}／中 ${x.neutral}／買 ${x.buy}`};
   sub('#rMa','均線',r.ma);sub('#rOsc','震盪指標',r.osc);
-  const vrow=v=>`<tr><td>${v.name}${HINT[v.name]?`<small>${HINT[v.name]}</small>`:''}</td><td>${v.value==null?'—':fmt(Math.round(v.value*10)/10)}</td><td class="v${v.v}">${v.v>0?'買入':v.v<0?'賣出':'中立'}</td></tr>`;
+  const vrow=v=>`<tr><td colspan="2">${v.name}${HINT[v.name]?`<small>${HINT[v.name]}</small>`:''}</td><td class="v${v.v}">${v.v>0?'買入':v.v<0?'賣出':'中立'}</td></tr>`;
   const vg=(g,name,x)=>`<tr><th colspan="3" style="--c:${RC[x.label]}">${name}<span>${x.label}</span></th></tr>`+(r.votes||[]).filter(v=>v.group===g&&(vAll||KEY_IND.has(v.name))).map(vrow).join('');
   const X=r.extra||{};let xr='';
   if(X.adx!=null){const a=X.adx,lab=a>=25?'趨勢明確':a>=20?'趨勢醞釀':'盤整（無趨勢）';
