@@ -574,13 +574,13 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 
 <section class="pane" data-pane="signal">
   <div>
-    <section class="panel"><div class="ptitle"><h2>技術評級</h2><span class="hint">18 個指標投票・分數 −1～+1</span></div>
+    <section class="panel"><div class="ptitle"><h2>技術評級</h2><span class="hint">18 個指標投票・分數 −100～+100</span></div>
       <svg class="gauge" id="gauge" viewBox="0 0 420 250" role="img" aria-label="技術評級儀表"></svg>
       <div class="rlabel" id="rLabel">—</div>
       <div class="rsub" id="rCounts"></div>
       <div class="bb"><div class="bbh"><span class="u" id="bullPct">看漲 —</span><span class="d" id="bearPct">看跌 —</span></div><div class="bbar"><i id="bullBar" style="background:var(--green);width:50%"></i><i id="bearBar" style="background:var(--red);width:50%"></i></div></div>
       <div class="subr"><div id="rMa">均線</div><div id="rOsc">震盪指標</div></div>
-      <div class="disc">看漲／看跌 % 是 18 個技術指標的投票共識（中立算一半），不是上漲機率。儀表分數：−1＝全部賣出、+1＝全部買入；±0.1 以內為中立、±0.5 以上為強力買入／賣出。</div>
+      <div class="disc">看漲／看跌 % 是 18 個技術指標的投票共識（中立算一半），不是上漲機率。儀表分數：−100＝全部賣出、+100＝全部買入；±10 以內為中立、±50 以上為強力買入／賣出。</div>
       <details class="xp" id="vNote"><summary>指標明細（各指標的判斷）</summary>
       <table class="vtab"><tbody id="votes"></tbody></table>
       <button class="vmore" id="vMore" type="button"></button>
@@ -1020,11 +1020,11 @@ function drawGauge(score){
   for(let k=-20;k<=20;k++){const v=k/20,major=k%10===0,mid=k%2===0&&!major,t=T(v); // 大刻度 0.5、中刻度 0.1（標數字）、小刻度 0.05
     const [a1,b1]=pt(t,r+13),[a2,b2]=pt(t,r+(major?27:mid?22:18));
     z+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="${major?'#9aa8a5':mid?'#6b7876':'#3f4a55'}" stroke-width="${major?2:mid?1.4:1}"/>`;
-    if(major||mid){const [lx,ly]=pt(t,r+(major?40:36));const lab=k===0?'0':`${v>0?'+':'−'}${Math.abs(v).toFixed(Math.abs(k)===20?0:1)}`;z+=`<text x="${lx}" y="${ly+4}" fill="${major?'#b5c2bf':'#5d6b69'}" font-size="${major?12.5:9.5}" font-weight="${major?700:400}" text-anchor="middle" font-family="ui-monospace,monospace">${lab}</text>`}}
+    if(major||mid){let [lx,ly]=pt(t,r+(major?40:36));if(Math.abs(k)===20){[lx,ly]=pt(t,r);ly+=26}const lab=k===0?'0':`${v>0?'+':'−'}${Math.round(Math.abs(v)*100)}`;z+=`<text x="${lx}" y="${ly+4}" fill="${major?'#b5c2bf':'#5d6b69'}" font-size="${major?12.5:9.5}" font-weight="${major?700:400}" text-anchor="middle" font-family="ui-monospace,monospace">${lab}</text>`}}
   [['強力賣出',-.78],['賣出',-.3],['中立',0],['買入',.3],['強力買入',.78]].forEach(([t,u])=>{const [lx,ly]=pt(T(u),r-36);z+=`<text x="${lx}" y="${ly+4}" fill="#7d8b88" font-size="12" text-anchor="middle">${t}</text>`});
   const sc=Math.max(-1,Math.min(1,score)),t=T(sc),[nx,ny]=pt(t,r-16),col=sc>=.5?cols[4]:sc>=.1?cols[3]:sc>-.1?'#c9d5d1':sc>-.5?cols[1]:cols[0];
   z+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#edf4f1" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="#edf4f1"/>`;
-  z+=`<text x="${cx}" y="${cy-30}" fill="${col}" font-size="26" font-weight="760" text-anchor="middle" font-family="ui-monospace,monospace">${sc>0?'+':''}${sc.toFixed(2)}</text>`;
+  z+=`<text x="${cx}" y="${cy-30}" fill="${col}" font-size="26" font-weight="760" text-anchor="middle" font-family="ui-monospace,monospace">${sc>0?'+':sc<0?'−':''}${Math.abs(Math.round(sc*100))}</text>`;
   $('#gauge').innerHTML=z;
 }
 let vAll=false;
