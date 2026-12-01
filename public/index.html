@@ -566,7 +566,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="panel">
       <div class="ptitle"><h2>壓力支撐</h2><span class="hint">上方可能遇賣壓、下方可能有買盤</span></div>
       <div class="lkey"><span class="k" style="--c:#ff9ca0"><i></i>壓力：較遠的上方價位</span><span class="k" style="--c:#f2bd5a"><i></i>短壓：1 個 ATR 內的上方價位</span><span class="k" style="--c:#77a8ff"><i></i>短撐：1 個 ATR 內的下方價位</span><span class="k" style="--c:#4fe0b5"><i></i>支撐：較遠的下方價位</span><span><b>★</b> 強度 40 以上的最強價位</span><span>淡色＝ATR 推估，附近沒有歷史價位、可靠度低</span></div><div id="ladder"></div>
-      <details class="xp"><summary>怎麼看</summary><div>「壓力」是價格往上時容易遇到賣單、漲不上去的區域；「支撐」是往下時容易有買單接住、跌不下去的區域。依價位由高到低排列，右側是距離現價幾點。ATR＝平均每根 K 棒的波動幅度（目前約 <span id="atrNote">—</span> 點）。強度 100＝±4.5 ATR 內最強的價位，由成交量、轉折次數、影線拒絕與 Pivot 疊加計分。來源：密集＝成交密集帶、轉折＝放量轉折、拒絕＝長影線、Pivot＝前一盤 Pivot／ATR。每個價位是區域估算，不是精確反轉點。</div></details>
+      <details class="xp"><summary>怎麼看</summary><div>「壓力」是價格往上時容易遇到賣單、漲不上去的區域；「支撐」是往下時容易有買單接住、跌不下去的區域。依價位由高到低排列，右側是距離現價幾點。ATR＝平均每根 K 棒的波動幅度（目前約 <span id="atrNote">—</span> 點）。強度 100＝±4.5 ATR 內最強的價位，由成交量、轉折次數、影線拒絕與 Pivot 疊加計分。來源：密集＝成交密集帶、轉折＝放量轉折、拒絕＝長影線、Pivot＝前一盤 Pivot／ATR。每個價位是區域估算，不是精確反轉點。<br><span id="lvHow"></span></div></details>
     </div>
   </div>
 </section>
@@ -1644,6 +1644,7 @@ function render(){
     const bar=isLive?S.bar:{h:d.high,l:d.low,v:d.volume};
     $('#barHigh').textContent=fmt(bar.h);$('#barLow').textContent=fmt(bar.l);$('#barVolume').textContent=fmt(bar.v);$('#atr').textContent=fmt(d.atr);
     renderLadder(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
+    const lh=$('#lvHow');if(lh&&S.lookback_sessions){const f=S.lookback_from;lh.innerHTML=`<b>用了多久的資料：</b>最近 ${S.lookback_sessions} 盤（日盤、夜盤各算一盤，約 ${Math.round(S.lookback_sessions/2)} 個交易日${f?`，從 ${+f.slice(5,7)}/${+f.slice(8,10)} ${f.slice(11,16)} 起`:''}）的 ${S.bar_min||5} 分 K 與 1 分 K 成交量，加上前一盤的 Pivot。越近權重越大：轉折、影線每約 ${Math.round(80*(S.bar_min||5)/60)} 小時權重降到約 1/3，成交量每約 40 小時降到約 1/3，所以主要反映最近 1～2 天的價位。<b>適合當沖、短線</b>；好幾天以上的大壓力、大支撐請看下方「行情判斷（日線）」的日盤 Pivot，或日線前高、前低。`}
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating);renderChips(S.chips)}
   else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
