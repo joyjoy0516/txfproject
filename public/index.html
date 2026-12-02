@@ -363,6 +363,19 @@ tr.pend td{color:var(--amber)}
 @media(max-width:980px){.sgrid2{grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.sgrid2{grid-template-columns:1fr;gap:12px}.shr{grid-template-columns:repeat(7,minmax(0,1fr))}}
 /* 美股時事 */
+.ngrp{margin-top:16px}
+.ngrp.past{opacity:.45}
+.nd{font-size:.7rem;color:var(--muted);margin-bottom:3px;display:flex;gap:8px;align-items:center}
+.nd small{font:650 .62rem ui-monospace,monospace;color:var(--green);border:1px solid #2a4a40;border-radius:6px;padding:0 6px}
+.ngrp.today .nl .nw{color:var(--green)}
+.nl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 6px;align-items:baseline;padding:3px 0;font-size:.95rem;line-height:1.45}
+.nl .nw{white-space:nowrap;color:var(--ink)}
+.nl .nt i{font-style:normal;font-family:ui-monospace,monospace}
+.nl b{font-weight:650}
+.nl .star{color:#ff6b72;margin-left:4px}
+.nl small{color:var(--muted);font-size:.74rem}
+.nl em{font-style:normal;color:var(--muted);font-size:.72rem;text-align:right;white-space:nowrap}
+@media(max-width:720px){.nl{grid-template-columns:auto minmax(0,1fr);font-size:.88rem}.nl em{grid-column:2;text-align:left}}
 .nday{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;background:#0d141c;padding:12px 16px;margin-top:12px}
 .nday.past{opacity:.5;border-left-color:var(--line)}
 .nday.today{border-left-color:var(--green)}
@@ -1001,15 +1014,19 @@ function renderNews(){
   if(!NEWS)return;
   const today=taipeiToday(),days={};
   for(const e of NEWS.events)(days[e.date]||={ev:[],er:[]}).ev.push(e);
-  for(const e of NEWS.earnings)(days[e.us_date]||={ev:[],er:[]}).er.push(e);
+  for(const e of NEWS.earnings){const k=e.when==='盤後'?addDays2(e.us_date,1):e.us_date;(days[k]||={ev:[],er:[]}).er.push(e)} // 盤後財報＝台灣隔天清晨
   for(const e of NEWS.major||[])((days[e.date]||={ev:[],er:[]}).mj||=[]).push(e);
   const keys=Object.keys(days).sort().filter(k=>k>=addDays2(today,-6));
-  const row=(t,title,right)=>`<div class="nrow"><span>${t}</span><span>${title}</span><em>${right||''}</em></div>`;
+  // 格式：• 週三晚間｜21:15 標題（每天一組，組之間空一行）
+  const wk=k=>'週'+'日一二三四五六'[new Date(k+'T00:00:00Z').getUTCDay()];
+  const part=t=>{if(t==='美股盤前')return'晚間';if(t==='美股盤後')return'清晨';const h=+String(t||'').slice(0,2);return !/^\d\d:\d\d/.test(t||'')?'':h<6?'凌晨':h<12?'早上':h<18?'下午':'晚間'};
+  const line=(k,t,title,right)=>`<div class="nl"><span class="nw">• ${wk(k)}${part(t)}｜</span><span class="nt">${/^\d\d:\d\d/.test(t||'')?`<i>${t}</i> `:t?`<i>${esc(t)}</i> `:''}${title}</span>${right?`<em>${right}</em>`:''}</div>`;
   const html=keys.map(k=>{const D=days[k],ev=[...D.ev].sort((a,b)=>a.ts-b.ts);
-    const rows=(D.mj||[]).map(e=>row('事件',`<b>${esc(e.title)}</b>${e.star?'<span class="star">★</span>':''}${e.note?`<br><small style="color:var(--muted)">${esc(e.note)}</small>`:''}`,esc(e.time||''))).concat(ev.map(e=>row(e.allDay?'全日':e.time,`<b style="${e.high?'':'font-weight:500'}">${esc(e.title)}</b>${e.high?'<span class="star">★</span>':''}`,[e.forecast?`預估 ${esc(e.forecast)}`:'',e.previous?`前值 ${esc(e.previous)}`:''].filter(Boolean).join('・'))));
-    for(const w of ['盤前','盤後','時間未定']){const L=D.er.filter(x=>x.when===w);if(L.length)rows.push(row(w==='時間未定'?'財報':w,`財報：${L.map(x=>`<b>${esc(shortName(x.name))}</b>`).join('、')}`,w==='盤前'?'約台灣當晚':w==='盤後'?'約台灣隔天清晨':''))}
+    const rows=(D.mj||[]).map(e=>line(k,e.time||'',`<b>${esc(e.title)}</b>${e.star?'<span class="star">★</span>':''}${e.note?`<br><small>${esc(e.note)}</small>`:''}`,''))
+      .concat(ev.map(e=>line(k,e.allDay?'全日':e.time,`<b style="${e.high?'':'font-weight:500'}">${esc(e.title)}</b>${e.high?'<span class="star">★</span>':''}`,[e.forecast?`預估 ${esc(e.forecast)}`:'',e.previous?`前值 ${esc(e.previous)}`:''].filter(Boolean).join('・'))));
+    for(const w of ['盤前','盤後','時間未定']){const L=D.er.filter(x=>x.when===w);if(L.length)rows[w==='盤後'?'unshift':'push'](line(k,w==='時間未定'?'財報':'美股'+w,`財報：${L.map(x=>`<b>${esc(shortName(x.name))}</b>`).join('、')}`,w==='盤後'?'前一晚美股收盤後公布':''))}
     const cls=k<today?' past':k===today?' today':'';
-    return `<div class="nday${cls}"><h3>${+k.slice(5,7)}/${+k.slice(8,10)} 週${'日一二三四五六'[new Date(k+'T00:00:00Z').getUTCDay()]}${k===today?'<small>今天</small>':''}</h3>${rows.join('')}</div>`}).join('');
+    return `<div class="ngrp${cls}"><div class="nd">${+k.slice(5,7)}/${+k.slice(8,10)} ${wk(k)}${k===today?'<small>今天</small>':''}</div>${rows.join('')}</div>`}).join('');
   const future=keys.some(k=>k>=today);
   $('#newsCal').innerHTML=(future?'':'<div class="fwait">這週的數據都已公布；下週行事曆通常在週日晚上公布，屆時會自動更新。</div>')+(html||'<div class="fwait">目前沒有資料</div>');
   $('#newsTrump').innerHTML=(NEWS.trump||[]).map(t=>`<div class="tpost"><time>${+t.date.slice(5,7)}/${+t.date.slice(8,10)} ${t.time}</time>${esc(t.zh||t.text)}${t.zh?`<details class="xp" style="margin-top:4px"><summary>英文原文</summary><div>${esc(t.text)}</div></details>`:''}${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">Truth Social</a>`:''}</div>`).join('')||'<div class="fwait">目前沒有資料</div>';
