@@ -542,6 +542,37 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 .sytbl td.l{color:var(--green)}.sytbl td.s{color:var(--red)}.sytbl td.pos{color:var(--green)}.sytbl td.neg{color:var(--red)}
 .sytbl tr.sel td{background:#153027}
 @media(max-width:720px){.sysgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---------- 摘要：決策列＋兩欄 ---------- */
+.shd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.shd h3{margin:0;font-size:.8rem;letter-spacing:.06em;color:#c9d5d1}
+.shd span{font-size:.7rem;color:var(--muted)}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch;margin-bottom:20px}
+.dgrid>.panel{display:flex;flex-direction:column;margin:0;padding:16px 18px}
+.dgrid .ptitle{margin-bottom:6px}.dgrid .ptitle h2{font-size:.86rem;color:#c9d5d1}
+.dgrid .sbig b{font-size:1.55rem}
+.dgrid .sbig span{font-size:.74rem}
+.dgrid .shr{grid-template-columns:repeat(7,minmax(0,1fr))}
+.dfoot{margin-top:auto;padding-top:12px;font-size:.7rem;color:var(--dim);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.dfoot .lnk{font-size:.7rem}
+.sdots{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.sdots i{font:600 .66rem ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif;font-style:normal;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--c,var(--muted));background:#0d141c}
+.sgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.sgrid3 .stl div{grid-template-columns:7.6em 1fr auto}
+.sgrid3>.panel{margin:0}
+.scol{display:flex;flex-direction:column;gap:16px}.scol>.panel{margin:0}
+.envr{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:10px 0;border-top:1px solid #18212b}
+.envr:first-of-type{border-top:0}
+.envr>span{font-size:.74rem;color:var(--muted)}
+.envr b{font:700 1.05rem ui-monospace,monospace;color:var(--c,var(--ink))}
+.envr b small{font:650 .72rem ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif;margin-left:8px;color:var(--c,var(--muted))}
+.envr em{grid-column:2;font:500 .7rem/1.5 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif;font-style:normal;color:var(--dim)}
+.envr b small{white-space:nowrap}
+.sstrip span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:#0d141c}
+@media(max-width:1180px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1180px){.sgrid3{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid3>.panel:last-child{grid-column:1/-1}}
+@media(max-width:720px){.sgrid3{grid-template-columns:1fr}.sgrid3>.panel:last-child{grid-column:auto}}
+@media(max-width:720px){.dgrid{grid-template-columns:1fr;gap:12px}}
 </style></head>
 <body>
 <header class="top"><div class="wrap">
@@ -579,7 +610,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 <main class="wrap">
 <section class="pane on" data-pane="summary">
   <div class="sstrip" id="sumStrip"></div>
-  <div class="sgrid2" id="sumBody"><div class="fwait">資料準備中…</div></div>
+  <div id="sumBody"><div class="fwait">資料準備中…</div></div>
   <div class="disc">每張卡片點「完整 →」可看詳細內容。僅供研究，不構成投資建議。</div>
 </section>
 
@@ -601,7 +632,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="panel">
       <div class="meta" id="contractMeta">—</div>
       <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與壓力支撐"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div>
-      <div class="tabar" id="taBar"><span>技術名詞：</span><button data-ta="ma">均線 MA5／MA20</button><button data-ta="cross">黃金／死亡交叉</button><button data-ta="kd">KD 交叉</button><button data-ta="engulf">吞噬</button><button data-ta="break">突破／跌破</button><button data-ta="wick">長影線</button></div>
+      <div class="tabar" id="taBar"><span>技術名詞：</span><button data-ta="ma">均線 MA5／MA20</button><button data-ta="boll">布林通道（20, 2）</button><button data-ta="cross">黃金／死亡交叉</button><button data-ta="kd">KD 交叉</button><button data-ta="engulf">吞噬</button><button data-ta="break">突破／跌破</button><button data-ta="wick">長影線</button></div>
       <details class="xp"><summary>技術名詞說明與回測</summary><div id="taNote"></div></details>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
     </div>
@@ -612,14 +643,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       <details class="xp"><summary>怎麼看</summary><div>「壓力」是價格往上時容易遇到賣單、漲不上去的區域；「支撐」是往下時容易有買單接住、跌不下去的區域。依價位由高到低排列，右側是距離現價幾點。ATR＝平均每根 K 棒的波動幅度（目前約 <span id="atrNote">—</span> 點）。來源：密集＝成交密集帶、轉折＝放量轉折、拒絕＝長影線、Pivot＝前一盤 Pivot／ATR。每個價位是區域估算，不是精確反轉點。<br><b style="color:var(--amber)">回測（2022–2026，約 3.7 萬次碰到價位）：</b>用同一套算法每 30 分鐘重算，碰到價位後先回 0.5 ATR（算反彈）的比例是 59.2%；但把價位往旁邊移 0.35 ATR、碰到「不是價位的價格」也有 58.7%，<b>價位本身沒有比隨便一個價格更容易反彈</b>。原本的強度分數也測過，強、弱價位結果一樣，所以不再顯示。59% 來自台指期短線衝一段後常先回一點的特性，日盤 62%、夜盤 57%，且逐年下降（2023 年 63% → 2026 年 57%）。請把價位當「離下一個整理區還有多遠」的距離參考，不要單靠價位進場。<br><span id="lvHow"></span></div></details>
     </div>
   </div>
-  <div class="m2">
-    <div class="panel" id="nqPanel">
-      <div class="ptitle"><h2>NQ 對照（那斯達克 100 期貨）</h2><span class="hint" id="nqHint">和台指期夜盤連動最高</span></div>
-      <div class="stats" id="nqStats"></div>
-      <div class="vixbox"><svg id="nqChart" viewBox="0 0 760 220" role="img" aria-label="台指期與 NQ 夜盤以來漲跌幅"></svg></div>
-      <div class="nqkey"><span><i style="background:#f2bd5a"></i>台指期</span><span><i style="background:#8fb4ff"></i>NQ 那斯達克 100 期貨</span><span id="nqBase"></span></div>
-      <details class="xp"><summary>怎麼看</summary><div>兩條線都是「從夜盤開始（15:00）到現在的累積漲跌幅」。5 年回測：台指期夜盤每小時漲跌和 NQ 的相關係數約 0.83–0.85（每 15 分約 0.88），同方向約 83–85%，是美國期貨裡最高的（S&amp;P 500 約 0.8、道瓊約 0.6）。兩邊大多同時反應，<b>不是 NQ 先動台指期再跟</b>，沒有時間差可套利；較有用的是確認：台指期碰到壓力時 NQ 沒有同步創高，做空較有利；台指期在支撐附近而 NQ 走強，空單要小心。「差距」為正代表今晚台指期比 NQ 強。<br><b>近 60 分鐘落差：</b>過去 60 分鐘台指期實際走的點數，減掉「照 NQ 漲跌該走的點數」（近 60 天 NQ 漲 1%，台指期平均跟 1.2%）。時間對齊到 NQ 最新報價（約延遲 10 分鐘）。回測（近 60 天 5 分 K 42 個夜盤、近 2 年 1 小時 K 491 個夜盤）：落差出現後 60 分鐘，縮小或擴大的機率都在 47～55%，<b>沒有「差多少點就一定補」的門檻</b>；150 點內是雜訊；150～300 點近 60 天有約 53～59% 補回、但 2 年資料看不到；300 點以上台指期反而常繼續原方向（平均再走約 80～100 點），多半是台股自己的消息。只當參考，不是進場訊號。資料：Yahoo Finance，約延遲 10 分鐘。</div></details>
-    </div>
+  <div class="m2" style="grid-template-columns:1fr">
     <div class="panel" id="rgPanel">
       <div class="ptitle"><h2>行情判斷（日線）</h2><span class="hint">背景資訊，不是買賣訊號</span></div>
       <div id="rgBody"><div class="fwait">正在載入期交所歷史日資料…</div></div>
@@ -717,11 +741,6 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   </section>
 </section>
 <section class="pane" data-pane="predict">
-  <section class="panel" id="hrPanel"><div class="ptitle"><h2>接下來一小時預測</h2><span class="hint" id="hrHint">每小時預測一次最高價、最低價・不預測漲跌</span></div>
-    <div id="hrBody"><div class="fwait">資料準備中…</div></div>
-    <div class="table-wrap" id="hrHist" style="margin-top:10px"></div>
-    <details class="xp"><summary>怎麼算的、準不準</summary><div id="hrNote"></div></details>
-  </section>
   <div class="tbar"><div class="seg big" id="pseg"><button data-p="day" aria-pressed="true">早盤預測</button><button data-p="night" aria-pressed="false">夜盤進行中</button></div></div>
   <div class="psub on" data-psub="day">
   <section class="panel"><div class="ptitle"><h2>開盤跳空訊號</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤</span></div>
@@ -856,7 +875,11 @@ function drawChart(bars,d,curPrice,forming){
   const b=bars.slice(-n);if(!b.length){s.innerHTML='';return}
   const lvls=groups.flatMap(([,k,c])=>(d[k]||[]).map(x=>({p:x.p,c})));
   const near=lvls.filter(x=>Math.abs(x.p-curPrice)<(d.atr||300)*(mob?1.6:2.2));
-  let lo=Math.min(...b.map(x=>x.l),...near.map(x=>x.p)),hi=Math.max(...b.map(x=>x.h),...near.map(x=>x.p));
+  // 布林通道（20 根、±2 標準差）：用全部 K 棒算，只畫看得到的部分
+  let BB=null;
+  if(taInit().has('boll')){const cs=bars.map(q=>q.c),o0=bars.length-b.length;BB=b.map((_,i)=>{const k=o0+i;if(k<19)return null;let s=0,s2=0;for(let j=k-19;j<=k;j++){s+=cs[j];s2+=cs[j]*cs[j]}const m=s/20,sd=Math.sqrt(Math.max(0,s2/20-m*m));return {m,u:m+2*sd,l:m-2*sd}})}
+  const bbv=BB?BB.filter(Boolean):[];
+  let lo=Math.min(...b.map(x=>x.l),...near.map(x=>x.p),...bbv.map(v=>v.l)),hi=Math.max(...b.map(x=>x.h),...near.map(x=>x.p),...bbv.map(v=>v.u));
   const pad=(hi-lo)*.04;lo-=pad;hi+=pad;const span=Math.max(1,hi-lo);
   const cw=(W-p.l-p.r)/b.length,x=i=>p.l+cw*(i+.5),y=v=>p.t+(hi-v)/span*(H-p.t-p.b);
   let z='';
@@ -870,6 +893,10 @@ function drawChart(bars,d,curPrice,forming){
   const step=[15,30,60,120,180,240].find(st=>st>=bmn&&st%bmn===0&&(st/bmn)*cw>=48);
   if(step)b.forEach((q,i)=>{const m=+q.t.slice(11,13)*60+ +q.t.slice(14,16),since=q.session==='day'?m-525:(m-900+1440)%1440;
     if(since>0&&since%step===0&&x(i)>18&&!starts.some(sx=>Math.abs(x(i)-sx)<58))z+=`<line x1="${x(i)}" y1="${H-p.b}" x2="${x(i)}" y2="${H-p.b+4}" stroke="#3a4654"/><text x="${x(i)}" y="${H-6}" fill="#5d6b69" font-size="10" text-anchor="middle">${q.t.slice(11)}</text>`});
+  if(BB){const P=BB.map((v,i)=>v&&[x(i).toFixed(1),v]).filter(Boolean);
+    if(P.length>1){const U=P.map(([xx,v])=>`${xx},${y(v.u).toFixed(1)}`),L=P.map(([xx,v])=>`${xx},${y(v.l).toFixed(1)}`),M=P.map(([xx,v])=>`${xx},${y(v.m).toFixed(1)}`);
+      z+=`<polygon points="${U.join(' ')} ${L.reverse().join(' ')}" fill="#b48cff" fill-opacity=".07"/><polyline points="${U.join(' ')}" fill="none" stroke="#b48cff" stroke-width="1.2" stroke-opacity=".75"/><polyline points="${P.map(([xx,v])=>`${xx},${y(v.l).toFixed(1)}`).join(' ')}" fill="none" stroke="#b48cff" stroke-width="1.2" stroke-opacity=".75"/><polyline points="${M.join(' ')}" fill="none" stroke="#b48cff" stroke-width="1" stroke-opacity=".45" stroke-dasharray="4 3"/>`;
+      const lv=BB.at(-1),cm=$('#contractMeta');if(lv&&cm&&!cm.textContent.includes('布林'))cm.textContent+=`・布林 上 ${fmt(Math.round(lv.u))}／中 ${fmt(Math.round(lv.m))}／下 ${fmt(Math.round(lv.l))}`}}
   b.forEach((q,i)=>{const c=q.c>=q.o?'#4fe0b5':'#ff6b72',xx=x(i),bw=Math.max(2.5,cw*.6),last=forming&&i===b.length-1;
     z+=`<line x1="${xx}" y1="${y(q.h)}" x2="${xx}" y2="${y(q.l)}" stroke="${c}"/><rect x="${xx-bw/2}" y="${y(Math.max(q.o,q.c))}" width="${bw}" height="${Math.max(1.5,Math.abs(y(q.o)-y(q.c)))}" rx="1" fill="${c}" ${last?'fill-opacity=".55" stroke="'+c+'"':''}/>`});
   const tm=new Map(((S.transitions&&S.transitions.list)||[]).map(x=>[x.bar,x]));
@@ -936,7 +963,8 @@ const TA_GROUP={'黃金交叉':'cross','死亡交叉':'cross','KD低檔金叉':'
 const TA_BT={"黃金交叉": {"n": 8368, "acc30": 48.9}, "死亡交叉": {"n": 8367, "acc30": 45.7}, "KD低檔金叉": {"n": 3499, "acc30": 51.3}, "KD高檔死叉": {"n": 5205, "acc30": 47.2}, "多頭吞噬": {"n": 10451, "acc30": 49.6}, "空頭吞噬": {"n": 10372, "acc30": 46.4}, "突破前高": {"n": 10552, "acc30": 48.6}, "跌破前低": {"n": 8850, "acc30": 45.7}, "長上影線": {"n": 2727, "acc30": 48.1}, "長下影線": {"n": 3558, "acc30": 48.8}};
 const TA_DESC={'黃金交叉':'短均線（MA5）由下往上穿過長均線（MA20），傳統解讀偏多','死亡交叉':'MA5 由上往下穿過 MA20，傳統解讀偏空','KD低檔金叉':'KD 指標在 25 以下（超賣區）K 線往上穿過 D 線，傳統解讀反彈','KD高檔死叉':'KD 在 75 以上（超買區）K 線往下穿過 D 線，傳統解讀回檔','多頭吞噬':'紅 K 實體完全包住前一根黑 K，傳統解讀止跌轉強','空頭吞噬':'黑 K 實體完全包住前一根紅 K，傳統解讀轉弱','突破前高':'收盤突破前 20 根 K 棒的最高點，傳統解讀轉強','跌破前低':'收盤跌破前 20 根 K 棒的最低點，傳統解讀轉弱','長上影線':'上影線占整根 60% 以上且振幅偏大，代表上方賣壓','長下影線':'下影線占整根 60% 以上且振幅偏大，代表下方有買盤'};
 const TA_BULL=['黃金交叉','KD低檔金叉','多頭吞噬','突破前高','長下影線'];
-let taOn=null;const taInit=()=>taOn||(taOn=new Set(((typeof store!=='undefined'&&store.get('ta.on'))||'ma,cross').split(',').filter(Boolean)));
+let taOn=null;const taInit=()=>{if(taOn)return taOn;const st=typeof store!=='undefined'?store:null;taOn=new Set(((st&&st.get('ta.on'))||'ma,cross,boll').split(',').filter(Boolean));
+  if(st&&!st.get('ta.boll.v1')){taOn.add('boll');st.set('ta.boll.v1','1');st.set('ta.on',[...taOn].join(','))}return taOn};
 function taUI(){taInit();$$('#taBar button').forEach(b=>b.setAttribute('aria-pressed',taOn.has(b.dataset.ta)?'true':'false'));
   const el=$('#taNote');if(el&&!el.dataset.done){el.dataset.done=1;el.innerHTML=`<div class="talist">${Object.keys(TA_DESC).map(k=>`<div><b style="color:${TA_BULL.includes(k)?'#4fe0b5':'#ff6b72'}">${k}</b>：${TA_DESC[k]}。5 年回測 ${fmt(TA_BT[k].n)} 次，30 分鐘後照傳統解讀方向走 ${TA_BT[k].acc30}%</div>`).join('')}</div><div class="ssub" style="margin-top:8px">回測：2021/12～2026/11 台指期 5 分 K，約 27.5 萬根。<b style="color:var(--amber)">每個名詞照傳統解讀的方向走只有 46～51%，跟丟銅板差不多，</b>只用來幫你看懂盤面，不要單獨當進場依據。名詞在 K 棒收盤後才確認，形成中的 K 棒不標。均線：黃線 MA5、藍線 MA20。</div>`}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#taBar button');if(!b)return;taInit();const k=b.dataset.ta;taOn.has(k)?taOn.delete(k):taOn.add(k);store.set('ta.on',[...taOn].join(','));taUI();render()});
@@ -990,61 +1018,79 @@ window.addEventListener('resize',()=>tSel&&tPopPlace());
 function renderSummary(){
   if(!S)return;
   const price=S.price,g=S.forecast&&S.forecast.regime,r=S.rating;
-  $('#sumStrip').innerHTML=`<span>${S.session_name}${S.live?'・即時':'・休市中'}</span><span>日線行情 <b style="color:${g?RGC[g.label]:''}">${g?g.label:'—'}</b>${g?`（第 ${g.since} 天）`:''}</span><span>技術評級 <b style="color:${r?RC[r.label]:''}">${r?r.label:'—'}</b></span><span>5 分 ATR <b>${fmt(S.atr)}</b> 點</span>`;
-  const cards=[];
-  // 1. 壓力支撐
+  $('#sumStrip').innerHTML=`<span>${S.session_name}${S.live?'・即時':'・休市中'}</span><span>日線行情 <b style="color:${g?RGC[g.label]:''}">${g?g.label:'—'}</b>${g?`（第 ${g.since} 天）`:''}</span><span>5 分 ATR <b>${fmt(S.atr)}</b> 點</span>`;
+  const card=(title,body,go,foot)=>`<section class="panel"><div class="ptitle"><h2>${title}</h2></div>${body}<div class="dfoot"><span>${foot||''}</span><button class="lnk" data-go="${go}">完整 →</button></div></section>`;
+  const dec=[];
+  // 1. 策略測試
+  {const Y=SY&&SYL?(SY.now&&SYL.now&&SY.now.t>SYL.now.t?SY:SYL):(SY||SYL),n=Y&&Y.now;
+    let body='<div class="ssub">資料準備中…</div>',foot='';
+    if(n){const d=n.dir,ok=d.all&&d.all===d.daily,q=n.pos,pd=n.pending;
+      const dot=(lab,v)=>`<i style="--c:${v===1?'#4fe0b5':v===-1?'#ff6b72':'#84918f'}">${lab} ${v===1?'多':v===-1?'空':'—'}</i>`;
+      const dots=`<div class="sdots">${dot('日K',d.daily)}${dot('30分',d.big)}${dot('5分',d.m5)}${dot('1分',d.m1)}</div>`;
+      if(q){const u=Math.round(q.upnl);body=`<div class="sbig" style="--sc:${q.dir===1?'#4fe0b5':'#ff6b72'}"><b>持有${q.dir===1?'多':'空'}單</b><span>${q.et.slice(5)} 進場 ${fmt(q.entry)}</span></div>${dots}<div class="ssub">停損單 <b>${fmt(Math.round(q.stop))}</b>${q.be?'（已保本）':''}・目前 <b style="color:${u>=0?'#4fe0b5':'#ff6b72'}">${u>=0?'+':''}${fmt(u)} 點</b></div>`}
+      else if(pd&&pd.ok)body=`<div class="sbig" style="--sc:#f2bd5a"><b>訊號：${pd.dir===1?'做多':'做空'}</b><span>下一根 5 分 K 開盤</span></div>${dots}<div class="ssub">進場後馬上掛停損 <b>${fmt(Math.round(pd.stop))}</b></div>`;
+      else if(!ok)body=`<div class="sbig" style="--sc:#84918f"><b>不做</b><span>空手等</span></div>${dots}<div class="ssub">日K和三個週期方向不一致時不找進場點</div>`;
+      else{const k=n.cond,m=k?[k.touched,k.held,k.turn].filter(Boolean).length:0;body=`<div class="sbig" style="--sc:${d.all===1?'#8fe9c9':'#ff9ca0'}"><b>${d.all===1?'找多點':'找空點'}</b><span>條件 ${m}/3</span></div>${dots}<div class="ssub">等回檔轉折：碰 MA21、不破 MA89、帶動 5MA 轉向</div>`}
+      foot=`5 分 K ${n.t.slice(11)} 收盤`}
+    dec.push(card('策略測試',body,'sys',foot))}
+  // 2. 早盤判斷
+  const F=S.forecast,c=F&&F.current;
+  {let body='<div class="ssub">資料準備中…</div>',title='早盤判斷',foot='';
+    if(c){title=`${md(c.target)} 早盤判斷`;const R=c.B||null,st=F.stats&&F.stats.B_close,good=st&&st.acc-st.baseline>=.05;
+      if(R){const x=R.close;
+        let lv='';if(c.in_progress&&c.live){let ch=c.live.chg;if(S.live&&S.session==='day'&&c.live.prev)ch=Math.round(S.price-c.live.prev);lv=`日盤進行中，目前對昨收 <b style="color:${ch>=0?'#4fe0b5':'#ff6b72'}">${ch>=0?'+':''}${fmt(ch)}</b><br>`}
+        body=`<div class="sbig" style="--sc:${LC[x.label]}"><b>${x.label}</b><span>漲機率 ${pfF(x.p)}${R.prelim?'・<span style="color:var(--amber)">暫定</span>':''}</span></div><div class="pbar"><i style="left:${x.p*100}%"></i></div>
+          <div class="ssub" style="margin-top:6px">${lv}依據 ${md(R.base)} 日盤＋夜盤${R.prelim?'（夜盤還沒收）':''}</div>`;
+        if(st)foot=`回測 <b style="color:${good?'#4fe0b5':'var(--amber)'}">${(st.acc*100).toFixed(0)}%</b>・每天猜同一邊 ${(st.baseline*100).toFixed(0)}%`}
+      else body=`<div class="sbig" style="--sc:#84918f"><b>等夜盤</b></div><div class="ssub">夜盤進行中先給暫定判斷，05:00 夜盤收盤後定案</div>`}
+    dec.push(card(title,body,'predict',foot))}
+  // 3. 夜盤每小時判斷
+  const N=S.night,nc=N&&N.current;
+  {let body='<div class="ssub">資料準備中…</div>',title='夜盤判斷',foot='';
+    if(nc){title=`${md(nc.sdate)} 夜盤判斷`;const live=nc.in_progress&&nc.now,npx=live&&S.live&&S.session==='night'?S.price:nc.price,chg=npx-nc.day_close;
+      const head=live?`<div class="sbig" style="--sc:${NLC[nc.now.label]}"><b>${nc.now.label}</b><span>收紅機率 ${pf(nc.now.p)}</span></div><div class="ssub">夜盤 ${fmt(npx)}，對早盤收盤 <b style="color:${chg>=0?'#4fe0b5':'#ff6b72'}">${chg>=0?'+':''}${fmt(Math.round(chg))}</b></div>`
+        :nc.final?`<div class="sbig" style="--sc:${nc.final.up?'#4fe0b5':'#ff6b72'}"><b>${nc.final.up?'收紅':'收黑'}</b><span>收 ${fmt(nc.final.close)}（${nc.final.chg>=0?'+':''}${fmt(nc.final.chg)}）</span></div><div class="ssub">下一個夜盤 15:00 開始後每小時更新</div>`:'<div class="ssub">—</div>';
+      const nowT=nc.in_progress?NCPS.filter(t=>nc.checkpoints[t]).at(-1):null;
+      const strip=NCPS.map(t=>{const x=nc.checkpoints[t];return x?`<div class="${t===nowT?'now':''}" style="--nc:${NLC[x.label]}" title="${t} ${x.label} ${pf(x.p)}">${t.slice(0,2)}<b>${pf(x.p)}</b></div>`:`<div>${t.slice(0,2)}<b>—</b></div>`}).join('');
+      body=head+`<div class="shr">${strip}</div>`;foot=live&&nc.calc_at?`${nc.calc_at} 判斷・每小時更新`:'格內＝該整點判斷收紅的機率'}
+    dec.push(card(title,body,'predict',foot))}
+  // 4. 開盤跳空
+  {const G=S.gap,B=G&&G.backtest;
+    const head=G?gapHTML(G,false).split('<div class="ssub" style="margin-top:8px">3 年回測')[0]:'<div class="ssub">資料準備中…</div>';
+    dec.push(card('開盤跳空做空',head,'predict',B?`3 年 ${B.n} 次・勝率 ${B.win_pct}%・平均 +${B.avg} 點`:''))}
+
+  // 壓力支撐
   const real=v=>!(v.src.length===1&&v.src[0]==='ATR');
-  const lv=groups.flatMap(([t,k,c])=>(S[k]||[]).filter(real).map(v=>({...v,t,c})));
+  const lv=groups.flatMap(([t,k,cc])=>(S[k]||[]).filter(real).map(v=>({...v,t,c:cc})));
   const up=lv.filter(v=>v.p>price).sort((a,b)=>a.p-b.p).slice(0,3).reverse(),dn=lv.filter(v=>v.p<=price).sort((a,b)=>b.p-a.p).slice(0,3);
   const lrow=v=>{const df=v.p-Math.round(price);return `<div class="srw" style="--c:${v.c}"><span>${v.t}</span><b>${fmt(v.p)}</b><em>${df>0?'+':''}${fmt(df)}</em></div>`};
   const sp=(S.strong_pressure||[])[0],ss=(S.strong_support||[])[0];
-  cards.push(`<section class="panel"><div class="ptitle"><h2>壓力支撐</h2><button class="lnk" data-go="market">完整 →</button></div>
+  const lvCard=`<section class="panel"><div class="ptitle"><h2>壓力支撐</h2><button class="lnk" data-go="market">完整 →</button></div>
     ${up.map(lrow).join('')||'<div class="ssub">上方附近沒有明確壓力</div>'}<div class="snow">現價 ${fmt(price)}</div>${dn.map(lrow).join('')||'<div class="ssub">下方附近沒有明確支撐</div>'}
-    <div class="sfoot">最強壓力 <b>${sp?fmt(sp.p):'—'}</b>・最強支撐 <b>${ss?fmt(ss.p):'—'}</b></div></section>`);
-  cards.push(`<section class="panel"><div class="ptitle"><h2>開盤跳空訊號</h2><button class="lnk" data-go="predict">完整 →</button></div>${gapHTML(S.gap,false)}</section>`);
-  // 2. 早盤預測：開盤前更新
-  const F=S.forecast,c=F&&F.current;
-  if(c){
-    const R=c.B||null,st=F.stats&&F.stats.B_close,good=st&&st.acc-st.baseline>=.05;
-    let body;
-    if(R){const x=R.close;body=`<div class="sbig" style="--sc:${LC[x.label]}"><b>${x.label}</b><span>對昨收・漲機率 ${pfF(x.p)}${R.prelim?'・<span style="color:var(--amber)">暫定（夜盤還沒收）</span>':''}</span></div>
-      <div class="pbar"><i style="left:${x.p*100}%"></i></div>
-      <div class="ssub" style="margin-top:8px">${c.in_progress&&c.live?`日盤進行中，目前對昨收 <b style="color:${c.live.chg>=0?'#4fe0b5':'#ff6b72'}">${c.live.chg>=0?'+':''}${fmt(c.live.chg)}</b>・`:''}依據 ${md(R.base)} 日盤＋夜盤${st?`<br>回測準確率 <b style="color:${good?'#4fe0b5':'var(--amber)'}">${(st.acc*100).toFixed(1)}%</b>（每天猜同一邊 ${(st.baseline*100).toFixed(1)}%）`:''}</div>`}
-    else body=`<div class="ssub">今晚夜盤進行中會先給暫定判斷，夜盤結束（05:00）後定案。</div>`;
-    cards.push(`<section class="panel"><div class="ptitle"><h2>${md(c.target)} 早盤・開盤前更新</h2><button class="lnk" data-go="predict">完整 →</button></div>${body}</section>`);
-  }
-  // 3. 夜盤每小時判斷
-  const N=S.night,nc=N&&N.current;
-  if(nc){
-    const live=nc.in_progress&&nc.now,chg=nc.price-nc.day_close;
-    const head=live?`<div class="sbig" style="--sc:${NLC[nc.now.label]}"><b>${nc.now.label}</b><span>收紅機率 ${pf(nc.now.p)}</span></div><div class="ssub">夜盤 ${fmt(nc.price)}，對早盤收盤 <b style="color:${chg>=0?'#4fe0b5':'#ff6b72'}">${chg>=0?'+':''}${fmt(Math.round(chg))}</b></div>`
-      :nc.final?`<div class="sbig" style="--sc:${nc.final.up?'#4fe0b5':'#ff6b72'}"><b>${nc.final.up?'收紅':'收黑'}</b><span>夜盤收 ${fmt(nc.final.close)}，對早盤收盤 ${nc.final.chg>=0?'+':''}${fmt(nc.final.chg)}</span></div><div class="ssub">下一個夜盤 15:00 開始後每小時更新</div>`:'<div class="ssub">—</div>';
-    const nowT=nc.in_progress?NCPS.filter(t=>nc.checkpoints[t]).at(-1):null;
-    const strip=NCPS.map(t=>{const x=nc.checkpoints[t];return x?`<div class="${t===nowT?'now':''}" style="--nc:${NLC[x.label]}" title="${t} ${x.label} ${pf(x.p)}">${t.slice(0,2)}<b>${pf(x.p)}</b></div>`:`<div>${t.slice(0,2)}<b>—</b></div>`}).join('');
-    cards.push(`<section class="panel"><div class="ptitle"><h2>${md(nc.sdate)} 夜盤・每小時判斷</h2><button class="lnk" data-go="predict">完整 →</button></div>${head}<div class="shr">${strip}</div><div class="ssub" style="margin-top:6px">格內＝該整點判斷「夜盤收盤高於早盤收盤」的機率</div></section>`);
-  }
-  // 4. 恐慌指數
+    <div class="sfoot">最強壓力 <b>${sp?fmt(sp.p):'—'}</b>・最強支撐 <b>${ss?fmt(ss.p):'—'}</b></div></section>`;
+
+  // 市場環境
+  const rows=[];
+  const env=(lab,col,val,tag,sub)=>rows.push(`<div class="envr" style="--c:${col||'var(--ink)'}"><span>${lab}</span><b>${val}${tag?`<small>${tag}</small>`:''}</b><em>${sub||''}</em></div>`);
+  if(g)env('日線行情',RGC[g.label],g.label,`第 ${g.since} 天`,'日K 收盤 vs 20／60 日均線');
   const f=S.fear;
-  if(f){const dm=f.daily_move_pct??+(f.value/Math.sqrt(252)).toFixed(2);
-    cards.push(`<section class="panel"><div class="ptitle"><h2>恐慌指數 VIXTWN</h2><button class="lnk" data-go="fear">完整 →</button></div>
-      <div class="sbig" style="--sc:${FZC[f.level]}"><b>${f.value.toFixed(2)}</b><span style="color:${FZC[f.level]};font-weight:650">${f.label}</span></div>
-      <div class="ssub">${f.chg!=null?`比前一日 <b style="color:${f.chg>=0?'#ff9ca0':'#8fe9c9'}">${f.chg>=0?'+':''}${f.chg.toFixed(2)}</b>・`:''}${f.ma20?`比 20 日平均${f.vs_ma20_pct>=0?'高':'低'} ${Math.abs(f.vs_ma20_pct)}%・`:''}市場預期每天約漲跌 <b>±${dm}%</b><br>資料時間 ${f.date.slice(5)} ${f.time.slice(0,5)}${S.live&&S.session==='night'?'（夜盤沒有 VIX）':''}</div></section>`)}
+  if(f){const dm=f.daily_move_pct??+(f.value/Math.sqrt(252)).toFixed(2);env('VIXTWN',FZC[f.level],f.value.toFixed(2),f.label,`${f.chg!=null?`比前一日 ${f.chg>=0?'+':''}${f.chg.toFixed(2)}・`:''}預期每天 ±${dm}%`)}
   const u=S.usvix;
-  if(u){cards.push(`<section class="panel"><div class="ptitle"><h2>美國 VIX</h2><button class="lnk" data-go="fear">完整 →</button></div>
-      <div class="sbig" style="--sc:${FZC[u.level]}"><b>${u.value.toFixed(2)}</b><span style="color:${FZC[u.level]};font-weight:650">${u.label}</span></div>
-      <div class="ssub">${u.chg!=null?`比前一日 <b style="color:${u.chg>=0?'#ff9ca0':'#8fe9c9'}">${u.chg>=0?'+':''}${u.chg.toFixed(2)}</b>・`:''}${u.ma20?`比 20 日平均${u.vs_ma20_pct>=0?'高':'低'} ${Math.abs(u.vs_ma20_pct)}%・`:''}美股預期每天約漲跌 <b>±${u.daily_move_pct}%</b><br>${u.live?'● 盤中':'休市'}・台灣時間 ${u.time?u.time.slice(5):u.date.slice(5)}</div></section>`)}
+  if(u)env('美國 VIX',FZC[u.level],u.value.toFixed(2),u.label,`${u.chg!=null?`比前一日 ${u.chg>=0?'+':''}${u.chg.toFixed(2)}・`:''}${u.live?'盤中':'休市'}`);
   const nqv=nqView();
-  if(nqv){const {q,tx,gap}=nqv,c=v=>v==null?'':v>=0?'#4fe0b5':'#ff6b72',sg=v=>v==null?'—':`${v>=0?'+':''}${v.toFixed(2)}%`;
-    cards.push(`<section class="panel"><div class="ptitle"><h2>NQ 那斯達克期貨</h2><button class="lnk" data-go="market">完整 →</button></div>
-      <div class="sbig" style="--sc:${c(q.chg)}"><b>${fmt(Math.round(q.price))}</b><span style="color:${c(q.chg)};font-weight:650">${sg(q.chg_pct)}</span></div>
-      <div class="ssub">${q.night_start.slice(5)} 起：NQ <b style="color:${c(q.night_pct)}">${sg(q.night_pct)}</b>・台指期 <b style="color:${c(tx)}">${sg(tx)}</b>${gap!=null?`・台指期相對 <b style="color:${c(gap)}">${gap>=0?'強':'弱'} ${Math.abs(gap).toFixed(2)}%</b>`:''}<br>${q.live?'● 交易中':'休市'}・台灣時間 ${q.time.slice(5)}（約延遲 10 分鐘）</div></section>`)}
-  // 5. 評級轉換
-  const T=S.transitions;
+  if(nqv){const {q,tx,gap}=nqv,cc=v=>v==null?'':v>=0?'#4fe0b5':'#ff6b72',sg=v=>v==null?'—':`${v>=0?'+':''}${v.toFixed(2)}%`;
+    env('NQ 那斯達克',cc(q.chg),fmt(Math.round(q.price)),sg(q.chg_pct),`${q.night_start.slice(11)} 起 NQ ${sg(q.night_pct)}・台指 ${sg(tx)}${gap!=null?`・台指相對${gap>=0?'強':'弱'}`:''}`)}
+  const envCard=`<section class="panel"><div class="ptitle"><h2>市場環境</h2><button class="lnk" data-go="fear">完整 →</button></div>${rows.join('')||'<div class="ssub">資料準備中…</div>'}</section>`;
+
+  // 評級轉換
+  const T=S.transitions;let trCard='';
   if(T){const arrow=x=>`<span style="color:${RC[x.from]}">${x.from}</span> → <span style="color:${RC[x.to]}">${x.to}</span>`;
-    cards.push(`<section class="panel"><div class="ptitle"><h2>評級轉換</h2><button class="lnk" data-go="log">完整 →</button></div>
+    trCard=`<section class="panel"><div class="ptitle"><h2>評級轉換</h2><button class="lnk" data-go="log">完整 →</button></div>
       <div class="ssub">目前 <b style="color:${RC[T.current]||''}">${T.current||'—'}</b>${T.since?`，自 ${T.since.slice(5)} 起`:''}${T.pending?`・形成中暫為 <b style="color:${RC[T.pending.to]}">${T.pending.to}</b>`:''}</div>
-      <div class="stl">${T.list.slice(0,6).map(x=>`<div><span>${x.t.slice(5)}</span><span>${arrow(x)}${isFlip(x)?' <small style="color:var(--amber)">多空反轉</small>':''}</span><em>${fmt(x.price)}</em></div>`).join('')||'<div><span>—</span><span>這段期間沒有轉換</span><em></em></div>'}</div></section>`)}
-  $('#sumBody').innerHTML=cards.join('');
+      <div class="stl">${T.list.slice(0,5).map(x=>`<div><span>${x.t.slice(5)}</span><span>${arrow(x)}${isFlip(x)?' <small style="color:var(--amber)">多空反轉</small>':''}</span><em>${fmt(x.price)}</em></div>`).join('')||'<div><span>—</span><span>這段期間沒有轉換</span><em></em></div>'}</div></section>`}
+
+  $('#sumBody').innerHTML=`<div class="shd"><h3>今天怎麼做</h3><span>策略、早盤、夜盤、跳空的目前結論</span></div><div class="dgrid">${dec.join('')}</div>
+    <div class="shd"><h3>盤面與環境</h3><span>價位參考與背景資訊</span></div><div class="sgrid3">${lvCard}${envCard}${trCard}</div>`;
 }
 
 // ---------- 美股時事 ----------
@@ -1075,7 +1121,7 @@ function renderNews(){
   $('#newsCal').innerHTML=(future?'':'<div class="fwait">這週的數據都已公布；下週行事曆通常在週日晚上公布，屆時會自動更新。</div>')+(html||'<div class="fwait">目前沒有資料</div>');
   $('#newsTrump').innerHTML=(NEWS.trump||[]).map(t=>`<div class="tpost"><time>${+t.date.slice(5,7)}/${+t.date.slice(8,10)} ${t.time}</time>${esc(t.zh||t.text)}${t.zh?`<details class="xp" style="margin-top:4px"><summary>英文原文</summary><div>${esc(t.text)}</div></details>`:''}${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">Truth Social</a>`:''}</div>`).join('')||'<div class="fwait">目前沒有資料</div>';
   const up=NEWS.updated||{},er=NEWS.errors||{},hm2=x=>x?new Date(x).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'}):'—';
-  $('#newsFoot').innerHTML=`貼文來源：trumpstruth.org（Truth Social 公開存檔），中文由 Google 翻譯自動產生，可能有誤，以英文原文為準；每 10 分鐘更新・最後更新 ${hm2(up.trump)}。行事曆最後更新 ${hm2(up.events)}、財報 ${hm2(up.earnings)}。${Object.keys(er).length?'<span style="color:var(--amber)">部分來源暫時抓不到，顯示上一次的資料。</span>':''}`;
+  $('#newsFoot').innerHTML=`貼文來源：trumpstruth.org（Truth Social 公開存檔），中文由 Google 翻譯自動產生，可能有誤，以英文原文為準；每小時更新・最後更新 ${hm2(up.trump)}。行事曆最後更新 ${hm2(up.events)}、財報 ${hm2(up.earnings)}。${Object.keys(er).length?'<span style="color:var(--amber)">部分來源暫時抓不到，顯示上一次的資料。</span>':''}`;
 }
 
 // ---------- 壓力支撐階梯 ----------
@@ -1348,11 +1394,11 @@ function fcard(r,F){
   const sc=F.stats.B_close,si=F.stats.B_intra,good=sc&&sc.acc-sc.baseline>=.05;
   const tags=(r.late?'<span class="tg late" title="伺服器當時未運行，事後用當時已知的資料計算">補算</span>':'')+(r.prelim?'<span class="tg pre">暫定</span>':'');
   let live='';
-  if(!r.prelim&&cur&&r.base===cur.base&&cur.in_progress&&cur.live){const up=cur.live.chg>0;
+  if(!r.prelim&&cur&&r.base===cur.base&&cur.in_progress&&cur.live){if(S.live&&S.session==='day'&&cur.live.prev){const ch=Math.round(S.price-cur.live.prev);cur.live={...cur.live,chg:ch,chg_pct:+(ch/cur.live.prev*100).toFixed(2)}}const up=cur.live.chg>0;
     live=`<div class="ssub" style="margin-top:8px">日盤進行中，目前對昨收 <b style="color:${up?'#4fe0b5':'#ff6b72'}">${up?'+':''}${fmt(cur.live.chg)}（${cur.live.chg_pct}%）</b>${c.label==='方向不明'?'':(c.label==='偏漲')===up?'・<b style="color:#4fe0b5">暫時與判斷一致</b>':'・<b style="color:#ff6b72">暫時與判斷相反</b>'}</div>`}
   const drv=c.drivers.map(d=>`<div><span>${d.name}</span><em>${fv(d.k,d.value)} <span class="${d.c>0?'u':'dn'}">${d.c>0?'→漲':'→跌'}</span></em></div>`).join('');
   return `<div class="fcard" style="--lc:${wc?'#c9d5d1':LC[c.label]}"><h3><span>${r.prelim?'開盤前更新（夜盤進行中・暫定）':'開盤前更新'}</span><span>${tags}</span></h3>
-    <div class="when">依據 ${md(r.base)} 日盤＋夜盤・${r.prelim?`暫定 ${r.made_at.slice(5)}`:'已定案，13:45 早盤收盤後對答案'}</div>
+    <div class="when">依據 ${md(r.base)} 日盤＋夜盤・${r.prelim?`暫定 ${r.made_at.slice(5)}（夜盤每小時更新一次）`:'已定案，13:45 早盤收盤後對答案'}</div>
     <div class="fbig"><b>${c.label}</b><span>對昨收・漲機率 ${pfF(c.p)}</span></div>
     <div class="pbar"><i style="left:${c.p*100}%"></i></div><div class="pscale"><span>跌</span><span>50%</span><span>漲</span></div>
     ${live}
@@ -1383,12 +1429,13 @@ function renderNight(){
   const c=N.current,st=N.stats,sd=c.sdate,nx=addDay(sd);
   $('#nT').textContent=`${md(sd)} 夜盤`;
   $('#nSt').innerHTML=c.in_progress?'<b style="color:var(--green)">● 進行中</b>・每小時更新':c.final?`已收盤（${+nx.slice(5,7)}/${+nx.slice(8,10)} 05:00）`:'—';
-  const chg=c.price-c.day_close,pct=(c.price/c.day_close-1)*100,col=chg>=0?'#4fe0b5':'#ff6b72';
+  const cpx=c.in_progress&&S.live&&S.session==='night'?S.price:c.price;
+  const chg=cpx-c.day_close,pct=(cpx/c.day_close-1)*100,col=chg>=0?'#4fe0b5':'#ff6b72';
   let body='';
   if(c.in_progress&&c.now){
     const f=c.now;
-    body=`<div class="fcard" style="--lc:${NLC[f.label]}"><div class="fbig"><b>${f.label}</b><span>收紅機率 ${pf(f.p)}</span></div><div class="pbar"><i style="left:${f.p*100}%"></i></div><div class="pscale"><span>收黑</span><span>50%</span><span>收紅</span></div>
-      <div class="nmeta"><div>夜盤目前<b style="color:${col}">${fmt(c.price)}</b>對早盤收盤 ${chg>=0?'+':''}${fmt(Math.round(chg))}（${pct.toFixed(2)}%）</div><div>早盤收盤<b>${fmt(c.day_close)}</b>判斷基準</div><div>剩餘時間預期波動<b>±${f.sd_pct}%</b>約 ±${fmt(Math.round(c.price*f.sd_pct/100))} 點</div></div></div>`;
+    body=`<div class="fcard" style="--lc:${NLC[f.label]}"><div class="fbig"><b>${f.label}</b><span>收紅機率 ${pf(f.p)}${c.calc_at?`（${c.calc_at} 判斷，每小時更新）`:''}</span></div><div class="pbar"><i style="left:${f.p*100}%"></i></div><div class="pscale"><span>收黑</span><span>50%</span><span>收紅</span></div>
+      <div class="nmeta"><div>夜盤目前<b style="color:${col}">${fmt(cpx)}</b>對早盤收盤 ${chg>=0?'+':''}${fmt(Math.round(chg))}（${pct.toFixed(2)}%）</div><div>早盤收盤<b>${fmt(c.day_close)}</b>判斷基準</div><div>剩餘時間預期波動<b>±${f.sd_pct}%</b>約 ±${fmt(Math.round(cpx*f.sd_pct/100))} 點</div></div></div>`;
   }else if(c.final){
     const fc=c.final.up?'#4fe0b5':'#ff6b72';
     body=`<div class="fcard" style="--lc:${fc}"><div class="fbig"><b>${c.final.up?'收紅':'收黑'}</b><span>夜盤收 ${fmt(c.final.close)}，對早盤收盤 ${c.final.chg>=0?'+':''}${fmt(c.final.chg)}（${c.final.chg_pct}%）</span></div>
@@ -1636,7 +1683,7 @@ document.addEventListener('click',async e=>{
 let syLiteAt=0,SYL=null;
 function pollSysLite(){
   if(Date.now()-syLiteAt<30e3)return;syLiteAt=Date.now();
-  fetch('api/mysys?lite=1',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.now){SYL=j;sysChip();checkSysAlerts(j)}}).catch(()=>{});
+  fetch('api/mysys?lite=1',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.now){SYL=j;sysChip();if(tab==='summary')renderSummary();checkSysAlerts(j)}}).catch(()=>{});
 }
 function sysChip(){
   const c=$('#chipS');if(!c)return;
@@ -1824,7 +1871,7 @@ function render(){
     const lh=$('#lvHow');if(lh&&S.lookback_sessions){const f=S.lookback_from;lh.innerHTML=`<b>用了多久的資料：</b>最近 ${S.lookback_sessions} 盤（日盤、夜盤各算一盤，約 ${Math.round(S.lookback_sessions/2)} 個交易日${f?`，從 ${+f.slice(5,7)}/${+f.slice(8,10)} ${f.slice(11,16)} 起`:''}）的 ${S.bar_min||5} 分 K 與 1 分 K 成交量，加上前一盤的 Pivot。越近權重越大：轉折、影線每約 ${Math.round(80*(S.bar_min||5)/60)} 小時權重降到約 1/3，成交量每約 40 小時降到約 1/3，所以主要反映最近 1～2 天的價位。<b>適合當沖、短線</b>；好幾天以上的大壓力、大支撐請看下方「行情判斷（日線）」的日盤 Pivot，或日線前高、前低。`}
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
-  else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
+  else if(tab==='predict'){howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
   else if(tab==='sys'){loadSys();ntUI()}
   else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();

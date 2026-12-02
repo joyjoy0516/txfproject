@@ -67,6 +67,8 @@ async function refreshHistory() {
 
 // ---------- 夜盤進行中更新（近 30 個交易日逐筆資料回測，每 3 小時更新） ----------
 const nightTracker = new NightTracker(DATA, log);
+let nightCache = { key: null, bt: null, v: null };
+let fcCache = { key: null, hist: null, v: null };
 const chipTracker = new ChipTracker(DATA);
 const newsTracker = new NewsTracker(DATA);
 const gapSignal = new GapSignal(DATA);
@@ -282,12 +284,35 @@ function rebuild(contract, code) {
   const closedN = bars30.length - (forming ? 1 : 0);
   const liveRating = computeRating(bars30.slice(-300), price);
   let forecast = null;
-  try { forecast = predictor.update(merged, contract, session); } catch (e) { log('預測錯誤：', e.message); }
+  try {
+    // 早盤預測只在固定時間點算（VM 很慢，不再每 5 秒算）：
+    //   開盤前 05:00／05:05／08:40；日盤 08:45／08:50／13:30；收盤後 13:45／13:50；夜盤每小時（整點＋過 2 分）
+    const tn = taipeiNow(), m = tn.min;
+    let ph;
+    if (m >= 300 && m < 525) ph = `pre-${m < 305 ? 'a' : m < 520 ? 'b' : 'c'}`;
+    else if (m >= 525 && m < 825) ph = `day-${m < 530 ? 'a' : m < 810 ? 'b' : 'c'}`;
+    else if (m >= 825 && m < 900) ph = `after-${m < 830 ? 'a' : 'b'}`;
+    else ph = `night-${Math.floor(m / 60)}-${m % 60 >= 2}`;
+    const fk = `${tn.date}|${ph}|${session}`;
+    if (fcCache.key !== fk || fcCache.hist !== predictor.hist) {
+      const v = predictor.update(merged, contract, session);
+      if (v) v.calc_at = nowKey.slice(11, 16);
+      fcCache = { key: v ? fk : null, hist: predictor.hist, v };
+    }
+    forecast = fcCache.v;
+  } catch (e) { log('預測錯誤：', e.message); }
   let night = null;
   try {
+    // 夜盤每小時判斷：一小時算一次（整點、整點過 2 分鐘補一次防資料晚到），換盤或重新訓練時也重算
     const tn = taipeiNow();
-    const nm = session === 'night' ? (tn.min - 900 + 1440) % 1440 : null;
-    night = nightTracker.update({ [contract]: merged }, nm, nowKey);
+    const nk = `${session}|${tn.date}|${Math.floor(tn.min / 60)}|${tn.min % 60 >= 2}`;
+    if (nightCache.key !== nk || nightCache.bt !== nightTracker.bt) {
+      const nm = session === 'night' ? (tn.min - 900 + 1440) % 1440 : null;
+      const v = nightTracker.update({ [contract]: merged }, nm, nowKey);
+      if (v?.current) v.current.calc_at = nowKey.slice(11, 16);
+      nightCache = { key: nk, bt: nightTracker.bt, v };
+    }
+    night = nightCache.v;
   } catch (e) { log('夜盤追蹤錯誤：', e.message); }
   let gap = null;
   let gapv = null;
@@ -455,7 +480,7 @@ await mySys.load().catch((e) => log('我的系統載入失敗：', e.message));
 setInterval(() => mySys.load().catch(() => {}), 3600e3);
 setInterval(() => { gapSignal.save(); gapVwap.save(); shortZone.save(); }, 60e3);
 newsTracker.refresh(log); // 背景抓，不擋啟動
-setInterval(() => newsTracker.refresh(log), 5 * 60e3);
+setInterval(() => newsTracker.refresh(log), 60 * 60e3); // 時事一小時更新一次
 chipTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => chipTracker.refresh(log), 5 * 60e3);
 usVix.refresh(log);
