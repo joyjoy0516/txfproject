@@ -2,6 +2,7 @@
 // 台指期 N 分 K 壓力支撐：即時伺服器（BAR_MIN 預設 10 分）
 //   node scripts/txf-30m-dashboard/server.mjs   → http://localhost:8730
 import http from 'node:http';
+import zlib from 'node:zlib';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +25,7 @@ import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
 import { ShortZone } from './lib/shortzone.mjs';
 import { hourRange } from './lib/hourrange.mjs';
+import { MySystem } from './lib/mysys.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -70,6 +72,8 @@ const newsTracker = new NewsTracker(DATA);
 const gapSignal = new GapSignal(DATA);
 const gapVwap = new GapVwap(DATA);
 const shortZone = new ShortZone(DATA);
+let mysysGz = { json: null, gz: null };
+const mySys = new MySystem(DATA, process.env.MYSYS_DAILY_DIR || undefined);
 let hrCache = { key: null, v: null };
 let nightAt = 0, nightBusy = false;
 async function refreshNightTraining(force = false) {
@@ -398,6 +402,21 @@ const server = http.createServer(async (req, res) => {
       return send(200, { ...r, price_time: state.quote_time ? `${state.now.slice(0, 10)} ${state.quote_time}` : state.now, live: state.live, session_name: state.session_name, regime_since: state.forecast.regime.since });
     } catch (e) { return send(500, { error: e.message }); }
   }
+  if (url.pathname === '/api/mysys') {
+    // 我的系統（模組 A）：近幾日 5 分 K、進出場點、目前狀態；資料沒變就回快取
+    let body, code = 200;
+    try { body = mySys.update(daily, live, predictor.hist) || { error: '資料準備中' }; } catch (e) { code = 500; body = { error: e.message }; log('我的系統錯誤：', e.message); }
+    const json = JSON.stringify({ ...body, gap: state?.gap ?? null });
+    const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Accept-Encoding' };
+    if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      // 同樣內容只壓一次（約 570KB → 50KB 左右）
+      if (mysysGz.json !== json) mysysGz = { json, gz: zlib.gzipSync(json, { level: 6 }) };
+      res.writeHead(code, { ...headers, 'Content-Encoding': 'gzip' });
+      return res.end(mysysGz.gz);
+    }
+    res.writeHead(code, headers);
+    return res.end(json);
+  }
   if (url.pathname === '/api/news') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(newsTracker.view()));
@@ -424,6 +443,8 @@ await newsTracker.load();
 await gapSignal.load();
 await gapVwap.load();
 await shortZone.load();
+await mySys.load().catch((e) => log('我的系統載入失敗：', e.message));
+setInterval(() => mySys.load().catch(() => {}), 3600e3);
 setInterval(() => { gapSignal.save(); gapVwap.save(); shortZone.save(); }, 60e3);
 newsTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => newsTracker.refresh(log), 5 * 60e3);

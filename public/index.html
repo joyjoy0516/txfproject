@@ -520,6 +520,28 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   .chip small{font-size:.58rem}
 }
 @media(max-width:370px){.price{font-size:1.75rem}.chip b{font-size:.74rem}}
+
+/* ---------- 我的系統 ---------- */
+.sysgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sdir{border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.sdir span{display:block;color:var(--muted);font-size:.66rem}
+.sdir b{font:650 .9rem ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif}
+.sdir small{display:block;color:var(--dim);font:500 .64rem ui-monospace,monospace}
+.sdir.l b{color:var(--green)}.sdir.s b{color:var(--red)}.sdir.n b{color:var(--muted)}
+.sdir.all{border-color:#2f3e4c;background:#0f1720}
+.sysbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.84rem;line-height:1.6}
+.sysbox.l{border-color:#2a5a49;background:#0f1f1a}.sysbox.s{border-color:#5a2a2e;background:#1f1012}.sysbox.p{border-color:#5a4a1f;background:#201a0d}
+.sysbox b.big{font-size:1rem}
+.syck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px;color:var(--muted);font-size:.76rem}
+.syck i{font-style:normal}.syck .ok{color:var(--green)}.syck .no{color:var(--dim)}
+.sybar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sylg{display:flex;gap:12px;flex-wrap:wrap;font-size:.68rem;color:var(--muted)}
+.sylg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+#sysChart{display:block;width:100%;height:auto;margin-top:8px;background:#0b1118;border:1px solid var(--line);border-radius:10px}
+#sysChart .mk{cursor:pointer}
+.sytbl td.l{color:var(--green)}.sytbl td.s{color:var(--red)}.sytbl td.pos{color:var(--green)}.sytbl td.neg{color:var(--red)}
+.sytbl tr.sel td{background:#153027}
+@media(max-width:720px){.sysgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body>
 <header class="top"><div class="wrap">
@@ -544,6 +566,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <button role="tab" data-tab="signal" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg>訊號</button>
     <button role="tab" data-tab="chips" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>籌碼</button>
     <button role="tab" data-tab="entry" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>進場</button>
+    <button role="tab" data-tab="sys" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/><circle cx="9" cy="12" r="1.3"/><circle cx="20" cy="6" r="1.3"/></svg>策略測試</button>
     <button role="tab" data-tab="predict" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg>預測</button>
     <button role="tab" data-tab="position" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg>部位</button>
     <button role="tab" data-tab="fear" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>恐慌</button>
@@ -672,6 +695,25 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   </section>
 </section>
 
+<section class="pane" data-pane="sys">
+  <section class="panel"><div class="ptitle"><h2>策略測試・模組 A 順勢回檔</h2><span class="hint" id="syHint">5 分 K・三週期均線 5/21/89・日K MA89 濾網</span></div>
+    <div class="sysgrid" id="syDir"><div class="fwait">資料準備中…</div></div>
+    <div id="syNow"></div>
+    <div class="sybar"><div class="seg" id="syRange"><button data-r="1" aria-pressed="false">最近 1 盤</button><button data-r="3" aria-pressed="true">近 3 盤</button><button data-r="6" aria-pressed="false">近 6 盤</button><button data-r="20" aria-pressed="false">近 20 盤</button><button data-r="99" aria-pressed="false">全部</button></div>
+      <div class="sylg"><span><i style="background:#f2bd5a"></i>MA5</span><span><i style="background:#3fc8d8"></i>MA21</span><span><i style="background:#b48cff"></i>MA89</span><span><i style="background:#ff9f43"></i>停損線</span><span>▲ 進多　▼ 進空　✕ 出場</span><span><i style="background:#4fe0b5;height:6px"></i><i style="background:#ff6b72;height:6px"></i>底部色條＝三週期方向</span></div></div>
+    <svg id="sysChart" viewBox="0 0 900 380" role="img" aria-label="5 分 K 與系統進出場點"></svg>
+  </section>
+  <section class="panel"><div class="ptitle"><h2>近期進出場（模組 A）</h2><span class="hint">每口點數已扣成本 6 點・點一列放大看那筆單</span></div>
+    <div class="table-wrap"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
+  </section>
+  <section class="panel"><div class="ptitle"><h2>模組 B・開盤跳空做空</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤・建議 1 口</span></div>
+    <div id="syGap"><div class="fwait">資料準備中…</div></div>
+  </section>
+  <section class="panel"><div class="ptitle"><h2>5 年回測</h2><span class="hint" id="syBtHint">微台・每口來回成本 6 點</span></div>
+    <div class="table-wrap"><table><thead><tr><th>年</th><th>A 筆數</th><th>A 勝率</th><th>A PF</th><th>A 點數</th><th>B 筆數</th><th>B 點數</th><th>A×6＋B×1（元）</th></tr></thead><tbody id="syBt"></tbody></table></div>
+    <details class="xp"><summary>規則</summary><div><b>方向：</b>30 分、5 分、1 分 K 的 MA5／MA21／MA89 都同向排列（5＞21＞89 且 21、89 上揚＝多，反之＝空），而且日K日盤收盤在 MA89 同一側。<br><b>進場：</b>最近 12 根 5 分 K 內回檔碰到 MA21（差 10 點內）、沒跌破 MA89，接著一根帶動 5MA 上揚的紅 K 收在 5MA 之上 → 下一根 5 分 K 開盤進場。空方相反。<br><b>停損：</b>回檔低點 −2 點，掛停損單；風險超過 120 點不做。<br><b>保本：</b>浮盈到 1R 後停損移到成本 +6。<b>移動停利：</b>之後停損跟著 30 分 K 轉折低點（左右各 2 根）往上移，可留倉。<br>圖上的點是用同一套程式對已收盤 K 棒逐根算出來的，跟回測完全一致；最後一根 5 分 K 收盤才會出訊號，進場在下一根開盤。</div></details>
+  </section>
+</section>
 <section class="pane" data-pane="predict">
   <section class="panel" id="hrPanel"><div class="ptitle"><h2>接下來一小時預測</h2><span class="hint" id="hrHint">每小時預測一次最高價、最低價・不預測漲跌</span></div>
     <div id="hrBody"><div class="fwait">資料準備中…</div></div>
@@ -791,7 +833,7 @@ let S=null,view=null,lastPrice=null;
 const errText=e=>/DOCTYPE|520|fetch failed|timeout|aborted/i.test(e)?'期交所即時報價暫時無回應，自動重試中':e;
 
 // ---------- 分頁 ----------
-const TABS=['summary','market','signal','chips','entry','predict','position','fear','news','log'];
+const TABS=['summary','market','signal','chips','entry','sys','predict','position','fear','news','log'];
 let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'summary';
 function setTab(t,scroll){
   tab=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -1729,6 +1771,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
+  else if(tab==='sys')loadSys();
   else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
@@ -1736,6 +1779,102 @@ function render(){
   else if(tab==='position')posAuto();
   else{renderTransitions();renderHistory(isLive)}
 }
+
+// ---------- 我的系統（模組 A＋B） ----------
+let SY=null,syAt=0,syBusy=false,syRange=3,sySel=null;
+function loadSys(force){
+  if(SY)renderSys();
+  if(syBusy||(!force&&Date.now()-syAt<45e3))return;
+  syBusy=true;
+  fetch('api/mysys',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.bars){SY=j;syAt=Date.now()}else if(j&&j.error&&!SY)$('#syDir').innerHTML=`<div class="fwait">${j.error}</div>`}).catch(()=>{}).finally(()=>{syBusy=false;if(SY&&tab==='sys')renderSys()});
+}
+const dirTxt=d=>d===1?'多':d===-1?'空':'不一致',dirCls=d=>d===1?'l':d===-1?'s':'n';
+function renderSys(){
+  const Y=SY,n=Y.now;if(!n)return;
+  const dd=n.dir,ok=dd.all&&dd.all===dd.daily;
+  const card=(lab,d,sm)=>`<div class="sdir ${dirCls(d)}"><span>${lab}</span><b>${d===1?'多排':d===-1?'空排':'糾結'}</b>${sm?`<small>${sm}</small>`:''}</div>`;
+  $('#syDir').innerHTML=card('日K（收盤 vs MA89）',dd.daily,dd.daily_ma?`${fmt(dd.daily_close)} / ${fmt(dd.daily_ma)}`:'')+card('30 分 K',dd.big)+card('5 分 K',dd.m5)+card('1 分 K',dd.m1)
+    +`<div class="sdir all ${ok?dirCls(dd.all):'n'}"><span>結論</span><b>${ok?(dd.all===1?'只找多點':'只找空點'):'不做'}</b><small>${ok?'四個方向一致':'方向不一致，空手等'}</small></div>`;
+  let h='';
+  const L=6,tw=v=>`${v>=0?'+':''}${fmt(Math.round(v*L*10))} 元`;
+  if(n.pos){const p=n.pos;h=`<div class="sysbox ${p.dir===1?'l':'s'}"><b class="big">持有${p.dir===1?'多':'空'}單</b>　${p.et.slice(5)} 進場 ${fmt(p.entry)}　→　目前 ${fmt(n.close)}（${p.upnl>=0?'+':''}${fmt(Math.round(p.upnl))} 點，微台 ${L} 口 ${tw(p.upnl-6)}）<br>停損單 <b>${fmt(Math.round(p.stop))}</b>${p.be?'（已移到保本以上，跟著 30 分 K 轉折移動）':`（初始停損，浮盈到 ${fmt(Math.round(p.entry+p.dir*p.risk))} 移保本）`}</div>`}
+  else if(n.pending){const p=n.pending;h=`<div class="sysbox p"><b class="big">訊號：下一根 5 分 K 開盤${p.dir===1?'做多':'做空'}</b>　停損 <b>${fmt(Math.round(p.stop))}</b>，以現價估風險約 ${fmt(Math.round(p.risk_est))} 點${p.ok?'':'（超過 120 點，不做）'}</div>`}
+  else{
+    const c=n.cond,d=dd.all;
+    h=`<div class="sysbox"><b>空手等待</b>　${!ok?'三週期或日K方向不一致，這時不找進場點。':`方向${d===1?'偏多':'偏空'}，等回檔轉折：`}`+(ok&&c?`<div class="syck"><i class="${c.touched?'ok':'no'}">${c.touched?'✓':'○'} 回檔碰到 MA21</i><i class="${c.held?'ok':'no'}">${c.held?'✓':'○'} 沒${d===1?'跌破':'站上'} MA89</i><i class="${c.turn?'ok':'no'}">${c.turn?'✓':'○'} 帶動 5MA ${d===1?'上揚的紅 K':'下彎的黑 K'}</i></div>`:'')+`</div>`;
+  }
+  $('#syNow').innerHTML=h;
+  $('#syHint').textContent=`5 分 K 收盤 ${n.t.slice(5)}・每分鐘更新`;
+  drawSys();
+  // 交易表
+  const rows=(Y.open?[Y.open]:[]).concat(Y.trades.filter(t=>t!==Y.open)).slice(0,40);
+  $('#syTr').innerHTML=rows.length?rows.map(t=>{const k=t.et,cls=t.pnl==null?'':t.pnl>0?'pos':t.pnl<0?'neg':'';
+    return `<tr data-k="${k}" class="${sySel===k?'sel':''}" style="cursor:pointer"><td>${t.et.slice(5)}</td><td class="${t.dir===1?'l':'s'}">${t.dir===1?'多':'空'}</td><td>${fmt(t.entry)}</td><td>${fmt(Math.round(t.stop0))}</td><td>${t.xt?t.xt.slice(5):'持有中'}</td><td>${t.exit!=null?fmt(Math.round(t.exit)):'—'}</td><td class="${cls}">${t.pnl!=null?(t.pnl>0?'+':'')+fmt(Math.round(t.pnl)):'—'}</td><td>${t.R!=null?t.R.toFixed(2):'—'}</td><td class="hm">${t.reason||''}</td></tr>`}).join(''):`<tr><td colspan="9" style="color:var(--muted)">這段期間（${Y.from?.slice(5,10)}～）沒有交易</td></tr>`;
+  $('#syGap').innerHTML=typeof gapHTML==='function'&&S?gapHTML(S.gap,true):'—';
+  const b=Y.bt;
+  if(b){$('#syBtHint').textContent=`微台・每口來回成本 ${b.cost} 點・資料到 ${b.to}`;
+    const pf=x=>x.n?x.pf.toFixed(2):'—',pct=x=>x.n?Math.round(x.win*100)+'%':'—',sg=v=>`${v>0?'+':''}${fmt(v)}`;
+    $('#syBt').innerHTML=b.years.map(y=>`<tr><td>${y.y}</td><td>${y.A.n}</td><td>${pct(y.A)}</td><td>${pf(y.A)}</td><td>${sg(y.A.pts)}</td><td>${y.B.n}</td><td>${sg(y.B.pts)}</td><td>${sg(y.twd)}</td></tr>`).join('')
+      +`<tr style="font-weight:650"><td>合計</td><td>${b.A.n}</td><td>${pct(b.A)}</td><td>${pf(b.A)}</td><td>${sg(b.A.pts)}</td><td>${b.B.n}</td><td>${sg(b.B.pts)}</td><td>${sg(b.years.reduce((a,y)=>a+y.twd,0))}</td></tr>`}
+}
+function drawSys(){
+  const Y=SY,svg=$('#sysChart');
+  const labs=[...new Set(Y.bars.map(b=>b[10]))],keep=new Set(labs.slice(-syRange));
+  let B=Y.bars.filter(b=>keep.has(b[10]));
+  const st=sySel&&(Y.open&&Y.open.et===sySel?Y.open:Y.trades.find(t=>t.et===sySel));
+  if(st){const a=Y.bars.findIndex(b=>b[0]===st.et),z=st.xt?Y.bars.findIndex(b=>b[0]===st.xt):Y.bars.length-1;
+    if(a>=0){const zz=z<0?Y.bars.length-1:z,span=Math.max(zz-a,12),pad=Math.max(36,Math.round(span*.6));B=Y.bars.slice(Math.max(0,a-pad),Math.min(Y.bars.length,zz+pad+1))}}
+  if(!B.length){svg.innerHTML='';return}
+  const W=Math.max(360,Math.round(svg.clientWidth||900)),H=isMobile()?340:400;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const PL=8,PR=58,PT=14,PB=34,iw=W-PL-PR,ih=H-PT-PB,n=B.length,bw=iw/n;
+  const idx=new Map(B.map((b,i)=>[b[0],i]));
+  const trades=(Y.open?[Y.open]:[]).concat(Y.trades).filter((t,i,a)=>a.indexOf(t)===i&&(idx.has(t.et)||(t.xt&&idx.has(t.xt))||(!t.xt&&t.et<B[0][0])));
+  let lo=Infinity,hi=-Infinity;for(const b of B){lo=Math.min(lo,b[3]);hi=Math.max(hi,b[2])}
+  for(const t of trades)for(const [k,s] of t.path)if(idx.has(k)){lo=Math.min(lo,s);hi=Math.max(hi,s)}
+  const pad=(hi-lo)*.06||10;lo-=pad;hi+=pad;
+  const X=i=>PL+(i+.5)*bw,Yp=v=>PT+(hi-v)/(hi-lo)*ih;
+  let g='';
+  // 格線
+  const step=[10,20,25,50,100,200,250,500,1000].find(s=>(hi-lo)/s<=7)||1000;
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${PL}" x2="${W-PR}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="#18212b"/><text x="${W-PR+6}" y="${Yp(v)+4}" fill="#5d6b69" font-size="11" font-family="ui-monospace,monospace">${fmt(v)}</text>`;
+  // 分盤線＋標籤
+  let prev=null,lastLx=-1e9;B.forEach((b,i)=>{if(b[10]!==prev){const x=PL+i*bw;if(prev)g+=`<line x1="${x}" x2="${x}" y1="${PT}" y2="${H-PB}" stroke="#2a3542" stroke-dasharray="3 4"/>`;
+    if(x-lastLx>=62){g+=`<text x="${x+4}" y="${H-PB+24}" fill="#84918f" font-size="11">${b[10][0]==='D'?'日':'夜'} ${b[10].slice(6).replace('-','/')}</text>`;lastLx=x}prev=b[10]}});
+  // 方向色條
+  B.forEach((b,i)=>{if(b[9])g+=`<rect x="${PL+i*bw}" y="${H-PB+3}" width="${bw+.3}" height="6" fill="${b[9]===1?'#4fe0b5':'#ff6b72'}" opacity=".75"/>`});
+  // K 棒
+  const cw=Math.max(1,bw*.62);
+  B.forEach((b,i)=>{const up=b[4]>=b[1],col=up?'#4fe0b5':'#ff6b72',x=X(i);g+=`<line x1="${x}" x2="${x}" y1="${Yp(b[2])}" y2="${Yp(b[3])}" stroke="${col}" stroke-width="1"/>`;
+    const y1=Yp(Math.max(b[1],b[4])),y2=Yp(Math.min(b[1],b[4]));g+=`<rect x="${x-cw/2}" y="${y1}" width="${cw}" height="${Math.max(1,y2-y1)}" fill="${up?'#0b1118':col}" stroke="${col}" stroke-width="1"/>`});
+  // 均線
+  [[6,'#f2bd5a'],[7,'#3fc8d8'],[8,'#b48cff']].forEach(([k,c])=>{let d='';B.forEach((b,i)=>{if(b[k]!=null)d+=(d?'L':'M')+X(i).toFixed(1)+' '+Yp(b[k]).toFixed(1)});if(d)g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.3" opacity=".9"/>`});
+  // 交易：停損線、進出場
+  for(const t of trades){
+    const sel=sySel===t.et,col=t.dir===1?'#4fe0b5':'#ff6b72';
+    let d='',py=null;for(const [k,s] of t.path){if(!idx.has(k))continue;const i=idx.get(k);d+=(d?`L${PL+i*bw} ${py}L`:'M')+`${PL+i*bw} ${Yp(s)}`;py=Yp(s);d+=`L${PL+(i+1)*bw} ${py}`}
+    if(!t.path.length&&idx.has(t.et)){const i=idx.get(t.et);d=`M${PL+i*bw} ${Yp(t.stop0)}L${PL+(i+1)*bw} ${Yp(t.stop0)}`}
+    if(d)g+=`<path d="${d}" fill="none" stroke="#ff9f43" stroke-width="${sel?2.2:1.4}" stroke-dasharray="4 3"/>`;
+    const ei=idx.get(t.et),xi=t.xt?idx.get(t.xt):undefined;
+    if(ei!=null&&xi!=null)g+=`<line x1="${X(ei)}" y1="${Yp(t.entry)}" x2="${X(xi)}" y2="${Yp(t.exit)}" stroke="${t.pnl>0?'#4fe0b5':'#84918f'}" stroke-width="${sel?2:1}" stroke-dasharray="2 3" opacity=".8"/>`;
+    const tip=`${t.dir===1?'多':'空'} ${t.et.slice(5)} 進 ${fmt(t.entry)}・初始停損 ${fmt(Math.round(t.stop0))}${t.xt?`\n${t.xt.slice(5)} 出 ${fmt(Math.round(t.exit))}・${t.pnl>0?'+':''}${fmt(Math.round(t.pnl))} 點（${t.reason}）`:'\n持有中'}`;
+    if(ei!=null){const x=X(ei),y=Yp(t.entry),s=sel?9:7,p=t.dir===1?`M${x} ${y+2}l${-s} ${s*1.6}h${2*s}z`:`M${x} ${y-2}l${-s} ${-s*1.6}h${2*s}z`;
+      g+=`<g class="mk" data-k="${t.et}"><title>${tip}</title><path d="${p}" fill="${col}" stroke="#0b1118" stroke-width="1"/><text x="${x}" y="${t.dir===1?y+s*1.6+14:y-s*1.6-5}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700">${t.dir===1?'多':'空'} ${fmt(t.entry)}</text></g>`}
+    if(xi!=null){const x=X(xi),y=Yp(t.exit),s=sel?6:5,pc=t.pnl>0?'#4fe0b5':t.pnl<0?'#ff6b72':'#c9d5d1';
+      g+=`<g class="mk" data-k="${t.et}"><title>${tip}</title><path d="M${x-s} ${y-s}L${x+s} ${y+s}M${x-s} ${y+s}L${x+s} ${y-s}" stroke="${pc}" stroke-width="2.4"/><text x="${x+8}" y="${y+(t.dir===1?-6:14)}" fill="${pc}" font-size="11" font-weight="700">${t.pnl>0?'+':''}${fmt(Math.round(t.pnl))}</text></g>`}
+  }
+  // 待進場訊號
+  const p=Y.now?.pending;if(p&&!Y.now.pos){const i=n-1,x=X(i),y=Yp(p.stop);g+=`<line x1="${x}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="#f2bd5a" stroke-dasharray="4 3"/><text x="${x-4}" y="${Yp(B[i][4])-12}" text-anchor="end" fill="#f2bd5a" font-size="12" font-weight="700">訊號：下一根${p.dir===1?'做多':'做空'}</text>`}
+  // 現價
+  const lc=B[n-1][4];g+=`<line x1="${PL}" x2="${W-PR}" y1="${Yp(lc)}" y2="${Yp(lc)}" stroke="#edf4f1" stroke-opacity=".25"/><rect x="${W-PR+2}" y="${Yp(lc)-9}" width="${PR-4}" height="18" rx="4" fill="#edf4f1"/><text x="${W-PR+6}" y="${Yp(lc)+4}" fill="#0b1118" font-size="11" font-weight="700" font-family="ui-monospace,monospace">${fmt(lc)}</text>`;
+  svg.innerHTML=g;
+}
+document.addEventListener('click',e=>{
+  const r=e.target.closest('#syRange button');if(r){syRange=+r.dataset.r;sySel=null;$$('#syRange button').forEach(x=>x.setAttribute('aria-pressed',x===r));return SY&&renderSys()}
+  const t=e.target.closest('#syTr tr[data-k], #sysChart .mk');if(t&&SY){const k=t.dataset.k;sySel=sySel===k?null:k;
+    if(sySel&&!SY.bars.some(b=>b[0]===k))sySel=null;
+    $$('#syRange button').forEach(x=>x.setAttribute('aria-pressed',!sySel&&+x.dataset.r===syRange));
+    renderSys();if(sySel&&e.target.closest('#syTr'))$('#sysChart').scrollIntoView({behavior:'smooth',block:'center'})}
+});
 
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){if(go.dataset.sub){const b=document.querySelector(`#lseg button[data-s="${go.dataset.sub}"]`);if(b)b.click()}return setTab(go.dataset.go)}
