@@ -510,9 +510,9 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   .fbig b{font-size:1.6rem}
 }
 @media(max-width:720px){
-  /* 手機：價格一行、5 個指標排成下方一整列，全部顯示 */
+  /* 手機：價格一行、6 個指標排成下方一整列，全部顯示 */
   .prow{flex-wrap:wrap}
-  .chips{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .chips{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
   .chip{width:auto;min-width:0;padding:5px 6px;border-radius:10px}
   .chip span,.chip b,.chip small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chip span{font-size:.56rem;letter-spacing:0}
@@ -552,6 +552,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <div class="prow">
     <div class="pbox"><div class="price" id="price">—</div><div class="chg" id="chg"></div></div>
     <div class="chips">
+      <button class="chip" data-go="sys" id="chipS" title="策略測試（模組 A 順勢回檔）目前狀態，點一下看詳細"><span>策略測試</span><b>—</b><small>—</small></button>
       <button class="chip" data-go="signal" id="chipR"><span>技術評級</span><b>—</b><small>看漲 —</small></button>
       <button class="chip" data-go="fear" id="chipF"><span>VIXTWN</span><b>—</b><small>—</small></button>
       <button class="chip" data-go="fear" id="chipU"><span>美國 VIX</span><b>—</b><small>—</small></button>
@@ -661,7 +662,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="vixbox" id="gvBox" hidden><svg id="gvChart" role="img" aria-label="今天的 5 分 K、VWAP 與進場點位"></svg></div>
     <div class="vixkey" id="gvKey" hidden><span><i style="background:#f2bd5a"></i>VWAP（預計進場線）</span><span><i style="background:#ff6b72"></i>停損</span><span><i style="background:#77a8ff"></i>進場</span><span><i style="background:#edf4f1"></i>現價</span></div>
     <div class="gvset"><label>本金 <input id="gvCap" type="number" inputmode="numeric" min="1"></label><label>每筆風險 <input id="gvRisk" class="s" type="number" inputmode="decimal" step="0.1" min="0.1">%</label><label>口數上限 <input id="gvMax" class="s" type="number" inputmode="numeric" min="1"></label><span>（建議口數＝本金 × 風險 ÷ 每口停損金額；設定只存在這個瀏覽器）</span></div>
-    <div class="ntbar"><button id="ntBtn" type="button">開啟訊號通知</button><button id="ntTest" type="button">測試通知</button><span id="ntMsg">跳空日開盤、反彈滿 6 根、做空訊號、移保本，以及放空參考區接近／觸發／出場時，跳出通知並響提示音（網頁要保持開著，可放在背景分頁）</span></div>
+    <div class="ntbar"><button id="ntBtn" type="button">開啟訊號通知</button><button id="ntTest" type="button">測試通知</button><span id="ntMsg">跳空日開盤、反彈滿 6 根、做空訊號、移保本、放空參考區接近／觸發／出場，以及「策略測試」的進場訊號、改停損、出場時，跳出通知並響提示音（網頁要保持開著，可放在背景分頁）</span></div>
     <div class="ssub" id="gvStat" style="margin-top:10px"></div>
     <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
     <details class="xp"><summary>規則與注意事項</summary><div>
@@ -697,6 +698,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 
 <section class="pane" data-pane="sys">
   <section class="panel"><div class="ptitle"><h2>策略測試・模組 A 順勢回檔</h2><span class="hint" id="syHint">5 分 K・三週期均線 5/21/89・日K MA89 濾網</span></div>
+    <div class="ntbar" style="margin:0 0 12px"><button class="ntBtn" type="button">開啟訊號通知</button><span>出現進場訊號、停損價改變、出場時跳出通知並響提示音（和「進場」分頁的通知是同一個開關；網頁要保持開著，可放在背景分頁）</span></div>
     <div class="sysgrid" id="syDir"><div class="fwait">資料準備中…</div></div>
     <div id="syNow"></div>
     <div class="sybar"><div class="seg" id="syRange"><button data-r="1" aria-pressed="false">最近 1 盤</button><button data-r="3" aria-pressed="true">近 3 盤</button><button data-r="6" aria-pressed="false">近 6 盤</button><button data-r="20" aria-pressed="false">近 20 盤</button><button data-r="99" aria-pressed="false">全部</button></div>
@@ -751,7 +753,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <form class="pform" id="pForm" autocomplete="off">
       <label>方向<div class="seg big dirseg" id="pDir"><button type="button" data-d="1" aria-pressed="true">做多</button><button type="button" data-d="-1" aria-pressed="false">放空</button></div></label>
       <label>成本價<input id="pCost" type="number" inputmode="numeric" min="1000" step="1" placeholder="例如 34300" required></label>
-      <label>口數<input id="pLots" type="number" inputmode="numeric" min="1" max="100" step="1" value="1"></label>
+      <label>口數<input id="pLots" type="number" inputmode="numeric" min="1" max="100" step="1" value="2"></label>
       <label>可容許虧損（NT$）<input id="pLoss" type="number" inputmode="numeric" min="0" step="1000" value="20000"></label>
       <button class="go" type="submit">回測</button>
     </form>
@@ -1452,11 +1454,31 @@ async function posRun(){
   finally{posBusy=false}
 }
 function posAuto(){if(!$('#pCost').value)return;if(Date.now()-posAt>30000)posRun()}
+function sysAdviceHTML(r){
+  const a=r.sys;if(!a)return '<div class="verdict" style="--tc:#84918f"><h3>照策略測試的規則</h3><ul><li>策略資料準備中，稍後自動更新</li></ul></div>';
+  const D=v=>v===1?'多排':v===-1?'空排':'糾結',C=v=>v===r.dir?'#4fe0b5':v===-r.dir?'#ff6b72':'#84918f';
+  const dd=a.dirs,tc={agree:'#4fe0b5',against:'#ff6b72',mixed:'#f2bd5a'}[a.status];
+  const title={agree:`方向一致：照規則可以續抱${r.dir>0?'多':'空'}單，守住停損`,against:`方向相反：照策略規則現在不會持有${r.dir>0?'多':'空'}單`,mixed:'方向不一致：策略現在不會進場；已經持有就嚴守停損'}[a.status];
+  const li=[];
+  li.push(`目前方向：日K <b style="color:${C(dd.daily)}">${D(dd.daily)}</b>、30 分 <b style="color:${C(dd.big)}">${D(dd.big)}</b>、5 分 <b style="color:${C(dd.m5)}">${D(dd.m5)}</b>、1 分 <b style="color:${C(dd.m1)}">${D(dd.m1)}</b>（${a.t.slice(5)} 收盤）`);
+  if(a.stop!=null){
+    li.push(`建議停損 <b>${fmt(a.stop)}</b>（距現價 ${sp(a.stop-Math.round(r.price))} 點）：${a.source}`);
+    li.push(`停損被打到時，這筆（${r.lots} 口、含成本 ${a.cost} 點）損益約 <b style="color:${a.at_stop_pts>=0?'#4fe0b5':'#ff6b72'}">${sp(a.at_stop_pts)} 點・${twd(a.at_stop_twd)}</b>`);
+    if(a.be_at!=null)li.push(`${r.dir>0?'漲到':'跌到'} <b>${fmt(a.be_at)}</b>（賺到 1 倍風險 ${fmt(a.risk)} 點）就把停損移到成本 ${fmt(r.cost+r.dir*a.cost)}`);
+    if(a.risk_big)li.push(`停損距離 ${fmt(a.risk)} 點，超過策略上限 120 點：照規則這不是好的進場位置，可以考慮減少口數`);
+  }else li.push('找不到最近的 30 分 K 轉折點，暫時無法給停損');
+  if(a.stop_hit)li.unshift('<b style="color:#ff6b72">⚠ 現價已經碰到或超過建議停損：照規則應該出場</b>');
+  if(a.sys_pos)li.push(`策略目前也持有<b>${a.sys_pos.dir>0?'多':'空'}單</b>（${a.sys_pos.et.slice(5)} 進場 ${fmt(a.sys_pos.entry)}，停損 ${fmt(a.sys_pos.stop)}）${a.sys_pos.dir!==r.dir?'，和你的方向相反':''}`);
+  else if(a.pending)li.push(`策略剛出現${a.pending.dir>0?'做多':'做空'}訊號（下一根 5 分 K 開盤進場）`);
+  li.push('停損放在轉折點（市場認同的位置），不是固定金額；下方「可容許虧損」是另一種舊的算法，僅供參考');
+  return `<div class="verdict" style="--tc:${a.stop_hit?'#ff6b72':tc}"><h3>照策略測試的規則：${title}</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
 function renderPos(r){
   const m=r.mult*r.lots,dirTxt=r.dir>0?'做多':'放空',TC={good:'#4fe0b5',bad:'#ff6b72',neutral:'#f2bd5a'}[r.tone];
   const pc=r.pnl_now>=0?'#4fe0b5':'#ff6b72';
   const stopTxt=r.stop==null?'<b>未設定</b>':`<b>${fmt(r.stop)}</b>距現價 ${sp(r.stop-Math.round(r.price))} 點`;
-  $('#pOut').innerHTML=`<div class="psum">
+  const sysH=sysAdviceHTML(r);
+  $('#pOut').innerHTML=sysH+`<div class="psum">
       <div style="--vc:${pc}">目前損益（${dirTxt} ${r.lots} 口）<b>${twd(r.pnl_now_twd)}</b>${sp(r.pnl_now)} 點・現價 ${fmt(r.price)}</div>
       <div style="--vc:var(--amber)">停損價（虧到 ${r.max_loss_twd?twd(-r.max_loss_twd):'—'}）${stopTxt}</div>
       <div>停損前還能承受<b>${r.loss_left_twd==null?'—':twd(r.loss_left_twd).replace('+','')}</b>${r.max_loss?`約 ${fmt(Math.round(r.loss_left_twd/m))} 點`:''}</div>
@@ -1604,13 +1626,45 @@ function notify(key,title,body){
   beep();try{if(window.Notification&&Notification.permission==='granted')new Notification(title,{body,tag:key})}catch(e){}
   const old=document.title;document.title='🔔 '+title;setTimeout(()=>document.title=old,15000);
 }
-function ntUI(){const b=$('#ntBtn');if(!b)return;b.classList.toggle('on',ntOn);b.textContent=ntOn?'通知已開啟（按一下關閉）':'開啟訊號通知';
+function ntUI(){$$('#ntBtn,.ntBtn').forEach(b=>{b.classList.toggle('on',ntOn);b.textContent=ntOn?'通知已開啟（按一下關閉）':'開啟訊號通知'});if(!$('#ntBtn'))return;
   if(ntOn&&window.Notification&&Notification.permission==='denied')$('#ntMsg').textContent='瀏覽器封鎖了通知，只會響提示音和改分頁標題；要跳出通知請到瀏覽器網站設定允許通知。'}
 document.addEventListener('click',async e=>{
-  if(e.target.id==='ntBtn'){ntOn=!ntOn;store.set('nt.on',ntOn?'1':'0');if(ntOn){beep();try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}}ntUI()}
+  if(e.target.id==='ntBtn'||e.target.classList.contains('ntBtn')){ntOn=!ntOn;store.set('nt.on',ntOn?'1':'0');if(ntOn){beep();try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}}ntUI()}
   if(e.target.id==='ntTest'){const was=ntOn;ntOn=true;store.set('nt.sent.test','');try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}notify('test'+Date.now(),'測試通知','訊號出現時會像這樣跳出來');ntOn=was}
 });
+// 策略測試（模組 A）：通知開著時每 30 秒抓一次精簡狀態
+let syLiteAt=0,SYL=null;
+function pollSysLite(){
+  if(Date.now()-syLiteAt<30e3)return;syLiteAt=Date.now();
+  fetch('api/mysys?lite=1',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.now){SYL=j;sysChip();checkSysAlerts(j)}}).catch(()=>{});
+}
+function sysChip(){
+  const c=$('#chipS');if(!c)return;
+  const Y=SY&&SYL?(SY.now&&SYL.now&&SY.now.t>SYL.now.t?SY:SYL):(SY||SYL),n=Y&&Y.now;
+  const set=(b,sm,col,tip)=>{c.style.setProperty('--c',col);c.querySelector('b').textContent=b;const s=c.querySelector('small');s.textContent=sm;s.style.color=col;if(tip)c.title=tip};
+  if(!n)return set('—','—','');
+  const d=n.dir,ok=d.all&&d.all===d.daily,q=n.pos,p=n.pending;
+  if(q){const u=Math.round(q.upnl);return set(q.dir===1?'持有多單':'持有空單',`停損 ${fmt(Math.round(q.stop))}`,q.dir===1?'#4fe0b5':'#ff6b72',`${q.et.slice(5)} 進場 ${fmt(q.entry)}，目前 ${u>=0?'+':''}${fmt(u)} 點${q.be?'，已保本':''}`)}
+  if(p&&p.ok)return set(p.dir===1?'訊號：做多':'訊號：做空',`停損 ${fmt(Math.round(p.stop))}`,'#f2bd5a','下一根 5 分 K 開盤進場');
+  if(!ok)return set('不做','空手等','#84918f','日K與三週期方向不一致，空手等');
+  const k=n.cond,m=k?[k.touched,k.held,k.turn].filter(Boolean).length:0;
+  set(d.all===1?'找多點':'找空點',`條件 ${m}/3`,d.all===1?'#8fe9c9':'#ff9ca0','方向一致，等回檔轉折（回檔碰 MA21、不破 MA89、帶動 5MA 轉向）');
+}
+function checkSysAlerts(Y){
+  const n=Y&&Y.now;if(!n)return;
+  const ago=k=>(Date.now()-Date.parse(k.replace(' ','T')+':00+08:00'))/60e3,dn=d=>d===1?'多':'空';
+  const p=n.pending;
+  if(p&&p.ok&&!n.pos&&ago(n.t)<15)notify(`sysig-${n.t}`,`策略測試：進場訊號（${p.dir===1?'做多':'做空'}）`,`下一根 5 分 K 開盤${p.dir===1?'做多':'做空'}，進場後馬上掛停損 ${fmt(Math.round(p.stop))}（以現價估風險約 ${fmt(Math.round(p.risk_est))} 點）`);
+  const q=n.pos;
+  if(q){
+    notify(`syin-${q.et}`,`策略測試：持有${dn(q.dir)}單`,`${q.et.slice(5)} 進場 ${fmt(q.entry)}，停損單 ${fmt(Math.round(q.stop))}`);
+    if(Math.round(q.stop)!==Math.round(q.stop0))notify(`systop-${q.et}-${Math.round(q.stop)}`,'策略測試：改停損',`${dn(q.dir)}單停損改到 ${fmt(Math.round(q.stop))}${q.be?'（已移到保本以上）':''}`);
+  }
+  const t=(Y.trades||[])[0];
+  if(t&&t.xt&&ago(t.xt)<30)notify(`syout-${t.et}`,`策略測試：${t.reason||'出場'}`,`${t.xt.slice(5)} ${dn(t.dir)}單出場 ${fmt(Math.round(t.exit))}，${t.pnl>0?'+':''}${fmt(Math.round(t.pnl))} 點（微台 6 口 ${t.pnl>0?'+':''}${fmt(Math.round(t.pnl*60))} 元）`);
+}
 function checkAlerts(){
+  pollSysLite();
   const Z=S.sz;
   if(Z&&Z.active&&Z.target&&Z.today){const T=Z.today,d=Z.target;
     if(!T.touched&&!T.done&&Z.level-S.price<=Math.round(Z.level*0.001))notify(`sznear-${d}`,'接近放空參考區',`現價 ${fmt(S.price)}，碰到 ${fmt(Z.level)} 就放空（停損 ${fmt(Math.round(Z.level*1.003))}）`);
@@ -1771,7 +1825,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='predict'){renderHour();howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
-  else if(tab==='sys')loadSys();
+  else if(tab==='sys'){loadSys();ntUI()}
   else if(tab==='entry'){renderGapVwap();renderShortZone();renderRisk();ntUI()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
@@ -1786,7 +1840,7 @@ function loadSys(force){
   if(SY)renderSys();
   if(syBusy||(!force&&Date.now()-syAt<45e3))return;
   syBusy=true;
-  fetch('api/mysys',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.bars){SY=j;syAt=Date.now()}else if(j&&j.error&&!SY)$('#syDir').innerHTML=`<div class="fwait">${j.error}</div>`}).catch(()=>{}).finally(()=>{syBusy=false;if(SY&&tab==='sys')renderSys()});
+  fetch('api/mysys',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.bars){SY=j;syAt=Date.now();try{sysChip();checkSysAlerts(j)}catch(e){}}else if(j&&j.error&&!SY)$('#syDir').innerHTML=`<div class="fwait">${j.error}</div>`}).catch(()=>{}).finally(()=>{syBusy=false;if(SY&&tab==='sys')renderSys()});
 }
 const dirTxt=d=>d===1?'多':d===-1?'空':'不一致',dirCls=d=>d===1?'l':d===-1?'s':'n';
 function renderSys(){

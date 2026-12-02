@@ -25,7 +25,7 @@ import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
 import { ShortZone } from './lib/shortzone.mjs';
 import { hourRange } from './lib/hourrange.mjs';
-import { MySystem } from './lib/mysys.mjs';
+import { MySystem, positionAdvice } from './lib/mysys.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -399,13 +399,21 @@ const server = http.createServer(async (req, res) => {
         S: predictor.hist, regime: state.forecast.regime.label, startType: state.session === 'night' ? 'night' : 'day',
         price: state.price, dir, cost, lots, maxLossTwd: loss && loss > 0 ? loss : null,
       });
-      return send(200, { ...r, price_time: state.quote_time ? `${state.now.slice(0, 10)} ${state.quote_time}` : state.now, live: state.live, session_name: state.session_name, regime_since: state.forecast.regime.since });
+      let sys = null;
+      try { sys = positionAdvice(mySys.update(daily, live, predictor.hist), { dir, cost, price: state.price, lots }); } catch (e) { log('部位策略建議錯誤：', e.message); }
+      return send(200, { ...r, sys, price_time: state.quote_time ? `${state.now.slice(0, 10)} ${state.quote_time}` : state.now, live: state.live, session_name: state.session_name, regime_since: state.forecast.regime.since });
     } catch (e) { return send(500, { error: e.message }); }
   }
   if (url.pathname === '/api/mysys') {
     // 我的系統（模組 A）：近幾日 5 分 K、進出場點、目前狀態；資料沒變就回快取
     let body, code = 200;
     try { body = mySys.update(daily, live, predictor.hist) || { error: '資料準備中' }; } catch (e) { code = 500; body = { error: e.message }; log('我的系統錯誤：', e.message); }
+    if (url.searchParams.get('lite') && body.now) {
+      // 通知用：只回目前狀態＋最近幾筆交易（不含 K 棒）
+      const strip = (t) => t && (({ path, ...x }) => x)(t);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify({ now: body.now, open: strip(body.open), trades: (body.trades || []).slice(0, 3).map(strip) }));
+    }
     const json = JSON.stringify({ ...body, gap: state?.gap ?? null });
     const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Accept-Encoding' };
     if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
