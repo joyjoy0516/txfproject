@@ -618,9 +618,6 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <section class="panel"><div class="ptitle"><h2>美股相關時事</h2><span class="hint">台灣時間</span></div>
     <div id="newsCal"><div class="fwait">讀取中…</div></div>
     <details class="xp"><summary>資料來源與說明</summary><div>經濟數據：ForexFactory 行事曆（只列美國中、高重要性，★＝高重要性；下週行事曆通常在週日晚上公布）。財報：Nasdaq 財報行事曆，列出市值 3,000 億美元以上或跟台股相關的科技、半導體公司；盤前公布約在台灣當天晚上、盤後公布約在台灣隔天清晨。「事件」是手動維護的重大事件（例如國會聽證），其他項目自動更新。</div></details>
-  </section>
-  <section class="panel"><div class="ptitle"><h2>川普最新貼文</h2><span class="hint">Truth Social・中文翻譯</span></div>
-    <div id="newsTrump"><div class="fwait">讀取中…</div></div>
     <div class="disc" id="newsFoot"></div>
   </section>
 </section>
@@ -1120,9 +1117,8 @@ function renderNews(){
     return `<div class="ngrp${cls}"><div class="nd">${+k.slice(5,7)}/${+k.slice(8,10)} ${wk(k)}${k===today?'<small>今天</small>':''}</div>${rows.join('')}</div>`}).join('');
   const future=keys.some(k=>k>=today);
   $('#newsCal').innerHTML=(future?'':'<div class="fwait">這週的數據都已公布；下週行事曆通常在週日晚上公布，屆時會自動更新。</div>')+(html||'<div class="fwait">目前沒有資料</div>');
-  $('#newsTrump').innerHTML=(NEWS.trump||[]).map(t=>`<div class="tpost"><time>${+t.date.slice(5,7)}/${+t.date.slice(8,10)} ${t.time}</time>${esc(t.zh||t.text)}${t.zh?`<details class="xp" style="margin-top:4px"><summary>英文原文</summary><div>${esc(t.text)}</div></details>`:''}${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">Truth Social</a>`:''}</div>`).join('')||'<div class="fwait">目前沒有資料</div>';
   const up=NEWS.updated||{},er=NEWS.errors||{},hm2=x=>x?new Date(x).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'}):'—';
-  $('#newsFoot').innerHTML=`貼文來源：trumpstruth.org（Truth Social 公開存檔），中文由 Google 翻譯自動產生，可能有誤，以英文原文為準；每小時更新・最後更新 ${hm2(up.trump)}。行事曆最後更新 ${hm2(up.events)}、財報 ${hm2(up.earnings)}。${Object.keys(er).length?'<span style="color:var(--amber)">部分來源暫時抓不到，顯示上一次的資料。</span>':''}`;
+  $('#newsFoot').innerHTML=`行事曆最後更新 ${hm2(up.events)}、財報 ${hm2(up.earnings)}。${Object.keys(er).length?'<span style="color:var(--amber)">部分來源暫時抓不到，顯示上一次的資料。</span>':''}`;
 }
 
 // ---------- 壓力支撐階梯 ----------
