@@ -730,13 +730,8 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button class="ntBtn" type="button">開啟訊號通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
     <div class="opnote">只在夜盤進場、順著日K方向；逆勢的反彈或回落不做。</div>
   </section>
-  <section class="panel">
-    <div class="sybar"><div class="seg" id="syRange"><button data-r="1" aria-pressed="false">最近 1 盤</button><button data-r="3" aria-pressed="true">近 3 盤</button><button data-r="6" aria-pressed="false">近 6 盤</button><button data-r="20" aria-pressed="false">近 20 盤</button><button data-r="99" aria-pressed="false">全部</button></div>
-      <div class="sylg"><span><i style="background:#f2bd5a"></i>MA5</span><span><i style="background:#3fc8d8"></i>MA21</span><span><i style="background:#b48cff"></i>MA89</span><span><i style="background:#ff9f43"></i>停損線</span><span>▲ 進多　▼ 進空　✕ 出場</span><span><i style="background:#4fe0b5;height:6px"></i><i style="background:#ff6b72;height:6px"></i>底部色條＝三週期方向</span></div></div>
-    <svg id="sysChart" viewBox="0 0 900 380" role="img" aria-label="5 分 K 與系統進出場點"></svg>
-  </section>
   <details class="panel xpanel"><summary>規則、回測與交易紀錄</summary>
-    <div class="xpbody"><b>方向：</b>30 分、5 分、1 分 K 的 MA5／MA21／MA89 都同向排列（5＞21＞89 且 21、89 上揚＝多，反之＝空），而且日K日盤收盤在 MA89 同一側。<br><b>進場：</b>最近 12 根 5 分 K 內回檔碰到 MA21（差 10 點內）、沒跌破 MA89，接著一根帶動 5MA 上揚的紅 K 收在 5MA 之上 → 下一根 5 分 K 開盤進場。空方相反。<br><b>只在夜盤進場：</b>訊號只看夜盤收盤的 5 分 K，夜盤最後一根不進場（隔天日盤開盤才成交的不算）。<br><b>停損：</b>回檔低點 −2 點，掛停損單；風險超過 120 點不做。<br><b>保本：</b>浮盈到 1R 後停損移到成本 +6。<b>移動停利：</b>之後停損跟著 30 分 K 轉折低點（左右各 2 根）往上移，可留倉。<br>圖上的點是用同一套程式對已收盤 K 棒逐根算出來的，跟回測完全一致；最後一根 5 分 K 收盤才會出訊號，進場在下一根開盤。</div>
+    <div class="xpbody"><b>方向：</b>30 分、5 分、1 分 K 的 MA5／MA21／MA89 都同向排列（5＞21＞89 且 21、89 上揚＝多，反之＝空），而且日K日盤收盤在 MA89 同一側。<br><b>進場：</b>最近 12 根 5 分 K 內回檔碰到 MA21（差 10 點內）、沒跌破 MA89，接著一根帶動 5MA 上揚的紅 K 收在 5MA 之上 → 下一根 5 分 K 開盤進場。空方相反。<br><b>只在夜盤進場：</b>訊號只看夜盤收盤的 5 分 K，夜盤最後一根不進場（隔天日盤開盤才成交的不算）。<br><b>停損：</b>回檔低點 −2 點，掛停損單；風險超過 120 點不做。<br><b>保本：</b>多單浮盈到 1.5R、空單到 1R 後，停損移到成本 +6。<b>移動停利：</b>之後多單停損跟著 90 分 K 轉折低點、空單跟著 30 分 K 轉折高點（左右各 2 根）移動，可留倉。（2026-12 改進：多單原本也是 1R、30 分 K，5 年多單 +6,420 點 → +10,257 點，兩段都變好、最大回落變小；空單同樣改法會變差，所以不改。）<br>圖上的點是用同一套程式對已收盤 K 棒逐根算出來的，跟回測完全一致；最後一根 5 分 K 收盤才會出訊號，進場在下一根開盤。</div>
     <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>年（夜盤進場）</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="syBt"></tbody></table></div>
     <div class="table-wrap" style="margin-top:12px"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
   </details>
@@ -868,6 +863,20 @@ function setTab(t,scroll){
 let psub=null,nFilter='live',sub='trans',tFilter='all',tAll=false,hAll=false,fFilter='live',fAll=false;
 
 // ---------- K 線圖（依容器寬度繪製，手機字級不縮小） ----------
+// 日盤／夜盤策略出現訊號或持倉時，回傳要在盤勢圖上標的價位
+function stratMarks(){
+  const out=[];if(view)return out;
+  const Y=SY&&SYL?(SY.now&&SYL.now&&SY.now.t>SYL.now.t?SY:SYL):(SY||SYL),n=Y&&Y.now;
+  if(n){const D=x=>x===1?'多':'空';
+    if(n.pos){const q=n.pos,beR=q.dir===1?1.5:1;out.push({p:q.entry,t:`夜盤策略 ${D(q.dir)}單進場`,c:'#77a8ff'},{p:Math.round(q.stop),t:q.be?'停損（已保本）':'停損',c:q.be?'#4fe0b5':'#ff6b72'});
+      if(!q.be)out.push({p:Math.round(q.entry+q.dir*q.risk*beR),t:'到這裡移保本',c:'#9aa8a5',dash:1})}
+    else if(n.pending&&n.pending.ok&&n.sess==='N'){const q=n.pending,beR=q.dir===1?1.5:1;out.push({p:Math.round(q.ref),t:`夜盤策略 下一根開盤做${D(q.dir)}`,c:'#77a8ff'},{p:Math.round(q.stop),t:'停損',c:'#ff6b72'},{p:Math.round(q.ref+q.dir*q.risk_est*beR),t:'到這裡移保本',c:'#9aa8a5',dash:1})}}
+  const G=S&&S.gapv;
+  if(G&&G.r1&&G.day&&(!G.regime||G.regime.ok)){const D=G.day,tr=D.trades||[],act=tr.find(t=>t.status==='open'||t.status==='pending'),P=D.plan;
+    if(act){out.push({p:act.entry,t:'日盤策略 空單進場',c:'#77a8ff'},{p:act.stop,t:act.be?'停損（已保本）':'停損',c:act.be?'#4fe0b5':'#ff6b72'});if(!act.be)out.push({p:act.be_at,t:'到這裡移保本',c:'#9aa8a5',dash:1})}
+    else if(P&&D.above>=D.need&&tr.length<3)out.push({p:P.entry,t:'日盤策略 收盤跌破就做空',c:'#77a8ff',dash:1},{p:P.stop,t:'停損',c:'#ff6b72',dash:1})}
+  return out.filter(m=>Number.isFinite(m.p));
+}
 function drawChart(bars,d,curPrice,forming){
   const s=$('#chart'),box=$('#chartBox');
   const W=Math.max(300,Math.round(box.clientWidth||760)),mob=W<560,H=mob?Math.round(Math.min(320,Math.max(240,W*.75))):Math.round(Math.min(520,Math.max(360,W*.36)));
@@ -881,7 +890,8 @@ function drawChart(bars,d,curPrice,forming){
   let BB=null;
   if(taInit().has('boll')){const cs=bars.map(q=>q.c),o0=bars.length-b.length;BB=b.map((_,i)=>{const k=o0+i;if(k<19)return null;let s=0,s2=0;for(let j=k-19;j<=k;j++){s+=cs[j];s2+=cs[j]*cs[j]}const m=s/20,sd=Math.sqrt(Math.max(0,s2/20-m*m));return {m,u:m+2*sd,l:m-2*sd}})}
   const bbv=BB?BB.filter(Boolean):[];
-  let lo=Math.min(...b.map(x=>x.l),...near.map(x=>x.p),...bbv.map(v=>v.l)),hi=Math.max(...b.map(x=>x.h),...near.map(x=>x.p),...bbv.map(v=>v.u));
+  const SM=stratMarks();
+  let lo=Math.min(...b.map(x=>x.l),...near.map(x=>x.p),...bbv.map(v=>v.l),...SM.map(m=>m.p)),hi=Math.max(...b.map(x=>x.h),...near.map(x=>x.p),...bbv.map(v=>v.u),...SM.map(m=>m.p));
   const pad=(hi-lo)*.04;lo-=pad;hi+=pad;const span=Math.max(1,hi-lo);
   const cw=(W-p.l-p.r)/b.length,x=i=>p.l+cw*(i+.5),y=v=>p.t+(hi-v)/span*(H-p.t-p.b);
   let z='';
@@ -918,6 +928,7 @@ function drawChart(bars,d,curPrice,forming){
         const yy=dir>0?Math.min(y(q.l)+27+dnN++*(fs+3),H-p.b-3):Math.max(y(q.h)-21-upN++*(fs+3),p.t+fs);
         z+=`<text x="${xx}" y="${yy}" fill="${col}" font-size="${fs}" font-weight="650" text-anchor="middle" paint-order="stroke" stroke="#0b1118" stroke-width="3">${nm}</text>`}}
   }
+  SM.forEach(m=>{const ym=y(m.p);z+=`<line x1="${p.l}" y1="${ym}" x2="${W-p.r}" y2="${ym}" stroke="${m.c}" stroke-width="${m.dash?1.2:2}" ${m.dash?'stroke-dasharray="6 4"':''}/><text x="${p.l+6}" y="${ym-5}" fill="${m.c}" font-size="${mob?10:11.5}" font-weight="700" paint-order="stroke" stroke="#0b1118" stroke-width="3">${m.t} ${fmt(m.p)}</text>`});
   const yy=y(curPrice);
   z+=`<line x1="${p.l}" y1="${yy}" x2="${W-p.r}" y2="${yy}" stroke="#edf4f1" stroke-opacity=".5"/><rect x="${W-p.r+2}" y="${yy-9}" width="${p.r-4}" height="18" rx="4" fill="#edf4f1"/><text x="${W-p.r/2+1}" y="${yy+4}" fill="#080b10" font-size="10.5" font-weight="700" text-anchor="middle">${fmt(curPrice)}</text>`;
   s.innerHTML=z;
@@ -1627,7 +1638,7 @@ function gvLots(riskPts){const ext=!!(S&&S.gapv&&S.gapv.regime&&S.gapv.regime.ex
 // 夜盤口數：每口來回成本 6 點
 function nLots(riskPts){const per=(riskPts+6)*10,budget=gvSet.cap*gvSet.risk/100;const n=Math.floor(budget/per);return {n:Math.max(1,Math.min(gvSet.max,n)),per,budget,over:n<1}}
 const DAY_BT={years:[['2022',22,59,3.58,534],['2023',3,33,7.14,264],['2024',24,50,2.14,798],['2025',13,54,9.23,1423],['2026',37,41,2.54,3255]],all:[99,48,2.94,6274]};
-const NIGHT_BT={years:[['2022',62,23,1.14,245],['2023',107,19,1.06,114],['2024',93,25,2.44,3240],['2025',82,27,2.25,2303],['2026',77,16,3.15,5910]],all:[421,22,2.14,11812]};
+const NIGHT_BT={years:[['2022',58,22,1.26,439],['2023',92,17,1.45,702],['2024',80,21,2.71,3698],['2025',65,22,2.63,2948],['2026',66,14,4.05,7862]],all:[361,19,2.59,15649]};
 const btRows=B=>B.years.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}%</td><td>${r[3].toFixed(2)}</td><td style="color:${r[4]>=0?'#4fe0b5':'#ff6b72'}">${r[4]>0?'+':''}${fmt(r[4])}</td></tr>`).join('')+`<tr style="font-weight:650"><td>合計</td><td>${B.all[0]}</td><td>${B.all[1]}%</td><td>${B.all[2].toFixed(2)}</td><td>+${fmt(B.all[3])}</td></tr>`;
 const op4=(st,col,sub,cells)=>`<div class="opst" style="--sc:${col}"><b>${st}</b><span>${sub||''}</span></div>`+(cells.every(c=>c.off)?'':`<div class="op4">${cells.map(c=>`<div class="${c.off?'off':''}" style="${c.c?`--vc:${c.c}`:''}"><span>${c.t}</span><b>${c.v}</b><small>${c.s||''}</small></div>`).join('')}</div>`);
 const lotTxt=L=>L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過每筆風險）`:`每筆最多虧約 ${fmt(L.n*L.per)} 元（本金 ${fmt(gvSet.cap)} × ${gvSet.risk}%${L.half?' × ½ 極高波動減半':''}）`;
@@ -1658,17 +1669,17 @@ function renderDayOp(){
 function renderNightOp(){
   const el=$('#nightOp');if(!el||!SY||!SY.now)return;const n=SY.now,dd=n.dir,ok=dd.all&&dd.all===dd.daily,night=(n.sess||(S&&S.session==='night'?'N':'D'))==='N';
   const off=(t,s)=>({t,v:'—',s,off:1}),D=x=>x===1?'多':'空';let h;
-  if(n.pos){const p=n.pos,L=nLots(p.risk),beAt=Math.round(p.entry+p.dir*p.risk);h=op4(`持有${D(p.dir)}單`,p.dir===1?'#4fe0b5':'#ff6b72',`${p.et.slice(5)} 進場・目前 ${fmt(n.close)}（${p.upnl>=0?'+':''}${fmt(Math.round(p.upnl))} 點）`,[
+  if(n.pos){const p=n.pos,L=nLots(p.risk),beAt=Math.round(p.entry+p.dir*p.risk*(p.dir===1?1.5:1));h=op4(`持有${D(p.dir)}單`,p.dir===1?'#4fe0b5':'#ff6b72',`${p.et.slice(5)} 進場・目前 ${fmt(n.close)}（${p.upnl>=0?'+':''}${fmt(Math.round(p.upnl))} 點）`,[
     {t:`進場點 ${p.et.slice(11)}`,v:fmt(p.entry),s:`做${D(p.dir)}`,c:'#77a8ff'},{t:p.be?'停損點（已移保本・跟轉折移動）':'停損點（掛停損單）',v:fmt(Math.round(p.stop)),s:p.be?'最差打平以上':`初始風險 ${fmt(Math.round(p.risk))} 點`,c:p.be?'#4fe0b5':'#ff6b72'},
-    {t:'出場點',v:'停損被碰到',s:p.be?'不設停利：停損跟著 30 分 K 轉折點移動，碰到就出場，可抱到日盤':`${p.dir===1?'漲':'跌'}到 ${fmt(beAt)} 停損移到成本；之後跟 30 分 K 轉折移動`},{t:'口數',v:`${L.n} 口`,s:lotTxt(L),c:'#f2bd5a'}])}
-  else if(n.pending&&night){const p=n.pending,L=nLots(p.risk_est),beAt=Math.round(p.ref+p.dir*p.risk_est);h=p.ok?op4(`訊號：下一根 5 分 K 開盤做${D(p.dir)}`,p.dir===1?'#4fe0b5':'#ff6b72',`${n.t.slice(5)} 收盤出現回檔轉折`,[
+    {t:'出場點',v:'停損被碰到',s:p.be?`不設停利：停損跟著 ${p.dir===1?90:30} 分 K 轉折點移動，碰到就出場，可抱到日盤`:`${p.dir===1?'漲':'跌'}到 ${fmt(beAt)} 停損移到成本；之後跟 ${p.dir===1?90:30} 分 K 轉折移動`},{t:'口數',v:`${L.n} 口`,s:lotTxt(L),c:'#f2bd5a'}])}
+  else if(n.pending&&night){const p=n.pending,L=nLots(p.risk_est),beAt=Math.round(p.ref+p.dir*p.risk_est*(p.dir===1?1.5:1));h=p.ok?op4(`訊號：下一根 5 分 K 開盤做${D(p.dir)}`,p.dir===1?'#4fe0b5':'#ff6b72',`${n.t.slice(5)} 收盤出現回檔轉折`,[
     {t:'進場點（下一根開盤）',v:`≈ ${fmt(Math.round(p.ref))}`,s:`做${D(p.dir)}，以開盤價成交`,c:'#77a8ff'},{t:'停損點',v:fmt(Math.round(p.stop)),s:`約 ${fmt(Math.round(p.risk_est))} 點（回檔${p.dir===1?'低':'高'}點 ${p.dir===1?'−':'+'}2）`,c:'#ff6b72'},
-    {t:'出場點',v:'停損被碰到',s:`${p.dir===1?'漲':'跌'}到 ≈ ${fmt(beAt)} 停損移到成本；之後跟 30 分 K 轉折移動，不設停利`},{t:'口數',v:`${L.n} 口`,s:lotTxt(L),c:'#f2bd5a'}])
+    {t:'出場點',v:'停損被碰到',s:`${p.dir===1?'漲':'跌'}到 ≈ ${fmt(beAt)} 停損移到成本；之後跟 ${p.dir===1?90:30} 分 K 轉折移動，不設停利`},{t:'口數',v:`${L.n} 口`,s:lotTxt(L),c:'#f2bd5a'}])
     :op4('訊號出現但不做','var(--muted)',`停損約 ${fmt(Math.round(p.risk_est))} 點，超過 120 點上限`,[off('進場點'),off('停損點'),off('出場點'),off('口數','0 口')])}
   else if(!night)h=op4('日盤：不進場','var(--muted)','夜盤 15:00 開盤後才找進場點；已持有的單照停損規則走',[off('進場點'),off('停損點'),off('出場點'),off('口數','0 口')]);
   else if(!ok)h=op4('空手等待','var(--muted)',`方向不一致：日K ${dd.daily===1?'多':'空'}、30 分 ${dd.big===1?'多':dd.big===-1?'空':'糾結'}、5 分 ${dd.m5===1?'多':dd.m5===-1?'空':'糾結'}、1 分 ${dd.m1===1?'多':dd.m1===-1?'空':'糾結'}。四個一致才找進場點`,[off('進場點'),off('停損點'),off('出場點'),off('口數','0 口')]);
   else{const c=n.cond||{};h=op4(`只找${D(dd.all)}點：等回檔轉折`,'#f2bd5a',`${c.touched?'✓':'○'} 回檔碰到 MA21　${c.held?'✓':'○'} 沒${dd.all===1?'跌破':'站上'} MA89　${c.turn?'✓':'○'} 轉${dd.all===1?'強紅':'弱黑'} K`,[
-    {t:'進場點',v:'下一根開盤',s:`三個條件都成立的那根收盤後，下一根 5 分 K 開盤做${D(dd.all)}`},{t:'停損點',v:`回檔${dd.all===1?'低':'高'}點`,s:`${dd.all===1?'−':'+'}2 點；超過 120 點不做`},{t:'出場點',v:'移動停利',s:'賺 1 倍風險移保本，之後跟 30 分 K 轉折'},{t:'口數',v:'—',s:'訊號出現時依停損計算'}])}
+    {t:'進場點',v:'下一根開盤',s:`三個條件都成立的那根收盤後，下一根 5 分 K 開盤做${D(dd.all)}`},{t:'停損點',v:`回檔${dd.all===1?'低':'高'}點`,s:`${dd.all===1?'−':'+'}2 點；超過 120 點不做`},{t:'出場點',v:'移動停利',s:dd.all===1?'賺 1.5 倍風險移保本，之後跟 90 分 K 轉折':'賺 1 倍風險移保本，之後跟 30 分 K 轉折'},{t:'口數',v:'—',s:'訊號出現時依停損計算'}])}
   el.innerHTML=h;const t=$('#syBt');if(t)t.innerHTML=btRows(NIGHT_BT);capUI();
 }
 
@@ -1733,7 +1744,7 @@ document.addEventListener('click',async e=>{
 let syLiteAt=0,SYL=null;
 function pollSysLite(){
   if(Date.now()-syLiteAt<30e3)return;syLiteAt=Date.now();
-  fetch('api/mysys?lite=1',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.now){SYL=j;sysChip();if(tab==='summary')renderSummary();checkSysAlerts(j)}}).catch(()=>{});
+  fetch('api/mysys?lite=1',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.now){const was=SYL&&SYL.now&&JSON.stringify([SYL.now.pending,SYL.now.pos]);SYL=j;sysChip();if(tab==='summary')renderSummary();if(tab==='market'&&was!==JSON.stringify([j.now.pending,j.now.pos]))render();checkSysAlerts(j)}}).catch(()=>{});
 }
 function sysChip(){
   const c=$('#chipS');if(!c)return;
@@ -1917,7 +1928,7 @@ function render(){
   if(tab==='market'){
     const bar=isLive?S.bar:{h:d.high,l:d.low,v:d.volume};
     $('#barHigh').textContent=fmt(bar.h);$('#barLow').textContent=fmt(bar.l);$('#barVolume').textContent=fmt(bar.v);$('#atr').textContent=fmt(d.atr);
-    renderLadder(d,price);renderMStrip(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
+    pollSysLite();renderLadder(d,price);renderMStrip(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     const lh=$('#lvHow');if(lh&&S.lookback_sessions){const f=S.lookback_from;lh.innerHTML=`<b>用了多久的資料：</b>最近 ${S.lookback_sessions} 盤（日盤、夜盤各算一盤，約 ${Math.round(S.lookback_sessions/2)} 個交易日${f?`，從 ${+f.slice(5,7)}/${+f.slice(8,10)} ${f.slice(11,16)} 起`:''}）的 ${S.bar_min||5} 分 K 與 1 分 K 成交量，加上前一盤的 Pivot。越近權重越大：轉折、影線每約 ${Math.round(80*(S.bar_min||5)/60)} 小時權重降到約 1/3，成交量每約 40 小時降到約 1/3，所以主要反映最近 1～2 天的價位。<b>適合當沖、短線</b>；好幾天以上的大壓力、大支撐請看下方「行情判斷（日線）」的日盤 Pivot，或日線前高、前低。`}
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
@@ -1964,7 +1975,7 @@ function renderSys(){
 
 }
 function drawSys(){
-  const Y=SY,svg=$('#sysChart');
+  const Y=SY,svg=$('#sysChart');if(!svg)return;
   const labs=[...new Set(Y.bars.map(b=>b[10]))],keep=new Set(labs.slice(-syRange));
   let B=Y.bars.filter(b=>keep.has(b[10]));
   const st=sySel&&(Y.open&&Y.open.et===sySel?Y.open:Y.trades.find(t=>t.et===sySel));
