@@ -93,7 +93,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .stat{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .stat span{display:block;color:var(--muted);font-size:.66rem}
 .stat b{font:650 .92rem ui-monospace,monospace}
-.lrow{display:grid;grid-template-columns:3.1em auto minmax(0,1fr) 2.6em auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #18212b}
+.lrow{display:grid;grid-template-columns:3.1em auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #18212b}
 .lrow .lt{font-size:.68rem;font-weight:650;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:6px;text-align:center;padding:0 4px}
 .lrow b{font:650 1.18rem ui-monospace,monospace;color:var(--c)}
 .lrow em{font:600 .74rem ui-monospace,monospace;font-style:normal;color:#c9d5d1;text-align:right}
@@ -102,11 +102,8 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .lrow i u{display:block;height:3px;border-radius:2px;background:#1a232e;margin-top:3px;overflow:hidden;text-decoration:none}
 .lrow i u s{display:block;height:100%;background:var(--c);opacity:.8}
 .lrow.est{opacity:.55}
-.lhead{display:grid;grid-template-columns:3.1em auto minmax(0,1fr) 2.6em auto;gap:10px;font-size:.62rem;color:var(--dim);padding:0 0 4px;border-bottom:1px solid #18212b}
-.lhead span:last-child,.lhead span:nth-child(4){text-align:right}
-.lcrash{font-size:.72rem;color:#4fe0b5;border:1px solid #2a4a40;background:#0f1f1b;border-radius:8px;padding:6px 9px;margin:0 0 8px}
-.lcrash.up{color:#f2bd5a;border-color:#4a4230;background:#1d1a10}
-.lrow .lsc{font:700 .9rem ui-monospace,monospace;text-align:right;color:var(--sc)}
+.lhead{display:grid;grid-template-columns:3.1em auto minmax(0,1fr) auto;gap:10px;font-size:.62rem;color:var(--dim);padding:0 0 4px;border-bottom:1px solid #18212b}
+.lhead span:last-child{text-align:right}
 .lrow.star{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%)}
 .lrow .lt sup{font-size:.6rem;color:var(--amber);margin-left:1px}
 .lkey{display:flex;gap:14px;flex-wrap:wrap;font-size:.66rem;color:var(--muted);margin:-4px 0 6px}
@@ -642,8 +639,8 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     </div>
     <div class="panel">
       <div class="ptitle"><h2>壓力支撐</h2><span class="hint">上方可能遇賣壓、下方可能有買盤</span></div>
-      <div class="lkey"><span class="k" style="--c:#ff9ca0"><i></i>壓力：較遠的上方價位</span><span class="k" style="--c:#f2bd5a"><i></i>短壓：1 個 ATR 內的上方價位</span><span class="k" style="--c:#77a8ff"><i></i>短撐：1 個 ATR 內的下方價位</span><span class="k" style="--c:#4fe0b5"><i></i>支撐：較遠的下方價位</span><span><b style="color:#4fe0b5">分數</b>＝回測碰到後反彈的機率 %（綠 63 以上、黃 58–62、紅 57 以下）</span><span>淡色＝ATR 推估，附近沒有歷史價位、可靠度低</span></div><div id="ladder"></div>
-      <details class="xp"><summary>怎麼看</summary><div>「壓力」是價格往上時容易遇到賣單、漲不上去的區域；「支撐」是往下時容易有買單接住、跌不下去的區域。依價位由高到低排列，右側是距離現價幾點。ATR＝平均每根 K 棒的波動幅度（目前約 <span id="atrNote">—</span> 點）。來源：密集＝成交密集帶、轉折＝放量轉折、拒絕＝長影線、Pivot＝前一盤 Pivot／ATR。每個價位是區域估算，不是精確反轉點。<br><b style="color:var(--amber)">回測（2022–2026，約 3.7 萬次碰到價位）：</b>用同一套算法每 30 分鐘重算，碰到價位後先回 0.5 ATR（算反彈）的比例是 59.2%；但把價位往旁邊移 0.35 ATR、碰到「不是價位的價格」也有 58.7%，<b>價位本身沒有比隨便一個價格更容易反彈</b>。原本的強度分數也測過，強、弱價位結果一樣，所以不再顯示。59% 來自台指期短線衝一段後常先回一點的特性，日盤 62%、夜盤 57%，且逐年下降（2023 年 63% → 2026 年 57%）。請把價位當「離下一個整理區還有多遠」的距離參考，不要單靠價位進場。<br><b>分數怎麼算：</b>5 年回測裡，碰到同方向、同盤別（日／夜盤）、距離相近的價位後，先回 0.5 ATR（反彈成功）的比例。依距離現價分 4 檔：0.5 ATR 內、0.5–1、1–2、2 ATR 以上。日盤 56–66、夜盤 52–61；越遠、日盤越高。最靠近現價（0.5 ATR 內）的價位分數最低，夜盤只有 52–53，接近擲硬幣。<br><b>夜盤急跌後碰支撐：</b>近 60 分鐘跌超過 1.5 ATR 時，支撐分數改用這組回測：依距離 55／61／61／62，平常夜盤是 53／60／60／60，夜盤盤整時是 50／59／60／58。急跌後比較容易先彈一下，但只比平常高 1～2 分；而且不是價位的價格也一樣會彈，所以是「跌多了容易回」，不是支撐特別準。<br><b>夜盤急漲後碰壓力：</b>近 60 分鐘漲超過 1.5 ATR 時，壓力分數改用這組回測：依距離 53／56／57／62，平常夜盤是 52／57／59／61。急漲後碰壓力<b>沒有</b>比較容易回落，和急跌碰支撐不對稱。<br>上漲趨勢、下跌趨勢對其他價位沒有影響，所以其他分數不分趨勢。價格移動時距離改變，分數會跟著變。<br><span id="lvHow"></span></div></details>
+      <div class="lkey"><span class="k" style="--c:#ff9ca0"><i></i>壓力：較遠的上方價位</span><span class="k" style="--c:#f2bd5a"><i></i>短壓：1 個 ATR 內的上方價位</span><span class="k" style="--c:#77a8ff"><i></i>短撐：1 個 ATR 內的下方價位</span><span class="k" style="--c:#4fe0b5"><i></i>支撐：較遠的下方價位</span><span>淡色＝ATR 推估，附近沒有歷史價位、可靠度低</span></div><div id="ladder"></div>
+      <details class="xp"><summary>怎麼看</summary><div>「壓力」是價格往上時容易遇到賣單、漲不上去的區域；「支撐」是往下時容易有買單接住、跌不下去的區域。依價位由高到低排列，右側是距離現價幾點。ATR＝平均每根 K 棒的波動幅度（目前約 <span id="atrNote">—</span> 點）。來源：密集＝成交密集帶、轉折＝放量轉折、拒絕＝長影線、Pivot＝前一盤 Pivot／ATR。每個價位是區域估算，不是精確反轉點。<br><b style="color:var(--amber)">回測（2022–2026，約 3.7 萬次碰到價位）：</b>用同一套算法每 30 分鐘重算，碰到價位後先回 0.5 ATR（算反彈）的比例是 59.2%；但把價位往旁邊移 0.35 ATR、碰到「不是價位的價格」也有 58.7%，<b>價位本身沒有比隨便一個價格更容易反彈</b>。原本的強度分數也測過，強、弱價位結果一樣，所以不再顯示。59% 來自台指期短線衝一段後常先回一點的特性，日盤 62%、夜盤 57%，且逐年下降（2023 年 63% → 2026 年 57%）。請把價位當「離下一個整理區還有多遠」的距離參考，不要單靠價位進場。<br><span id="lvHow"></span></div></details>
     </div>
   </div>
   <div class="m2" style="grid-template-columns:1fr">
@@ -1129,23 +1126,12 @@ function renderNews(){
 }
 
 // ---------- 壓力支撐階梯 ----------
-// 分數＝5 年回測（2022–2026，約 3.7 萬次）碰到這類價位後「先回 0.5 ATR」的比例（%），依方向、日／夜盤、距現價幾個 ATR 查表
-// 回測發現：反彈率主要由「距離」和「日夜盤」決定（不是價位的價格也一樣），原本的強度分數沒有預測力
-const LV_SCORE={up:{day:[58,65,64,65],night:[52,57,59,61]},dn:{day:[56,65,66,65],night:[53,60,60,60]}};
-// 夜盤急跌（近 60 分鐘跌超過 1.5 ATR）後碰支撐：5 年回測依距離 55／61／61／62（平常夜盤 53／60／60／60、夜盤盤整 50／59／60／58）
-const LV_CRASH=[55,61,61,62];
-// 夜盤急漲（近 60 分鐘漲超過 1.5 ATR）後碰壓力：依距離 53／56／57／62（平常夜盤 52／57／59／61），沒有比平常好
-const LV_SPIKE=[53,56,57,62];
-function nightMove(atr){if(S.session!=='night'||!atr)return null;const B=S.bars||[];if(B.length<13)return null;const px=S.price??B.at(-1).c,r=(px-B.at(-13).c)/atr;return Math.abs(r)>1.5?{pts:Math.round(px-B.at(-13).c),r,dir:r>0?'up':'dn'}:null}
-function lvScore(p,price,atr){const side=p>price?'up':'dn',ses=S.session==='night'?'night':'day',x=atr?Math.abs(p-price)/atr:1,i=x<.5?0:x<1?1:x<2?2:3;const mv=nightMove(atr);if(mv&&mv.dir===side)return (side==='dn'?LV_CRASH:LV_SPIKE)[i];return LV_SCORE[side][ses][i]}
-const lvCol=v=>v>=63?'#4fe0b5':v>=58?'#f2bd5a':'#ff9ca0';
 function renderLadder(d,price){
   const all=groups.flatMap(([t,k,c])=>(d[k]||[]).map(v=>({...v,t,c})));
   all.sort((a,b)=>b.p-a.p);
-  const row=v=>{const df=v.p-Math.round(price);const est=v.src.length===1&&v.src[0]==='ATR';const sc=lvScore(v.p,price,d.atr);return `<div class="lrow${est?' est':''}" style="--c:${v.c};--sc:${lvCol(sc)}"><span class="lt">${v.t}</span><b>${fmt(v.p)}</b><i><span>${est?'ATR 推估（附近沒有歷史價位）':v.src.map(s=>SRC[s]||s).join('·')}</span></i><span class="lsc" title="回測：碰到這類價位後先${v.p>price?'回落':'反彈'} 0.5 ATR 的比例">${sc}</span><em>${df>0?'+':''}${fmt(df)}</em></div>`};
+  const row=v=>{const df=v.p-Math.round(price);const est=v.src.length===1&&v.src[0]==='ATR';return `<div class="lrow${est?' est':''}" style="--c:${v.c}"><span class="lt">${v.t}</span><b>${fmt(v.p)}</b><i><span>${est?'ATR 推估（附近沒有歷史價位）':v.src.map(s=>SRC[s]||s).join('·')}</span></i><em>${df>0?'+':''}${fmt(df)}</em></div>`};
   const up=all.filter(v=>v.p>=price),dn=all.filter(v=>v.p<price);
-  const nc=nightMove(d.atr);
-  $('#ladder').innerHTML=(nc?(nc.dir==='dn'?`<div class="lcrash">夜盤急跌中（近 60 分鐘 ${fmt(nc.pts)} 點）：支撐分數改用「夜盤急跌後碰支撐」的回測，比平常高 1～2 分</div>`:`<div class="lcrash up">夜盤急漲中（近 60 分鐘 +${fmt(nc.pts)} 點）：壓力分數改用「夜盤急漲後碰壓力」的回測，和平常差不多，沒有加分</div>`):'')+'<div class="lhead"><span>類型</span><span>價位</span><span>來源</span><span>分數</span><span>距現價</span></div>'+up.map(row).join('')+`<div class="lnow">現價 ${fmt(price)}</div>`+dn.map(row).join('');
+  $('#ladder').innerHTML='<div class="lhead"><span>類型</span><span>價位</span><span>來源</span><span>距現價</span></div>'+up.map(row).join('')+`<div class="lnow">現價 ${fmt(price)}</div>`+dn.map(row).join('');
 }
 
 // ---------- 盤勢決策列 ----------
@@ -1163,8 +1149,8 @@ function renderMStrip(d,price){
   const ab=[...(d.short_pressure||[]),...(d.pressure||[])].filter(real).filter(v=>v.p>price).sort((a,b)=>a.p-b.p)[0];
   const bl=[...(d.short_support||[]),...(d.support||[])].filter(real).filter(v=>v.p<price).sort((a,b)=>b.p-a.p)[0];
   const atr=d.atr||0,inA=x=>atr?`${(Math.abs(x)/atr).toFixed(1)} ATR`:'';
-  cells.push(cell('上方最近壓力',ab?sg(ab.p-Math.round(price)):'—',ab?`${fmt(ab.p)}・分數 ${lvScore(ab.p,price,atr)}`:'',ab?'#ff9ca0':''));
-  cells.push(cell('下方最近支撐',bl?sg(bl.p-Math.round(price)):'—',bl?`${fmt(bl.p)}・分數 ${lvScore(bl.p,price,atr)}`:'',bl?'#4fe0b5':''));
+  cells.push(cell('上方最近壓力',ab?sg(ab.p-Math.round(price)):'—',ab?`${fmt(ab.p)}・${inA(ab.p-price)}`:'',ab?'#ff9ca0':''));
+  cells.push(cell('下方最近支撐',bl?sg(bl.p-Math.round(price)):'—',bl?`${fmt(bl.p)}・${inA(bl.p-price)}`:'',bl?'#4fe0b5':''));
   const nv=nqView(),lg=nv&&nv.lag;
   if(lg){const a=Math.abs(lg.pts),t=a<150?['雜訊範圍','#9aa8a5']:a<300?['偏大','#f2bd5a']:['台股自有消息居多','#ff9ca0'];
     cells.push(cell('NQ 60 分落差',sg(lg.pts),t[0],t[1]))}
