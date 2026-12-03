@@ -75,6 +75,17 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .op4 small{display:block;font-size:.7rem;color:var(--dim);line-height:1.45}
 .op4 .off b{color:var(--dim)}
 .opnote{font-size:.74rem;color:var(--muted);margin-top:10px;line-height:1.6}
+.vixkey[hidden],.vixbox[hidden]{display:none!important}
+.opset{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.opset input{width:8.5em;background:#0d141c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font:600 .9rem ui-monospace,monospace}
+.opset input.s{width:4em}
+.opset button{background:#0d141c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 10px;cursor:pointer;font-size:.78rem}
+.opset button.on{border-color:#2a4a40;color:var(--green)}
+.opsm{font-size:.68rem;color:var(--dim)}
+.xpanel>summary{cursor:pointer;font-weight:650;font-size:.92rem;list-style:none}
+.xpanel>summary::before{content:"▸ ";color:var(--muted)}
+.xpanel[open]>summary::before{content:"▾ "}
+.xpbody{font-size:.78rem;color:var(--muted);line-height:1.7;margin-top:10px}
 @media(max-width:720px){.op4{grid-template-columns:1fr 1fr}.op4 b{font-size:1.05rem}}
 .cols>.panel+.panel{margin-top:0}
 
@@ -690,50 +701,46 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="entry">
-  <section class="panel opcard"><div class="ptitle"><h2>日盤進場策略・跳空日反彈失敗做空</h2><span class="hint">日盤 08:45–13:45・只做空・13:44 前全部出清</span></div>
+  <section class="panel opcard"><div class="ptitle"><h2>日盤策略・跳空日反彈失敗做空</h2><span class="hint">08:45–13:44・只做空</span></div>
     <div id="dayOp"><div class="fwait">資料準備中…</div></div>
-    <div class="opnote">日盤<b>只做這一個策略</b>。不做：順勢回檔（日盤進場 5 年是虧的，−713 點）、開盤直接跳空做空（12/3 這種開低走高會整天被軋，5 年有 2 年虧）、放空參考區（只有 2026 年有效）。</div>
-  </section>
-  <section class="panel" id="gvPanel"><div class="ptitle"><h2>今天的盤勢與點位</h2><span class="hint">5 分 K・VWAP・停損</span></div>
-    <div id="gvBody"><div class="fwait">資料準備中…</div></div>
+    <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button id="ntBtn" type="button">開啟訊號通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
     <div class="vixbox" id="gvBox" hidden><svg id="gvChart" role="img" aria-label="今天的 5 分 K、VWAP 與進場點位"></svg></div>
-    <div class="vixkey" id="gvKey" hidden><span><i style="background:#f2bd5a"></i>VWAP（預計進場線）</span><span><i style="background:#ff6b72"></i>停損</span><span><i style="background:#77a8ff"></i>進場</span><span><i style="background:#edf4f1"></i>現價</span></div>
-    <div class="gvset"><label>本金 <input id="gvCap" type="number" inputmode="numeric" min="1"></label><label>每筆風險 <input id="gvRisk" class="s" type="number" inputmode="decimal" step="0.1" min="0.1">%</label><label>口數上限 <input id="gvMax" class="s" type="number" inputmode="numeric" min="1"></label><span>（建議口數＝本金 × 風險 ÷ 每口停損金額；設定只存在這個瀏覽器）</span></div>
-    <div class="ntbar"><button id="ntBtn" type="button">開啟訊號通知</button><button id="ntTest" type="button">測試通知</button><span id="ntMsg">日盤：跳空日開盤、反彈滿 6 根、做空訊號、移保本；夜盤：進場訊號、改停損、出場時，跳出通知並響提示音（網頁要保持開著，可放在背景分頁）</span></div>
-    <div class="ssub" id="gvStat" style="margin-top:10px"></div>
-    <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>年（排除低波動）</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="dayBt"></tbody></table></div>
-    <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
-    <details class="xp"><summary>規則與注意事項</summary><div>
-      1. 條件：早盤 08:45 開盤價比夜盤 05:00 收盤低 0.2% 以上（跳空日）。<br>
+    <div class="vixkey" id="gvKey" hidden><span><i style="background:#f2bd5a"></i>VWAP</span><span><i style="background:#ff6b72"></i>停損</span><span><i style="background:#77a8ff"></i>進場</span><span><i style="background:#edf4f1"></i>現價</span></div>
+    <div class="opnote">日盤只做這一個策略。順勢回檔、開盤直接放空在日盤都不做。</div>
+  </section>
+  <details class="panel xpanel"><summary>規則、回測與紀錄</summary>
+    <div class="xpbody">1. 條件：早盤 08:45 開盤價比夜盤 05:00 收盤低 0.2% 以上（跳空日）。<br>
       2. 等反彈：價格連續 6 根 5 分 K（30 分鐘）收在當盤 VWAP（成交量加權平均價）之上。<br>
       3. 進場：5 分 K 收盤跌回 VWAP 之下，下一分鐘開盤做空。<br>
       4. 停損：這段反彈（含訊號那根）的最高點；極高波動（近 20 日平均振幅 ≥2%）時停損上限為進場價 +0.3%。浮盈達到停損距離後，停損移到進場價（移保本）。不設停利，13:44 前出清。同時只持有一筆，每天最多 3 筆。<br>
       5. 波動環境：近 20 個日盤平均日振幅 ≤0.99% 為低波動，建議不做；≥1.21% 為高波動，是這個策略最有效的環境。<br>
       回測用 2021-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 結果都差不多。<br>
-      注意：獲利大多來自高波動時期（2025–2026）；2022–2023 這兩年每筆只有 +4～+10 點，平靜的市場幾乎沒有優勢。一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div></details>
-  </section>
+      注意：獲利大多來自高波動時期（2025–2026）；2022–2023 這兩年每筆只有 +4～+10 點，平靜的市場幾乎沒有優勢。一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div>
+    <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>年（排除低波動）</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="dayBt"></tbody></table></div>
+    <div class="ssub" id="gvStat" style="margin-top:10px"></div>
+    <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
+  </details>
+  <div id="gvBody" hidden></div><span id="ntMsg" hidden></span><button id="ntTest" type="button" hidden></button>
 </section>
 
 <section class="pane" data-pane="sys">
-  <section class="panel opcard"><div class="ptitle"><h2>夜盤進場策略・順勢回檔</h2><span class="hint">夜盤 15:00–05:00 出訊號・順著日K方向・可抱到日盤</span></div>
+  <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・順勢回檔</h2><span class="hint" id="syHint">15:00–05:00 出訊號・可抱到日盤</span></div>
     <div id="nightOp"><div class="fwait">資料準備中…</div></div>
-    <div class="opnote">只在<b>夜盤</b>收盤的 5 分 K 出進場訊號；日盤出現同樣的型態不進場（5 年回測日盤進場是虧的）。已經持有的單照停損規則走，可以抱到日盤。<b>逆日K方向的反彈或回落不做</b>（5 年回測逆向的單不管怎麼出場都是虧的）。</div>
+    <div class="sysgrid" id="syDir" style="margin-top:10px"></div>
+    <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button class="ntBtn" type="button">開啟訊號通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
+    <div class="opnote">只在夜盤進場、順著日K方向；逆勢的反彈或回落不做。</div>
   </section>
-  <section class="panel"><div class="ptitle"><h2>三週期方向與走勢</h2><span class="hint" id="syHint">5 分 K・三週期均線 5/21/89・日K MA89 濾網</span></div>
-    <div class="ntbar" style="margin:0 0 12px"><button class="ntBtn" type="button">開啟訊號通知</button><span>出現進場訊號、停損價改變、出場時跳出通知並響提示音（和「日盤策略」分頁的通知是同一個開關；網頁要保持開著，可放在背景分頁）</span></div>
-    <div class="sysgrid" id="syDir"><div class="fwait">資料準備中…</div></div>
-    <div id="syNow"></div>
+  <section class="panel">
     <div class="sybar"><div class="seg" id="syRange"><button data-r="1" aria-pressed="false">最近 1 盤</button><button data-r="3" aria-pressed="true">近 3 盤</button><button data-r="6" aria-pressed="false">近 6 盤</button><button data-r="20" aria-pressed="false">近 20 盤</button><button data-r="99" aria-pressed="false">全部</button></div>
       <div class="sylg"><span><i style="background:#f2bd5a"></i>MA5</span><span><i style="background:#3fc8d8"></i>MA21</span><span><i style="background:#b48cff"></i>MA89</span><span><i style="background:#ff9f43"></i>停損線</span><span>▲ 進多　▼ 進空　✕ 出場</span><span><i style="background:#4fe0b5;height:6px"></i><i style="background:#ff6b72;height:6px"></i>底部色條＝三週期方向</span></div></div>
     <svg id="sysChart" viewBox="0 0 900 380" role="img" aria-label="5 分 K 與系統進出場點"></svg>
   </section>
-  <section class="panel"><div class="ptitle"><h2>近期進出場（夜盤進場）</h2><span class="hint">每口點數已扣成本 6 點・點一列放大看那筆單</span></div>
-    <div class="table-wrap"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
-  </section>
-  <section class="panel"><div class="ptitle"><h2>5 年回測（只算夜盤進場、順日K方向）</h2><span class="hint" id="syBtHint">微台・每口來回成本 6 點・資料到 2026-11-27</span></div>
-    <div class="table-wrap"><table><thead><tr><th>年</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="syBt"></tbody></table></div>
-    <details class="xp"><summary>規則</summary><div><b>方向：</b>30 分、5 分、1 分 K 的 MA5／MA21／MA89 都同向排列（5＞21＞89 且 21、89 上揚＝多，反之＝空），而且日K日盤收盤在 MA89 同一側。<br><b>進場：</b>最近 12 根 5 分 K 內回檔碰到 MA21（差 10 點內）、沒跌破 MA89，接著一根帶動 5MA 上揚的紅 K 收在 5MA 之上 → 下一根 5 分 K 開盤進場。空方相反。<br><b>只在夜盤進場：</b>訊號只看夜盤收盤的 5 分 K，夜盤最後一根不進場（隔天日盤開盤才成交的不算）。<br><b>停損：</b>回檔低點 −2 點，掛停損單；風險超過 120 點不做。<br><b>保本：</b>浮盈到 1R 後停損移到成本 +6。<b>移動停利：</b>之後停損跟著 30 分 K 轉折低點（左右各 2 根）往上移，可留倉。<br>圖上的點是用同一套程式對已收盤 K 棒逐根算出來的，跟回測完全一致；最後一根 5 分 K 收盤才會出訊號，進場在下一根開盤。</div></details>
-  </section>
+  <details class="panel xpanel"><summary>規則、回測與交易紀錄</summary>
+    <div class="xpbody"><b>方向：</b>30 分、5 分、1 分 K 的 MA5／MA21／MA89 都同向排列（5＞21＞89 且 21、89 上揚＝多，反之＝空），而且日K日盤收盤在 MA89 同一側。<br><b>進場：</b>最近 12 根 5 分 K 內回檔碰到 MA21（差 10 點內）、沒跌破 MA89，接著一根帶動 5MA 上揚的紅 K 收在 5MA 之上 → 下一根 5 分 K 開盤進場。空方相反。<br><b>只在夜盤進場：</b>訊號只看夜盤收盤的 5 分 K，夜盤最後一根不進場（隔天日盤開盤才成交的不算）。<br><b>停損：</b>回檔低點 −2 點，掛停損單；風險超過 120 點不做。<br><b>保本：</b>浮盈到 1R 後停損移到成本 +6。<b>移動停利：</b>之後停損跟著 30 分 K 轉折低點（左右各 2 根）往上移，可留倉。<br>圖上的點是用同一套程式對已收盤 K 棒逐根算出來的，跟回測完全一致；最後一根 5 分 K 收盤才會出訊號，進場在下一根開盤。</div>
+    <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>年（夜盤進場）</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="syBt"></tbody></table></div>
+    <div class="table-wrap" style="margin-top:12px"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
+  </details>
+  <div id="syNow" hidden></div><span id="syBtHint" hidden></span>
 </section>
 <section class="pane" data-pane="predict">
   <div class="tbar"><div class="seg big" id="pseg"><button data-p="day" aria-pressed="true">早盤預測</button><button data-p="night" aria-pressed="false">夜盤進行中</button></div></div>
@@ -1622,8 +1629,10 @@ function nLots(riskPts){const per=(riskPts+6)*10,budget=gvSet.cap*gvSet.risk/100
 const DAY_BT={years:[['2022',22,59,3.58,534],['2023',3,33,7.14,264],['2024',24,50,2.14,798],['2025',13,54,9.23,1423],['2026',37,41,2.54,3255]],all:[99,48,2.94,6274]};
 const NIGHT_BT={years:[['2022',62,23,1.14,245],['2023',107,19,1.06,114],['2024',93,25,2.44,3240],['2025',82,27,2.25,2303],['2026',77,16,3.15,5910]],all:[421,22,2.14,11812]};
 const btRows=B=>B.years.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}%</td><td>${r[3].toFixed(2)}</td><td style="color:${r[4]>=0?'#4fe0b5':'#ff6b72'}">${r[4]>0?'+':''}${fmt(r[4])}</td></tr>`).join('')+`<tr style="font-weight:650"><td>合計</td><td>${B.all[0]}</td><td>${B.all[1]}%</td><td>${B.all[2].toFixed(2)}</td><td>+${fmt(B.all[3])}</td></tr>`;
-const op4=(st,col,sub,cells)=>`<div class="opst" style="--sc:${col}"><b>${st}</b><span>${sub||''}</span></div><div class="op4">${cells.map(c=>`<div class="${c.off?'off':''}" style="${c.c?`--vc:${c.c}`:''}"><span>${c.t}</span><b>${c.v}</b><small>${c.s||''}</small></div>`).join('')}</div>`;
+const op4=(st,col,sub,cells)=>`<div class="opst" style="--sc:${col}"><b>${st}</b><span>${sub||''}</span></div>`+(cells.every(c=>c.off)?'':`<div class="op4">${cells.map(c=>`<div class="${c.off?'off':''}" style="${c.c?`--vc:${c.c}`:''}"><span>${c.t}</span><b>${c.v}</b><small>${c.s||''}</small></div>`).join('')}</div>`);
 const lotTxt=L=>L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過每筆風險）`:`每筆最多虧約 ${fmt(L.n*L.per)} 元（本金 ${fmt(gvSet.cap)} × ${gvSet.risk}%${L.half?' × ½ 極高波動減半':''}）`;
+function capUI(){$$('.capIn').forEach(e=>{if(document.activeElement!==e)e.value=gvSet[e.dataset.k]})}
+document.addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('capIn'))return;const v=+e.target.value;if(!(v>0))return;const k=e.target.dataset.k;gvSet[k]=v;store.set('gv.'+k,v);capUI();if(S){renderDayOp();renderGapVwap()}if(SY)renderNightOp()});
 function renderDayOp(){
   const G=S.gapv,el=$('#dayOp');if(!el)return;if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const gp=S.gap,RG=G.regime,off=(t,s)=>({t,v:'—',s,off:1});
@@ -1644,7 +1653,7 @@ function renderDayOp(){
     else h=op4(`跳空日：等反彈（${D.above||0}／${D.need} 根站上 VWAP）`,'#f2bd5a',`VWAP ${fmt(D.vwap)}・現價 ${fmt(S.price)}`,[{t:'進場點',v:'VWAP',s:'站上 VWAP 6 根後，收盤跌回之下做空'},{t:'停損點',v:'反彈高點',s:''},EXIT,{t:'口數',v:'—',s:'訊號出現時依停損計算'}]);
     const done=tr.filter(t=>t.pnl!=null);if(done.length)h+=`<div class="opnote">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?(t.be?'保本':'停損'):'收盤'} ${fmt(t.exit)}，<b style="color:${t.pnl>0?'#4fe0b5':'#ff6b72'}">${t.pnl>0?'+':''}${fmt(t.pnl)} 點</b>`).join('；')}</div>`}
   if(RG&&RG.extreme)h+=`<div class="opnote" style="color:#f2bd5a">目前極高波動（近 20 日平均振幅 ${RG.vol20.toFixed(2)}%）：口數減半。5 年回測此環境 25 筆、勝率 20%、每筆 +50 點，比高波動差。</div>`;
-  el.innerHTML=h;const t=$('#dayBt');if(t)t.innerHTML=btRows(DAY_BT);
+  el.innerHTML=h;const t=$('#dayBt');if(t)t.innerHTML=btRows(DAY_BT);capUI();
 }
 function renderNightOp(){
   const el=$('#nightOp');if(!el||!SY||!SY.now)return;const n=SY.now,dd=n.dir,ok=dd.all&&dd.all===dd.daily,night=(n.sess||(S&&S.session==='night'?'N':'D'))==='N';
@@ -1660,7 +1669,7 @@ function renderNightOp(){
   else if(!ok)h=op4('空手等待','var(--muted)',`方向不一致：日K ${dd.daily===1?'多':'空'}、30 分 ${dd.big===1?'多':dd.big===-1?'空':'糾結'}、5 分 ${dd.m5===1?'多':dd.m5===-1?'空':'糾結'}、1 分 ${dd.m1===1?'多':dd.m1===-1?'空':'糾結'}。四個一致才找進場點`,[off('進場點'),off('停損點'),off('出場點'),off('口數','0 口')]);
   else{const c=n.cond||{};h=op4(`只找${D(dd.all)}點：等回檔轉折`,'#f2bd5a',`${c.touched?'✓':'○'} 回檔碰到 MA21　${c.held?'✓':'○'} 沒${dd.all===1?'跌破':'站上'} MA89　${c.turn?'✓':'○'} 轉${dd.all===1?'強紅':'弱黑'} K`,[
     {t:'進場點',v:'下一根開盤',s:`三個條件都成立的那根收盤後，下一根 5 分 K 開盤做${D(dd.all)}`},{t:'停損點',v:`回檔${dd.all===1?'低':'高'}點`,s:`${dd.all===1?'−':'+'}2 點；超過 120 點不做`},{t:'出場點',v:'移動停利',s:'賺 1 倍風險移保本，之後跟 30 分 K 轉折'},{t:'口數',v:'—',s:'訊號出現時依停損計算'}])}
-  el.innerHTML=h;const t=$('#syBt');if(t)t.innerHTML=btRows(NIGHT_BT);
+  el.innerHTML=h;const t=$('#syBt');if(t)t.innerHTML=btRows(NIGHT_BT);capUI();
 }
 
 function gvDraw(D){
@@ -1862,7 +1871,7 @@ function renderGapVwap(){
   $('#gvStat').innerHTML=`5 年回測（${B.from}～${B.to}，移保本＋極高波動停損上限）：${B.n} 筆，勝率 ${B.win_pct}%，<b>平均賺 +${B.avg_win}／平均賠 ${B.avg_loss} 點（賺賠比 ${(B.avg_win/-B.avg_loss).toFixed(1)}）</b>，平均每筆 +${B.avg} 點，最大回落 ${fmt(B.mdd)} 點；排除低波動後 ${F.n} 筆、平均每筆 +${F.avg} 點。每筆：2022 +${BY[2022]}、2023 +${BY[2023]}、2024 +${BY[2024]}、2025 +${BY[2025]}、2026 +${BY[2026]}。比起舊版（停損在反彈高點、不移保本：平均賠 ${B.old.avg_loss}、最大回落 ${fmt(B.old.mdd)}），賠得少、回落小，但平均每筆略少（${B.old.avg} → ${B.avg}）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
   $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${(G.history||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.init_stop??x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?(x.be?'保本':'停損'):'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`;
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.gvset'))return;
-  $('#gvCap').value=gvSet.cap;$('#gvRisk').value=gvSet.risk;$('#gvMax').value=gvSet.max;
+  capUI();
 }
 document.addEventListener('change',e=>{const id=e.target.id;if(!['gvCap','gvRisk','gvMax'].includes(id))return;
   const v=+e.target.value;if(!(v>0))return;const k={gvCap:'cap',gvRisk:'risk',gvMax:'max'}[id];gvSet[k]=v;store.set('gv.'+k,v);renderDayOp();renderGapVwap();if(SY)renderNightOp()});
