@@ -1071,11 +1071,11 @@ function renderSummary(){
   const F=S.forecast,c=F&&F.current;
   {let body='<div class="ssub">資料準備中…</div>',title='早盤判斷',foot='';
     if(c){title=`${md(c.target)} 早盤判斷`;const R=c.B||null,st=F.stats&&F.stats.B_close,good=st&&st.acc-st.baseline>=.05;
-      if(R){const x=R.close;
+      if(R){const C0=c.C&&c.C.status==='ok'&&!R.prelim?c.C:null,x=C0?{label:C0.label,p:C0.p}:R.close;
         let lv='';if(c.in_progress&&c.live){let ch=c.live.chg;if(S.live&&S.session==='day'&&c.live.prev)ch=Math.round(S.price-c.live.prev);lv=`日盤進行中，目前對昨收 <b style="color:${ch>=0?'#4fe0b5':'#ff6b72'}">${ch>=0?'+':''}${fmt(ch)}</b><br>`}
         body=`<div class="sbig" style="--sc:${LC[x.label]}"><b>${x.label}</b><span>漲機率 ${pfF(x.p)}${R.prelim?'・<span style="color:var(--amber)">暫定</span>':''}</span></div><div class="pbar"><i style="left:${x.p*100}%"></i></div>
-          <div class="ssub" style="margin-top:6px">${lv}依據 ${md(R.base)} 日盤＋夜盤${R.prelim?'（夜盤還沒收）':''}</div>`;
-        if(st)foot=`回測 <b style="color:${good?'#4fe0b5':'var(--amber)'}">${(st.acc*100).toFixed(0)}%</b>・每天猜同一邊 ${(st.baseline*100).toFixed(0)}%`}
+          <div class="ssub" style="margin-top:6px">${lv}依據 ${md(R.base)} 日盤＋夜盤${R.prelim?'（夜盤還沒收）':''}${C0?`＋08:00 那斯達克（${C0.nq_pct>=0?'+':''}${C0.nq_pct}%）`:c.C&&c.C.status==='wait'&&!R.prelim?'・08:00 加入那斯達克再更新':''}</div>`;
+        if(C0)foot=`回測 <b style="color:#4fe0b5">${C0.bt.acc}%</b>（含 08:00 那斯達克）・每天猜同一邊 ${st?(st.baseline*100).toFixed(0):55}%`;else if(st)foot=`回測 <b style="color:${good?'#4fe0b5':'var(--amber)'}">${(st.acc*100).toFixed(0)}%</b>・每天猜同一邊 ${(st.baseline*100).toFixed(0)}%`}
       else body=`<div class="sbig" style="--sc:#84918f"><b>等夜盤</b></div><div class="ssub">夜盤進行中先給暫定判斷，05:00 夜盤收盤後定案</div>`}
     dec.push(card(title,body,'entry',foot))}
   // 3. 夜盤每小時判斷
@@ -1423,6 +1423,15 @@ function frozenNote(r,F){
   const agree=lab==='方向不明'?'（方向不明，不計入命中率）':(lab==='偏漲')===up?'→ <b style="color:#4fe0b5">暫時與預測一致</b>':'→ <b style="color:#ff6b72">暫時與預測相反</b>';
   return `<div class="fwait" style="margin-top:6px;font-size:.74rem;color:#c9d5d1">已在開盤前定案，不再更新・13:45 收盤後對答案<br>目前對昨收 <b style="color:${up?'#4fe0b5':'#ff6b72'}">${up?'+':''}${fmt(c.live.chg)}（${c.live.chg_pct}%）</b> ${agree}</div>`;
 }
+// 08:00 那斯達克開盤前更新（伺服器 lib/preopen.mjs）
+function preHTML(r,cur){const C=cur&&r.base===cur.base&&!r.prelim&&cur.C;if(!C)return '';const B=C.bt;
+  const bt=`回測 ${B.n} 天：對昨收命中率 ${B.base}% → <b>${B.acc}%</b>（週一 ${B.mon_base}% → ${B.mon_acc}%）`;
+  if(C.status==='wait')return `<div class="opnote" style="border-top:1px solid var(--line);padding-top:8px">08:00 會加入那斯達克期貨（05:00→08:00 漲跌）再更新一次・${bt}</div>`;
+  if(C.status!=='ok')return `<div class="opnote" style="border-top:1px solid var(--line);padding-top:8px">08:00 那斯達克更新：暫時抓不到 NQ 報價</div>`;
+  const col=LC[C.label],sg=C.nq_pct>=0?'+':'';
+  return `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div class="when">08:00 加入那斯達克更新（NQ ${fmt(Math.round(C.nq0))} → ${fmt(Math.round(C.nq1))}，<b style="color:${C.nq_pct>=0?'#4fe0b5':'#ff6b72'}">${sg}${C.nq_pct}%</b>）${C.flipped?'・<b style="color:#f2bd5a">方向改變</b>':''}</div>
+    <div class="fbig" style="--lc:${col}"><b style="color:${col}">${C.label}</b><span>對昨收・漲機率 ${pfF(C.p)}</span></div><div class="pbar"><i style="left:${C.p*100}%"></i></div>
+    <div class="opnote" style="margin-top:4px">${bt}・加入後改變方向 ${B.flips} 次，改對 ${B.flips_right} 次</div></div>`}
 function fcard(r,F){
   const wc=weak(F.stats,'B_close'),wi=weak(F.stats,'B_intra'),c=r.close,it=r.intra,cur=F.current;
   const sc=F.stats.B_close,si=F.stats.B_intra,good=sc&&sc.acc-sc.baseline>=.05;
@@ -1435,6 +1444,7 @@ function fcard(r,F){
     <div class="when">依據 ${md(r.base)} 日盤＋夜盤・${r.prelim?`暫定 ${r.made_at.slice(5)}（夜盤每小時更新一次）`:'已定案，13:45 早盤收盤後對答案'}</div>
     <div class="fbig"><b>${c.label}</b><span>對昨收・漲機率 ${pfF(c.p)}</span></div>
     <div class="pbar"><i style="left:${c.p*100}%"></i></div><div class="pscale"><span>跌</span><span>50%</span><span>漲</span></div>
+    ${preHTML(r,cur)}
     ${live}
     <div class="fsub" style="--lc:${wi?'var(--muted)':LC[it.label]}"><span>盤中走勢（收 vs 開）</span><span><b>${it.label}</b> ${pfF(it.p)}${wi?'<span class="tg late" style="margin-left:6px">回測不準</span>':''}</span></div>
     <div class="ssub" style="margin-top:4px">盤中走勢的預測接近擲硬幣（5 年樣本外約 50%，換成機器學習模型也一樣），僅供參考，不要當進場依據。</div>

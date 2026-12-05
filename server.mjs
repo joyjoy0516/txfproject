@@ -27,6 +27,7 @@ import { VolMods } from './lib/volmods.mjs';
 import { ShortZone } from './lib/shortzone.mjs';
 import { hourRange } from './lib/hourrange.mjs';
 import { MySystem, positionAdvice } from './lib/mysys.mjs';
+import { withPreopen } from './lib/preopen.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -345,7 +346,7 @@ function rebuild(contract, code) {
     transitions: transitionsOf(bars30, closedN, contract, session ? liveRating : null),
     bar_min: BAR_MIN, lookback_sessions: LOOKBACK_SESSIONS,
     lookback_from: bars30[0]?.t ?? null,
-    forecast, night,
+    forecast: (() => { try { return withPreopen(forecast, nq.pts, taipeiNow()); } catch (e) { log('08:00 NQ 更新錯誤：', e.message); return forecast; } })(), night,
     gap, gapv, vm, sz, hr,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
