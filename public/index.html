@@ -660,7 +660,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div>
     <div class="panel">
       <div class="meta" id="contractMeta">—</div>
-      <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與壓力支撐"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div>
+      <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與布林通道"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
     </div>
     </div>
@@ -669,7 +669,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="panel" id="rgPanel">
       <div class="ptitle"><h2>行情判斷（日線）</h2><span class="hint">背景資訊，不是買賣訊號</span></div>
       <div id="rgBody"><div class="fwait">正在載入期交所歷史日資料…</div></div>
-      <details class="xp"><summary>判斷方式與回測</summary><div>多方＝收盤在 20 日均線之上、20 日均線在 60 日均線之上、20 日均線往上；空方＝三項全部相反；其他＝盤整。均線反應較慢，行情剛反轉時（例如崩跌初期）仍可能顯示原來的行情。<br>R＝壓力、S＝支撐、P＝中軸（前一日盤的 Pivot），是價格可能停頓或轉折的位置，不是買賣指示；支撐被跌破後通常變成壓力，反之亦然。<br><b style="color:var(--amber)">回測（2024–2026）：</b>在參考價位掛單進場，扣成本後沒有比開盤直接進場好，「多方時拉回 S1 買」每年都虧；照行情跨日持有則輸給一直抱著，而且最大回檔約 11,600 點。所以這裡只列出參考價位，不給買賣點。</div></details>
+      <details class="xp"><summary>判斷方式與回測</summary><div>多方＝收盤在 20 日均線之上、20 日均線在 60 日均線之上、20 日均線往上；空方＝三項全部相反；其他＝盤整。均線反應較慢，行情剛反轉時（例如崩跌初期）仍可能顯示原來的行情。<br>Pivot 參考價位已拿掉：2024–2026 回測在 S1／R1 掛單進場沒有比開盤直接進場好，2022–2026 壓力支撐、前高前低、整數關卡、平盤也都測過，價位不比隨便一個價格更擋得住。</div></details>
     </div>
   </div>
 </section>
@@ -849,7 +849,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   </section>
 </section>
 
-<div class="note"><span id="updatedAt"></span><span>盤中每 5 秒更新報價、K 棒與壓力支撐；每根 K 棒收盤保存一筆快照。日盤 08:45 起算、夜盤 15:00 起算。</span><span>資料：臺灣期貨交易所。僅供研究，不構成投資建議。</span></div>
+<div class="note"><span id="updatedAt"></span><span>盤中每 5 秒更新報價與 K 棒；每根 K 棒收盤保存一筆快照。日盤 08:45 起算、夜盤 15:00 起算。</span><span>資料：臺灣期貨交易所。僅供研究，不構成投資建議。</span></div>
 </main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],fmt=n=>n==null?'—':Number(n).toLocaleString('zh-TW');
@@ -927,6 +927,12 @@ function drawChart(bars,d,curPrice,forming){
       const lv=BB.at(-1),cm=$('#contractMeta');if(lv&&cm&&!cm.textContent.includes('布林'))cm.textContent+=`・布林 上 ${fmt(Math.round(lv.u))}／中 ${fmt(Math.round(lv.m))}／下 ${fmt(Math.round(lv.l))}`}}
   b.forEach((q,i)=>{const c=q.c>=q.o?'#4fe0b5':'#ff6b72',xx=x(i),bw=Math.max(2.5,cw*.6),last=forming&&i===b.length-1;
     z+=`<line x1="${xx}" y1="${y(q.h)}" x2="${xx}" y2="${y(q.l)}" stroke="${c}"/><rect x="${xx-bw/2}" y="${y(Math.max(q.o,q.c))}" width="${bw}" height="${Math.max(1.5,Math.abs(y(q.o)-y(q.c)))}" rx="1" fill="${c}" ${last?'fill-opacity=".55" stroke="'+c+'"':''}/>`});
+  // 均線 MA5／MA10／MA20（用全部 K 棒收盤算，只畫看得到的部分）
+  {const cs=bars.map(q=>q.c),o0=bars.length-b.length;
+    for(const [n,col] of [[5,'#f2bd5a'],[10,'#ff9ca0'],[20,'#77a8ff']]){const pts=[];
+      for(let i=0;i<b.length;i++){const k=o0+i;if(k<n-1)continue;let sm=0;for(let j=k-n+1;j<=k;j++)sm+=cs[j];pts.push(`${x(i).toFixed(1)},${y(sm/n).toFixed(1)}`)}
+      if(pts.length>1)z+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="1.4" stroke-opacity=".9"/>`}
+    z+=`<text x="${p.l+4}" y="${H-p.b-6}" font-size="${mob?10:11}" font-weight="650" paint-order="stroke" stroke="#0b1118" stroke-width="3"><tspan fill="#f2bd5a">MA5</tspan><tspan fill="#ff9ca0" dx="8">MA10</tspan><tspan fill="#77a8ff" dx="8">MA20</tspan><tspan fill="#b48cff" dx="8">布林(20,2)</tspan></text>`}
   const tm=new Map(); // 2026-12：圖上不再標技術評級轉多／轉空三角形（只留布林通道與策略價位線）
   const mk=[];
   b.forEach((q,i)=>{const t=tm.get(q.t);if(!t)return;const c=RC[t.to],xx=x(i),sel=tSel===q.t?' sel':'';
@@ -1061,7 +1067,7 @@ function renderSummary(){
       else if(!ok)body=`<div class="sbig" style="--sc:#84918f"><b>不做</b><span>空手等</span></div>${dots}<div class="ssub">日K和三個週期方向不一致時不找進場點</div>`;
       else{const k=n.cond,m=k?[k.touched,k.held,k.turn].filter(Boolean).length:0;body=`<div class="sbig" style="--sc:${d.all===1?'#8fe9c9':'#ff9ca0'}"><b>${d.all===1?'找多點':'找空點'}</b><span>條件 ${m}/3</span></div>${dots}<div class="ssub">等回檔轉折：碰 MA21、不破 MA89、帶動 5MA 轉向</div>`}
       foot=`5 分 K ${n.t.slice(11)} 收盤`}
-    dec.push(card('夜盤策略',body,'sys',foot))}
+    dec.push(card('夜盤・順勢回檔',body,'sys',foot))}
   // 2. 早盤判斷
   const F=S.forecast,c=F&&F.current;
   {let body='<div class="ssub">資料準備中…</div>',title='早盤判斷',foot='';
@@ -1086,17 +1092,14 @@ function renderSummary(){
   // 4. 開盤跳空
   {const G=S.gap,B=G&&G.backtest;
     const head=G?gapHTML(G,false).split('<div class="ssub" style="margin-top:8px">3 年回測')[0]:'<div class="ssub">資料準備中…</div>';
-    dec.push(card('開盤跳空做空',head,'predict',B?`3 年 ${B.n} 次・勝率 ${B.win_pct}%・平均 +${B.avg} 點`:''))}
-
-  // 壓力支撐
-  const real=v=>!(v.src.length===1&&v.src[0]==='ATR');
-  const lv=groups.flatMap(([t,k,cc])=>(S[k]||[]).filter(real).map(v=>({...v,t,c:cc})));
-  const up=lv.filter(v=>v.p>price).sort((a,b)=>a.p-b.p).slice(0,3).reverse(),dn=lv.filter(v=>v.p<=price).sort((a,b)=>b.p-a.p).slice(0,3);
-  const lrow=v=>{const df=v.p-Math.round(price);return `<div class="srw" style="--c:${v.c}"><span>${v.t}</span><b>${fmt(v.p)}</b><em>${df>0?'+':''}${fmt(df)}</em></div>`};
-  const sp=(S.strong_pressure||[])[0],ss=(S.strong_support||[])[0];
-  const lvCard=`<section class="panel"><div class="ptitle"><h2>壓力支撐</h2><button class="lnk" data-go="market">完整 →</button></div>
-    ${up.map(lrow).join('')||'<div class="ssub">上方附近沒有明確壓力</div>'}<div class="snow">現價 ${fmt(price)}</div>${dn.map(lrow).join('')||'<div class="ssub">下方附近沒有明確支撐</div>'}
-    <div class="sfoot">最強壓力 <b>${sp?fmt(sp.p):'—'}</b>・最強支撐 <b>${ss?fmt(ss.p):'—'}</b></div></section>`;
+    dec.push(card('日盤・開盤跳空做空',head,'predict',B?`3 年 ${B.n} 次・勝率 ${B.win_pct}%・平均 +${B.avg} 點`:''))}
+  // 5–7. 日盤兩個空單策略、夜盤美股轉強多（狀態列取自各分頁操作卡）
+  {const st=k=>{const h=OPH[k];return h?h.split('<div class="op4">')[0]:'<div class="ssub">資料準備中…</div>'};
+    try{renderDayOp();renderOrbOp();renderN3Op()}catch(e){}
+    const bt=a=>a?`5 年 ${a[0]} 筆・勝率 ${a[1]}%・+${fmt(a[3])} 點`:'';const V=S.vm;
+    dec.push(card('日盤・跳空日反彈失敗做空',st('day'),'entry',bt(DAY_BT.all)));
+    dec.push(card('日盤・跌破開盤區間做空',st('orb'),'entry',V?`高波動才做・${bt(V.bt.orb.all)}`:''));
+    dec.push(card('夜盤・美股開盤後轉強做多',st('n3'),'sys',V?`高波動才做・${bt(V.bt.n3.all)}`:''))}
 
   // 市場環境
   const rows=[];
@@ -1111,15 +1114,10 @@ function renderSummary(){
     env('NQ 那斯達克',cc(q.chg),fmt(Math.round(q.price)),sg(q.chg_pct),`${q.night_start.slice(11)} 起 NQ ${sg(q.night_pct)}・台指 ${sg(tx)}${gap!=null?`・台指相對${gap>=0?'強':'弱'}`:''}`)}
   const envCard=`<section class="panel"><div class="ptitle"><h2>市場環境</h2><button class="lnk" data-go="fear">完整 →</button></div>${rows.join('')||'<div class="ssub">資料準備中…</div>'}</section>`;
 
-  // 評級轉換
-  const T=S.transitions;let trCard='';
-  if(T){const arrow=x=>`<span style="color:${RC[x.from]}">${x.from}</span> → <span style="color:${RC[x.to]}">${x.to}</span>`;
-    trCard=`<section class="panel"><div class="ptitle"><h2>評級轉換</h2><button class="lnk" data-go="log">完整 →</button></div>
-      <div class="ssub">目前 <b style="color:${RC[T.current]||''}">${T.current||'—'}</b>${T.since?`，自 ${T.since.slice(5)} 起`:''}${T.pending?`・形成中暫為 <b style="color:${RC[T.pending.to]}">${T.pending.to}</b>`:''}</div>
-      <div class="stl">${T.list.slice(0,5).map(x=>`<div><span>${x.t.slice(5)}</span><span>${arrow(x)}${isFlip(x)?' <small style="color:var(--amber)">多空反轉</small>':''}</span><em>${fmt(x.price)}</em></div>`).join('')||'<div><span>—</span><span>這段期間沒有轉換</span><em></em></div>'}</div></section>`}
-
-  $('#sumBody').innerHTML=`<div class="shd"><h3>今天怎麼做</h3><span>策略、早盤、夜盤、跳空的目前結論</span></div><div class="dgrid">${dec.join('')}</div>
-    <div class="shd"><h3>盤面與環境</h3><span>價位參考與背景資訊</span></div><div class="sgrid3">${lvCard}${envCard}${trCard}</div>`;
+  $('#sumBody').innerHTML=`<div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5]].join('')}</div>
+    <div class="shd"><h3>夜盤策略</h3><span>15:00–05:00</span></div><div class="dgrid">${[dec[0],dec[6]].join('')}</div>
+    <div class="shd"><h3>方向判斷</h3><span>早盤、夜盤收紅收黑的機率</span></div><div class="dgrid">${[dec[1],dec[2]].join('')}</div>
+    <div class="sgrid3" style="margin-top:14px">${envCard}</div>`;
 }
 
 // ---------- 美股時事 ----------
@@ -1187,8 +1185,6 @@ function renderMStrip(d,price){
   const ab=[...(d.short_pressure||[]),...(d.pressure||[])].filter(real).filter(v=>v.p>price).sort((a,b)=>a.p-b.p)[0];
   const bl=[...(d.short_support||[]),...(d.support||[])].filter(real).filter(v=>v.p<price).sort((a,b)=>b.p-a.p)[0];
   const atr=d.atr||0,inA=x=>atr?`${(Math.abs(x)/atr).toFixed(1)} ATR`:'';
-  cells.push(cell('上方最近壓力',ab?sg(ab.p-Math.round(price)):'—',ab?`${fmt(ab.p)}・${inA(ab.p-price)}`:'',ab?'#ff9ca0':''));
-  cells.push(cell('下方最近支撐',bl?sg(bl.p-Math.round(price)):'—',bl?`${fmt(bl.p)}・${inA(bl.p-price)}`:'',bl?'#4fe0b5':''));
   const nv=nqView(),lg=nv&&nv.lag;
   if(lg){const a=Math.abs(lg.pts),t=a<150?['雜訊範圍','#9aa8a5']:a<300?['偏大','#f2bd5a']:['台股自有消息居多','#ff9ca0'];
     cells.push(cell('NQ 60 分落差',sg(lg.pts),t[0],t[1]))}
@@ -1511,9 +1507,7 @@ function renderRegime(price){
     return `<div style="--pc:${col}">${NM[k]}<b>${fmt(v)}</b><small>${df>0?'+':''}${fmt(df)}${role}</small></div>`}).join('');
   $('#rgBody').innerHTML=`<div class="rgh"><b>${g.label}</b><span>第 ${g.since} 個交易日（${md(g.since_date)} 起）・依 ${md(g.base)} 日盤收盤</span></div>
     <div class="rgc">${chip(g.checks.above20,`收盤 ${fmt(g.close)} vs 20 日線 ${fmt(g.ma20)}`)}${chip(g.checks.m20_above_m60,`20 日線 vs 60 日線 ${fmt(g.ma60)}`)}${chip(g.checks.m20_rising,'20 日線方向')}</div>
-    ${st?`<div class="rgs"><div>過去 3 年同樣行情<b>${st.n} 天</b></div><div>隔天日盤收紅比例<b style="--vc:${st.oc_up>=.5?'#4fe0b5':'#ff6b72'}">${Math.round(st.oc_up*100)}%</b></div><div>隔天平均開→收<b style="--vc:${st.oc_avg>=0?'#4fe0b5':'#ff6b72'}">${st.oc_avg>=0?'+':''}${fmt(st.oc_avg)} 點</b></div></div>`:''}
-    <div class="ptitle" style="margin:4px 0 0"><h2 style="font-size:.82rem">參考價位（${md(g.base)} 日盤 Pivot）</h2><span class="hint">紅＝上方壓力・綠＝下方支撐</span></div>
-    <div class="pvt">${pv}</div>`;
+    ${st?`<div class="rgs"><div>過去 3 年同樣行情<b>${st.n} 天</b></div><div>隔天日盤收紅比例<b style="--vc:${st.oc_up>=.5?'#4fe0b5':'#ff6b72'}">${Math.round(st.oc_up*100)}%</b></div><div>隔天平均開→收<b style="--vc:${st.oc_avg>=0?'#4fe0b5':'#ff6b72'}">${st.oc_avg>=0?'+':''}${fmt(st.oc_avg)} 點</b></div></div>`:''}`;
 }
 
 // ---------- 我的部位 ----------
@@ -1670,6 +1664,7 @@ const op4=(st,col,sub,cells)=>`<div class="opst" style="--sc:${col}"><b>${st}</b
 const lotTxt=L=>L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過每筆風險）`:`每筆最多虧約 ${fmt(L.n*L.per)} 元（本金 ${fmt(gvSet.cap)} × ${gvSet.risk}%${L.half?' × ½ 極高波動減半':''}）`;
 function capUI(){$$('.capIn').forEach(e=>{if(document.activeElement!==e)e.value=gvSet[e.dataset.k]})}
 document.addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('capIn'))return;const v=+e.target.value;if(!(v>0))return;const k=e.target.dataset.k;gvSet[k]=v;store.set('gv.'+k,v);capUI();if(S){renderDayOp();renderOrbOp();renderN3Op();renderGapVwap()}if(SY)renderNightOp()});
+const OPH={}; // 各策略操作卡目前的 HTML（摘要頁取狀態列用）
 function renderDayOp(){
   const G=S.gapv,el=$('#dayOp');if(!el)return;if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const gp=S.gap,RG=G.regime,off=(t,s)=>({t,v:'—',s,off:1});
@@ -1690,7 +1685,7 @@ function renderDayOp(){
     else h=op4(`跳空日：等反彈（${D.above||0}／${D.need} 根站上 VWAP）`,'#f2bd5a',`VWAP ${fmt(D.vwap)}・現價 ${fmt(S.price)}`,[{t:'進場點',v:'VWAP',s:'站上 VWAP 6 根後，收盤跌回之下做空'},{t:'停損點',v:'反彈高點',s:''},EXIT,{t:'口數',v:'—',s:'訊號出現時依停損計算'}]);
     const done=tr.filter(t=>t.pnl!=null);if(done.length)h+=`<div class="opnote">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?(t.be?'保本':'停損'):'收盤'} ${fmt(t.exit)}，<b style="color:${t.pnl>0?'#4fe0b5':'#ff6b72'}">${t.pnl>0?'+':''}${fmt(t.pnl)} 點</b>`).join('；')}</div>`}
   if(RG&&RG.extreme)h+=`<div class="opnote" style="color:#f2bd5a">目前極高波動（近 20 日平均振幅 ${RG.vol20.toFixed(2)}%）：口數減半。5 年回測此環境 25 筆、勝率 20%、每筆 +50 點，比高波動差。</div>`;
-  el.innerHTML=h;const t=$('#dayBt');if(t)t.innerHTML=btRows(DAY_BT);capUI();
+  OPH.day=h;el.innerHTML=h;const t=$('#dayBt');if(t)t.innerHTML=btRows(DAY_BT);capUI();
 }
 
 // ---------- 高波動模組（S.vm）：跌破開盤區間做空、美股開盤後轉強做多 ----------
@@ -1716,7 +1711,7 @@ function renderOrbOp(){
   else if(T.status==='closed')h=op4('今天已結束','var(--muted)',`${T.entry_at} 空 ${fmt(T.entry)} → ${T.exit_at} ${T.why} ${fmt(T.exit)}，${vmPn(T.pnl)}`,vmOffs());
   else if(T.status==='none')h=op4('今天沒有訊號','var(--muted)',`收盤前都沒有跌破開盤區間低點 ${fmt(T.lo)}`,vmOffs());
   else h=op4('訊號不做','var(--muted)','停損距離太小',vmOffs());
-  el.innerHTML=h;const b=$('#orbBt');if(b)b.innerHTML=btRows(V.bt.orb);const hh=$('#orbHist');if(hh)hh.innerHTML=vmHist('orb');capUI();
+  OPH.orb=h;el.innerHTML=h;const b=$('#orbBt');if(b)b.innerHTML=btRows(V.bt.orb);const hh=$('#orbHist');if(hh)hh.innerHTML=vmHist('orb');capUI();
 }
 function renderN3Op(){
   const el=$('#n3Op');if(!el)return;const V=S&&S.vm;if(!V){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
@@ -1736,7 +1731,7 @@ function renderN3Op(){
     {t:'進場點',v:'22:00 開盤',s:'21:30–21:59 結束時，價格高於 21:30 開盤價、也在夜盤 VWAP 之上才做多'},{t:'停損點',v:'30 分鐘低點 −2',s:'21:30–21:59 的最低點'},EXIT,{t:'口數',v:'—',s:'22:00 依停損距離計算'}]);
     if(C&&!live&&C.status==='closed')h+=`<div class="opnote">上一晚（${C.date.slice(5)}）：22:00 多 ${fmt(C.entry)} → ${C.exit_at} ${C.why} ${fmt(C.exit)}，${vmPn(C.pnl)}</div>`;
     else if(C&&!live&&C.status==='none')h+=`<div class="opnote">上一晚（${C.date.slice(5)}）：沒有訊號</div>`}
-  el.innerHTML=h;const b=$('#n3Bt');if(b)b.innerHTML=btRows(V.bt.n3);const hh=$('#n3Hist');if(hh)hh.innerHTML=vmHist('n3');capUI();
+  OPH.n3=h;el.innerHTML=h;const b=$('#n3Bt');if(b)b.innerHTML=btRows(V.bt.n3);const hh=$('#n3Hist');if(hh)hh.innerHTML=vmHist('n3');capUI();
 }
 function renderNightOp(){
   const el=$('#nightOp');if(!el||!SY||!SY.now)return;const n=SY.now,dd=n.dir,ok=dd.all&&dd.all===dd.daily,night=(n.sess||(S&&S.session==='night'?'N':'D'))==='N';
