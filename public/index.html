@@ -1658,6 +1658,26 @@ const lotTxt=L=>L.over?`停損大，1 口就虧約 ${fmt(L.per)} 元（超過每
 function capUI(){$$('.capIn').forEach(e=>{if(document.activeElement!==e)e.value=gvSet[e.dataset.k]})}
 document.addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('capIn'))return;const v=+e.target.value;if(!(v>0))return;const k=e.target.dataset.k;gvSet[k]=v;store.set('gv.'+k,v);capUI();if(S){renderDayOp();renderOrbOp();renderN3Op();renderGapVwap()}if(SY)renderNightOp()});
 const OPH={}; // 各策略操作卡目前的 HTML（摘要頁取狀態列用）
+// 同一天多筆日盤空單提醒：三個日盤空單策略同一天的損益相關約 0.8（research/overlap_day.mjs），一起虧時會疊加
+//   只提醒、不改口數。每筆：持有中＝最多虧（已移保本＝0）；已出場＝實際損益；等訊號＝照現在算的口數與停損
+function dayShortList(){const out=[],today=S&&S.date;
+  const G=S.gap,T=G&&G.today;
+  if(G&&T&&T.signal&&(G.status==='open'||G.status==='closed')){const n=(G.ma60&&G.ma60.lots)||1;
+    out.push({k:'gap',nm:'開盤跳空做空',n,st:G.status==='open'?'open':'done',loss:G.status==='open'?null:Math.min(0,T.pnl*n*10),pnl:G.status==='closed'?T.pnl*n*10:null})}
+  const V=S.gapv,D=V&&V.r1&&V.day;
+  if(D){for(const t of D.trades||[]){const L=gvLots(t.risk);if(t.pnl!=null)out.push({k:'day',nm:`反彈失敗空 ${t.entry_at||''}`,n:L.n,st:'done',loss:Math.min(0,t.pnl*L.n*10),pnl:t.pnl*L.n*10});
+      else out.push({k:'day',nm:'反彈失敗空',n:L.n,st:'open',loss:t.be?0:-L.n*L.per})}
+    const busy=(D.trades||[]).some(t=>t.pnl==null);if(!busy&&D.plan&&D.above>=D.need&&(D.trades||[]).length<3){const L=gvLots(D.plan.risk);out.push({k:'day',nm:'反彈失敗空（等收盤跌破）',n:L.n,st:'plan',loss:-L.n*L.per})}}
+  const O=S.vm&&S.vm.day&&S.vm.day.on&&S.vm.day.today;
+  if(O){if(O.status==='open'||O.status==='pending'){const L=nLots(O.risk);out.push({k:'orb',nm:'跌破區間空',n:L.n,st:'open',loss:O.be?0:-L.n*L.per})}
+    else if(O.status==='closed'){const L=nLots(O.risk);out.push({k:'orb',nm:'跌破區間空',n:L.n,st:'done',loss:Math.min(0,O.pnl*L.n*10),pnl:O.pnl*L.n*10})}
+    else if(O.status==='watch'){const L=nLots(O.stop0-O.lo);out.push({k:'orb',nm:'跌破區間空（等跌破）',n:L.n,st:'plan',loss:-L.n*L.per})}}
+  return out}
+function dayShortNote(self){const L=dayShortList();if(L.length<2||!L.some(x=>x.k===self))return '';
+  const sg=v=>`${v>0?'+':''}${fmt(Math.round(v))}`;
+  const item=x=>`${x.nm} ${x.n} 口（${x.st==='done'?`已出場 ${sg(x.pnl)} 元`:x.loss==null?'沒有停損、抱到收盤':x.loss===0?'已移保本，最多打平':`${x.st==='plan'?'若進場':''}最多虧 ${fmt(-x.loss)} 元`}）`;
+  const known=L.filter(x=>x.loss!=null).reduce((s,x)=>s+x.loss,0),nostop=L.some(x=>x.loss==null),pct=-known/gvSet.cap*100;
+  return `<div class="opnote" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px">⚠ 今天日盤空單不只一筆：${L.map(item).join('、')}。<br>全部照算口數做，今天日盤空單合計最多虧約 <b>${fmt(-known)} 元</b>（本金 ${pct.toFixed(1)}%）${nostop?'，另有開盤跳空空單沒有停損（5 年最差一天每口 −1,319 點）':''}。三個策略同一天常一起賺一起虧（相關約 0.8），可考慮減少這筆口數。</div>`}
 function renderDayOp(){
   const G=S.gapv,el=$('#dayOp');if(!el)return;if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const gp=S.gap,RG=G.regime,off=(t,s)=>({t,v:'—',s,off:1});
@@ -1678,7 +1698,7 @@ function renderDayOp(){
     else h=op4(`跳空日：等反彈（${D.above||0}／${D.need} 根站上 VWAP）`,'#f2bd5a',`VWAP ${fmt(D.vwap)}・現價 ${fmt(S.price)}`,[{t:'進場點',v:'VWAP',s:'站上 VWAP 6 根後，收盤跌回之下做空'},{t:'停損點',v:'反彈高點',s:''},EXIT,{t:'口數',v:'—',s:'訊號出現時依停損計算'}]);
     const done=tr.filter(t=>t.pnl!=null);if(done.length)h+=`<div class="opnote">今天已結束：${done.map(t=>`${t.entry_at} 空 ${fmt(t.entry)} → ${t.status==='stopped'?(t.be?'保本':'停損'):'收盤'} ${fmt(t.exit)}，<b style="color:${t.pnl>0?'#4fe0b5':'#ff6b72'}">${t.pnl>0?'+':''}${fmt(t.pnl)} 點</b>`).join('；')}</div>`}
   if(RG&&RG.extreme)h+=`<div class="opnote" style="color:#f2bd5a">目前極高波動（近 20 日平均振幅 ${RG.vol20.toFixed(2)}%）：口數減半。5 年回測此環境 25 筆、勝率 20%、每筆 +50 點，比高波動差。</div>`;
-  OPH.day=h;el.innerHTML=h;const t=$('#dayBt');if(t)t.innerHTML=btRows(DAY_BT);capUI();
+  h+=dayShortNote('day');OPH.day=h;el.innerHTML=h;const t=$('#dayBt');if(t)t.innerHTML=btRows(DAY_BT);capUI();
 }
 
 // ---------- 高波動模組（S.vm）：跌破開盤區間做空、美股開盤後轉強做多 ----------
@@ -1704,7 +1724,7 @@ function renderOrbOp(){
   else if(T.status==='closed')h=op4('今天已結束','var(--muted)',`${T.entry_at} 空 ${fmt(T.entry)} → ${T.exit_at} ${T.why} ${fmt(T.exit)}，${vmPn(T.pnl)}`,vmOffs());
   else if(T.status==='none')h=op4('今天沒有訊號','var(--muted)',`收盤前都沒有跌破開盤區間低點 ${fmt(T.lo)}`,vmOffs());
   else h=op4('訊號不做','var(--muted)','停損距離太小',vmOffs());
-  OPH.orb=h;el.innerHTML=h;const b=$('#orbBt');if(b)b.innerHTML=btRows(V.bt.orb);const hh=$('#orbHist');if(hh)hh.innerHTML=vmHist('orb');capUI();
+  h+=dayShortNote('orb');OPH.orb=h;el.innerHTML=h;const b=$('#orbBt');if(b)b.innerHTML=btRows(V.bt.orb);const hh=$('#orbHist');if(hh)hh.innerHTML=vmHist('orb');capUI();
 }
 function renderN3Op(){
   const el=$('#n3Op');if(!el)return;const V=S&&S.vm;if(!V){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
@@ -2003,7 +2023,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='sys'){loadSys();renderN3Op();ntUI();howBt();renderNight()}
-  else if(tab==='entry'){renderDayOp();renderOrbOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
+  else if(tab==='entry'){renderDayOp();renderOrbOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap')}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
