@@ -1074,7 +1074,7 @@ function renderSummary(){
       if(R){const C0=c.C&&c.C.status==='ok'&&!R.prelim?c.C:null,x=C0?{label:C0.label,p:C0.p}:R.close;
         let lv='';if(c.in_progress&&c.live){let ch=c.live.chg;if(S.live&&S.session==='day'&&c.live.prev)ch=Math.round(S.price-c.live.prev);lv=`日盤進行中，目前對昨收 <b style="color:${ch>=0?'#4fe0b5':'#ff6b72'}">${ch>=0?'+':''}${fmt(ch)}</b><br>`}
         body=`<div class="sbig" style="--sc:${LC[x.label]}"><b>${x.label}</b><span>漲機率 ${pfF(x.p)}${R.prelim?'・<span style="color:var(--amber)">暫定</span>':''}</span></div><div class="pbar"><i style="left:${x.p*100}%"></i></div>
-          <div class="ssub" style="margin-top:6px">${lv}依據 ${md(R.base)} 日盤＋夜盤${R.prelim?'（夜盤還沒收）':''}${C0?`＋08:00 那斯達克（${C0.nq_pct>=0?'+':''}${C0.nq_pct}%）`:c.C&&c.C.status==='wait'&&!R.prelim?'・08:00 加入那斯達克再更新':''}</div>`;
+          ${fcExtNote(false)}<div class="ssub" style="margin-top:6px">${lv}依據 ${md(R.base)} 日盤＋夜盤${R.prelim?'（夜盤還沒收）':''}${C0?`＋08:00 那斯達克（${C0.nq_pct>=0?'+':''}${C0.nq_pct}%）`:c.C&&c.C.status==='wait'&&!R.prelim?'・08:00 加入那斯達克再更新':''}</div>`;
         if(C0)foot=`回測 <b style="color:#4fe0b5">${C0.bt.acc}%</b>（含 08:00 那斯達克）・每天猜同一邊 ${st?(st.baseline*100).toFixed(0):55}%`;else if(st)foot=`回測 <b style="color:${good?'#4fe0b5':'var(--amber)'}">${(st.acc*100).toFixed(0)}%</b>・每天猜同一邊 ${(st.baseline*100).toFixed(0)}%`}
       else body=`<div class="sbig" style="--sc:#84918f"><b>等夜盤</b></div><div class="ssub">夜盤進行中先給暫定判斷，05:00 夜盤收盤後定案</div>`}
     dec.push(card(title,body,'entry',foot))}
@@ -1423,6 +1423,9 @@ function frozenNote(r,F){
   const agree=lab==='方向不明'?'（方向不明，不計入命中率）':(lab==='偏漲')===up?'→ <b style="color:#4fe0b5">暫時與預測一致</b>':'→ <b style="color:#ff6b72">暫時與預測相反</b>';
   return `<div class="fwait" style="margin-top:6px;font-size:.74rem;color:#c9d5d1">已在開盤前定案，不再更新・13:45 收盤後對答案<br>目前對昨收 <b style="color:${up?'#4fe0b5':'#ff6b72'}">${up?'+':''}${fmt(c.live.chg)}（${c.live.chg_pct}%）</b> ${agree}</div>`;
 }
+// 極端波動提醒（近 20 日平均振幅 ≥2%）：2026-11～12 早盤判斷有給方向 23 天只對 14 天（research/fc_list.mjs），5 年回測 77–81%
+function fcExtNote(full){const R=S&&S.gapv&&S.gapv.regime;if(!R||!R.extreme)return '';
+  return `<div class="opnote" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px;margin-top:10px">⚠ 目前極端波動（近 20 日平均振幅 ${R.vol20.toFixed(2)}%）：日盤一天常走 1,000 點以上，夜盤和那斯達克給的方向容易被蓋過去。11 月以來早盤判斷有給方向的 23 天只對 14 天（約 61%），${full?'5 年回測是 77～81%，':''}僅供參考，不要單獨拿來進場。</div>`}
 // 08:00 那斯達克開盤前更新（伺服器 lib/preopen.mjs）
 function preHTML(r,cur){const C=cur&&r.base===cur.base&&!r.prelim&&cur.C;if(!C)return '';const B=C.bt;
   const bt=`回測 ${B.n} 天：對昨收命中率 ${B.base}% → <b>${B.acc}%</b>（週一 ${B.mon_base}% → ${B.mon_acc}%）`;
@@ -1445,6 +1448,7 @@ function fcard(r,F){
     <div class="fbig"><b>${c.label}</b><span>對昨收・漲機率 ${pfF(c.p)}</span></div>
     <div class="pbar"><i style="left:${c.p*100}%"></i></div><div class="pscale"><span>跌</span><span>50%</span><span>漲</span></div>
     ${preHTML(r,cur)}
+    ${fcExtNote(true)}
     ${live}
     <div class="fsub" style="--lc:${wi?'var(--muted)':LC[it.label]}"><span>盤中走勢（收 vs 開）</span><span><b>${it.label}</b> ${pfF(it.p)}${wi?'<span class="tg late" style="margin-left:6px">回測不準</span>':''}</span></div>
     <div class="ssub" style="margin-top:4px">盤中走勢的預測接近擲硬幣（5 年樣本外約 50%，換成機器學習模型也一樣），僅供參考，不要當進場依據。</div>
