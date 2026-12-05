@@ -713,6 +713,12 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div id="orbOp"><div class="fwait">資料準備中…</div></div>
     <details class="xp"><summary>規則、回測與紀錄</summary><div><b>啟動：</b>近 20 個日盤平均振幅（最高−最低）÷開盤 ≥1.21% 才做；一般波動時這個規則 5 年 421 筆是虧的（PF 0.9）。<br><b>開盤區間：</b>08:45–09:14 這 30 分鐘的最高點、最低點。<br><b>進場：</b>09:15 起，5 分 K 收盤跌破區間最低點 → 下一分鐘開盤做空。每天最多 1 筆。<br><b>停損：</b>區間最高點 +2。浮盈到 1 倍停損距離後，停損移到進場價（保本）。<br><b>出場：</b>不設停利，13:44 收盤前出清。<br>為什麼只做空：高波動時同樣的「突破開盤區間做多」5 年是虧的（PF 0.5～0.6），高波動的日盤急跌比急漲可靠。<br>注意：停損常常很遠（極端波動時中位數約 440 點），口數會很少；獲利大多來自 2026 年。每筆扣 6 點成本。僅供研究，不構成投資建議。<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>年（只算高波動日）</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="orbBt"></tbody></table></div><div id="orbHist" style="margin-top:8px"></div></div></details>
   </section>
+  <section class="panel opcard"><div class="ptitle"><h2>日盤策略・日盤大漲隔夜做多</h2><span class="hint">日盤漲 ≥1.5% → 13:44 收盤買、隔天 08:45 賣</span></div>
+    <div id="ovnOp"><div class="fwait">資料準備中…</div></div>
+    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>條件：</b>日盤（08:45 開盤 → 13:44 收盤）漲 1.5% 以上。<br><b>進場：</b>13:44 收盤前買進（13:30 起網站提示）。<br><b>出場：</b>下一個交易日 08:45 開盤賣出，中間經過夜盤和開盤跳空。<br><b>停損：</b>沒有，隔夜跳空風險自己承擔，所以建議固定 1 口（5 年最差一筆 −907 點）。<br><b>為什麼：</b>網站其他日盤策略幾乎都是空單，這是回測少數穩定的多單；加進組合後 5 年合計 131 萬 → 143 萬、最大回落只多約 6,000 元（每筆風險 15,000 元）。樣本只有 32 筆、多數在 2025–2026，持續觀察。
+      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>年</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數</th></tr></thead><tbody id="ovnBt"></tbody></table></div>
+      <div id="ovnHist" style="margin-top:10px"></div></div></details>
+  </section>
   <details class="panel xpanel"><summary>跳空日反彈失敗做空：規則、回測與紀錄</summary>
     <div class="xpbody">1. 條件：早盤 08:45 開盤價比夜盤 05:00 收盤低 0.2% 以上（跳空日）。<br>
       2. 等反彈：價格連續 6 根 5 分 K（30 分鐘）收在當盤 VWAP（成交量加權平均價）之上。<br>
@@ -1094,11 +1100,12 @@ function renderSummary(){
     dec.push(card('日盤・開盤跳空做空',head,'entry',B?`3 年 ${B.n} 次・勝率 ${B.win_pct}%・平均 +${B.avg} 點`:''))}
   // 5–7. 日盤兩個空單策略、夜盤美股轉強多（狀態列取自各分頁操作卡）
   {const st=k=>{const h=OPH[k];return h?h.split('<div class="op4">')[0]:'<div class="ssub">資料準備中…</div>'};
-    try{renderDayOp();renderOrbOp();renderN3Op()}catch(e){}
+    try{renderDayOp();renderOrbOp();renderN3Op();renderOvnOp()}catch(e){}
     const bt=a=>a?`5 年 ${a[0]} 筆・勝率 ${a[1]}%・+${fmt(a[3])} 點`:'';const V=S.vm;
     dec.push(card('日盤・跳空日反彈失敗做空',st('day'),'entry',bt(DAY_BT.all)));
     dec.push(card('日盤・跌破開盤區間做空',st('orb'),'entry',V?`高波動才做・${bt(V.bt.orb.all)}`:''));
-    dec.push(card('夜盤・美股開盤後轉強做多',st('n3'),'sys',V?`高波動才做・${bt(V.bt.n3.all)}`:''))}
+    dec.push(card('夜盤・美股開盤後轉強做多',st('n3'),'sys',V?`高波動才做・${bt(V.bt.n3.all)}`:''));
+    dec.push(card('日盤・大漲隔夜做多',st('ovn'),'entry',S.ovn?`${bt(S.ovn.bt.all)}・固定 1 口`:''))}
 
   // 市場環境
   const rows=[];
@@ -1113,7 +1120,7 @@ function renderSummary(){
     env('NQ 那斯達克',cc(q.chg),fmt(Math.round(q.price)),sg(q.chg_pct),`${q.night_start.slice(11)} 起 NQ ${sg(q.night_pct)}・台指 ${sg(tx)}${gap!=null?`・台指相對${gap>=0?'強':'弱'}`:''}`)}
   const envCard=`<section class="panel"><div class="ptitle"><h2>市場環境</h2><button class="lnk" data-go="fear">完整 →</button></div>${rows.join('')||'<div class="ssub">資料準備中…</div>'}</section>`;
 
-  $('#sumBody').innerHTML=`<div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5]].join('')}</div>
+  $('#sumBody').innerHTML=`<div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5],dec[7]].join('')}</div>
     <div class="shd"><h3>夜盤策略</h3><span>15:00–05:00</span></div><div class="dgrid">${[dec[0],dec[6]].join('')}</div>
     <div class="shd"><h3>方向判斷</h3><span>早盤、夜盤收紅收黑的機率</span></div><div class="dgrid">${[dec[1],dec[2]].join('')}</div>
     <div class="sgrid3" style="margin-top:14px">${envCard}</div>`;
@@ -1749,6 +1756,19 @@ function renderOrbOp(){
   else h=op4('訊號不做','var(--muted)','停損距離太小',vmOffs());
   h+=dayShortNote('orb');OPH.orb=h;el.innerHTML=h;const b=$('#orbBt');if(b)b.innerHTML=btRows(V.bt.orb);const hh=$('#orbHist');if(hh)hh.innerHTML=vmHist('orb');capUI();
 }
+function renderOvnOp(){
+  const el=$('#ovnOp');if(!el)return;const O=S&&S.ovn;if(!O){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
+  const C=O.cur,EX={t:'出場點',v:'隔天 08:45',s:'下一個交易日開盤賣出'},LOT={t:'口數',v:'1 口',s:'沒有停損，建議固定 1 口',c:'#f2bd5a'},SL={t:'停損點',v:'無',s:'隔夜跳空風險（5 年最差 −907 點）'};
+  let h;const sg=v=>`${v>=0?'+':''}${fmt(v)}`;
+  if(!C)h=op4('等日盤開盤','var(--muted)','08:45 開盤後算出觸發價',vmOffs());
+  else if(C.status==='watch')h=op4(`等收盤：日盤漲 ≥${O.th}% 才做`,C.pct>=O.th?'#4fe0b5':'#f2bd5a',`開盤 ${fmt(C.open)}・觸發 ${fmt(C.trigger)}・目前 ${fmt(C.price)}（<b>${C.pct>=0?'+':''}${C.pct}%</b>）`,[{t:'進場點',v:'13:44 收盤',s:`收盤 ≥ ${fmt(C.trigger)} 才買`,c:'#77a8ff'},SL,EX,LOT]);
+  else if(C.status==='pending')h=op4('收盤前買進（13:44）','#4fe0b5',`日盤目前漲 ${C.pct}%（開盤 ${fmt(C.open)} → ${fmt(C.price)}），收盤時仍 ≥ ${fmt(C.trigger)} 就買`,[{t:'進場點',v:'13:44 收盤',s:'收盤價買進',c:'#77a8ff'},SL,EX,LOT]);
+  else if(C.status==='hold')h=op4('持有多單：等隔天 08:45 開盤賣','#4fe0b5',`${md(C.date)} 日盤漲 ${C.pct}%，收盤買 ${fmt(C.entry)}${C.live!=null?`・目前 <b style="color:${C.live>=0?'#4fe0b5':'#ff6b72'}">${sg(C.live)} 點</b>`:''}`,[{t:'進場點',v:fmt(C.entry),s:`${md(C.date)} 13:44`,c:'#77a8ff'},SL,EX,LOT]);
+  else if(C.status==='closed')h=op4('已出場','var(--muted)',`${md(C.date)} 收盤買 ${fmt(C.entry)} → ${md(C.exit_date)} 開盤賣 ${fmt(C.exit)}，<b style="color:${C.pnl>=0?'#4fe0b5':'#ff6b72'}">${sg(C.pnl)} 點</b>（微台 1 口 ${sg(C.pnl*10)} 元）`,vmOffs());
+  else h=op4('沒有成立','var(--muted)',`${md(C.date)} 日盤 ${C.pct>=0?'+':''}${C.pct}%（要 ≥ ${O.th}%）`,vmOffs());
+  OPH.ovn=h;el.innerHTML=h;
+  const b=$('#ovnBt');if(b)b.innerHTML=O.bt.years.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}%</td><td>${r[3]==null?'—':r[3].toFixed(2)}</td><td style="color:${r[4]>=0?'#4fe0b5':'#ff6b72'}">${sg(r[4])}</td></tr>`).join('')+`<tr style="font-weight:650"><td>合計</td><td>${O.bt.all[0]}</td><td>${O.bt.all[1]}%</td><td>${O.bt.all[2].toFixed(2)}</td><td>+${fmt(O.bt.all[3])}</td></tr>`;
+  const hh=$('#ovnHist');if(hh)hh.innerHTML=(O.history||[]).length?`<div class="ssub">網站紀錄：${O.history.map(x=>`${md(x.d)} 買 ${fmt(x.entry)} → ${fmt(x.exit)} <b style="color:${x.pnl>=0?'#4fe0b5':'#ff6b72'}">${sg(x.pnl)}</b>`).join('・')}</div>`:'<div class="ssub">網站紀錄：尚無</div>'}
 function renderN3Op(){
   const el=$('#n3Op');if(!el)return;const V=S&&S.vm;if(!V){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const N=V.night,C=N.cur,live=N.live,R=live?N.regime:(V.day.regime||N.regime),on=live?N.on:(V.day.on||N.on);
@@ -1882,6 +1902,7 @@ function checkAlerts(){
     if(T.touched)notify(`szin-${d}`,'放空參考區：已觸發',`${T.entry_at} 空 ${fmt(T.entry)}，停損 ${fmt(T.stop)}（${fmt(T.risk)} 點），建議 ${gvLots(T.risk).n} 口`);
     if(T.pnl!=null)notify(`szout-${d}`,T.status==='stopped'?'放空參考區：停損':'放空參考區：收盤出場',`${fmt(T.exit)}，${T.pnl>0?'+':''}${fmt(T.pnl)} 點`);
   }
+  {const OV=S.ovn&&S.ovn.cur;if(OV&&OV.status==='pending')notify(`ovn-${OV.date}`,'日盤大漲隔夜多：收盤前買',`日盤漲 ${OV.pct}%，13:44 收盤買 1 口，隔天 08:45 開盤賣`);}
   const V=S.vm;
   if(V){const T=V.day.on&&V.day.today,dd=T&&T.date;
     if(T&&(T.status==='open'||T.status==='pending'))notify(`orb-${dd}`,'跌破開盤區間：做空訊號',`進場約 ${fmt(T.entry)}，停損 ${fmt(T.stop)}（${fmt(T.risk)} 點），建議 ${nLots(T.risk).n} 口；13:44 出清`);
@@ -2046,7 +2067,7 @@ function render(){
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='sys'){loadSys();renderN3Op();ntUI();howBt();renderNight()}
-  else if(tab==='entry'){renderDayOp();renderOrbOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap')}
+  else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap')}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
