@@ -628,14 +628,13 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <button role="tab" data-tab="summary" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>摘要</button>
     <button role="tab" data-tab="market" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>盤勢</button>
     <button role="tab" data-tab="signal" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg>訊號</button>
-    <button role="tab" data-tab="chips" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>籌碼</button>
     <button role="tab" data-tab="entry" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>日盤策略</button>
     <button role="tab" data-tab="sys" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/><circle cx="9" cy="12" r="1.3"/><circle cx="20" cy="6" r="1.3"/></svg>夜盤策略</button>
-    <button role="tab" data-tab="predict" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg>預測</button>
     <button role="tab" data-tab="position" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg>部位</button>
     <button role="tab" data-tab="fear" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>恐慌</button>
     <button role="tab" data-tab="news" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>時事</button>
     <button role="tab" data-tab="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>紀錄</button>
+    <button role="tab" data-tab="chips" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>籌碼</button>
   </nav>
 </div></header>
 
@@ -727,6 +726,15 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
   </details>
   <div id="gvBody" hidden></div><span id="ntMsg" hidden></span><button id="ntTest" type="button" hidden></button>
+  <section class="panel"><div class="ptitle"><h2>日盤策略・開盤跳空做空</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤</span></div>
+    <div id="gapBody"><div class="fwait">資料準備中…</div></div>
+  </section>
+  <div class="shd" style="margin-top:18px"><h3>早盤方向判斷</h3><span>08:45 開盤前定案</span></div>
+  <section class="panel">
+    <div class="fhead"><h2 id="fcT">早盤判斷</h2><div class="st" id="fcSt"></div></div>
+    <div class="fcards" id="fcCards" style="grid-template-columns:minmax(0,560px)"></div>
+    <details class="xp"><summary>怎麼看</summary><div>開盤前更新＝前一日盤收盤後，再加入當晚夜盤（15:00–05:00）的結果，在早盤 08:45 開盤前定案的判斷。「對昨收」＝早盤（08:45–13:45）收盤比前一個日盤收盤高或低，就是一般說的漲跌；「盤中走勢」＝早盤收盤比開盤高或低。漲機率 55% 以上判「偏漲」、45% 以下判「偏跌」，中間為「方向不明」，方向不明不計入命中率。<br>回測方式：只用「當時已知」的資料訓練，每 10 個交易日重新訓練一次，逐日往後預測（walk-forward），不偷看未來。「每天猜同一邊」是最簡單的對照組，命中率要明顯高於它才算有用；「有把握時」只算漲機率 ≥55% 或 ≤45% 的日子。<br>前一日收盤時就做的判斷（不含夜盤）回測只有約 53%，接近擲硬幣，所以不列出。<br><span id="fHowBt"></span></div></details>
+  </section>
 </section>
 
 <section class="pane" data-pane="sys">
@@ -746,20 +754,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="table-wrap" style="margin-top:12px"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
   </details>
   <div id="syNow" hidden></div><span id="syBtHint" hidden></span>
-</section>
-<section class="pane" data-pane="predict">
-  <div class="tbar"><div class="seg big" id="pseg"><button data-p="day" aria-pressed="true">早盤預測</button><button data-p="night" aria-pressed="false">夜盤進行中</button></div></div>
-  <div class="psub on" data-psub="day">
-  <section class="panel"><div class="ptitle"><h2>開盤跳空訊號</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤</span></div>
-    <div id="gapBody"><div class="fwait">資料準備中…</div></div>
-  </section>
-  <section class="panel">
-    <div class="fhead"><h2 id="fcT">早盤判斷</h2><div class="st" id="fcSt"></div></div>
-    <div class="fcards" id="fcCards" style="grid-template-columns:minmax(0,560px)"></div>
-    <details class="xp"><summary>怎麼看</summary><div>開盤前更新＝前一日盤收盤後，再加入當晚夜盤（15:00–05:00）的結果，在早盤 08:45 開盤前定案的判斷。「對昨收」＝早盤（08:45–13:45）收盤比前一個日盤收盤高或低，就是一般說的漲跌；「盤中走勢」＝早盤收盤比開盤高或低。漲機率 55% 以上判「偏漲」、45% 以下判「偏跌」，中間為「方向不明」，方向不明不計入命中率。<br>回測方式：只用「當時已知」的資料訓練，每 10 個交易日重新訓練一次，逐日往後預測（walk-forward），不偷看未來。「每天猜同一邊」是最簡單的對照組，命中率要明顯高於它才算有用；「有把握時」只算漲機率 ≥55% 或 ≤45% 的日子。<br>前一日收盤時就做的判斷（不含夜盤）回測只有約 53%，接近擲硬幣，所以不列出。<br><span id="fHowBt"></span></div></details>
-  </section>
-  </div>
-  <div class="psub" data-psub="night">
+  <div class="shd" style="margin-top:18px"><h3>夜盤方向判斷</h3><span>夜盤 05:00 收紅或收黑的機率</span></div>
   <section class="panel" id="nPanel">
     <div class="fhead"><h2 id="nT">夜盤</h2><div class="st" id="nSt"></div></div>
     <div id="nBody"></div>
@@ -771,9 +766,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="table-wrap"><table><thead><tr><th>夜盤</th><th>收盤結果</th><th class="hm">20:00</th><th>22:00</th><th class="hm">23:00</th><th>00:00</th><th class="hm">02:00</th></tr></thead><tbody id="nRows"></tbody></table></div>
     <details class="xp"><summary>回測說明</summary><div id="nNote"></div></details>
   </section>
-  </div>
 </section>
-
 <section class="pane" data-pane="position">
   <section class="panel"><div class="ptitle"><h2>我的部位（微型台指）</h2><span class="hint">每點 NT$10・資料只存在你的瀏覽器</span></div>
     <form class="pform" id="pForm" autocomplete="off">
@@ -861,8 +854,8 @@ let S=null,view=null,lastPrice=null;
 const errText=e=>/DOCTYPE|520|fetch failed|timeout|aborted/i.test(e)?'期交所即時報價暫時無回應，自動重試中':e;
 
 // ---------- 分頁 ----------
-const TABS=['summary','market','signal','chips','entry','sys','predict','position','fear','news','log'];
-let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'summary';
+const TABS=['summary','market','signal','entry','sys','position','fear','news','log','chips'];
+let tab=location.hash.slice(1)==='predict'?'entry':TABS.includes(location.hash.slice(1))?location.hash.slice(1):'summary'; // 預測分頁已併入日盤／夜盤策略
 function setTab(t,scroll){
   tab=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   $$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));
@@ -1078,7 +1071,7 @@ function renderSummary(){
           <div class="ssub" style="margin-top:6px">${lv}依據 ${md(R.base)} 日盤＋夜盤${R.prelim?'（夜盤還沒收）':''}</div>`;
         if(st)foot=`回測 <b style="color:${good?'#4fe0b5':'var(--amber)'}">${(st.acc*100).toFixed(0)}%</b>・每天猜同一邊 ${(st.baseline*100).toFixed(0)}%`}
       else body=`<div class="sbig" style="--sc:#84918f"><b>等夜盤</b></div><div class="ssub">夜盤進行中先給暫定判斷，05:00 夜盤收盤後定案</div>`}
-    dec.push(card(title,body,'predict',foot))}
+    dec.push(card(title,body,'entry',foot))}
   // 3. 夜盤每小時判斷
   const N=S.night,nc=N&&N.current;
   {let body='<div class="ssub">資料準備中…</div>',title='夜盤判斷',foot='';
@@ -1088,11 +1081,11 @@ function renderSummary(){
       const nowT=nc.in_progress?NCPS.filter(t=>nc.checkpoints[t]).at(-1):null;
       const strip=NCPS.map(t=>{const x=nc.checkpoints[t];return x?`<div class="${t===nowT?'now':''}" style="--nc:${NLC[x.label]}" title="${t} ${x.label} ${pf(x.p)}">${t.slice(0,2)}<b>${pf(x.p)}</b></div>`:`<div>${t.slice(0,2)}<b>—</b></div>`}).join('');
       body=head+`<div class="shr">${strip}</div>`;foot=live&&nc.calc_at?`${nc.calc_at} 判斷・每小時更新`:'格內＝該整點判斷收紅的機率'}
-    dec.push(card(title,body,'predict',foot))}
+    dec.push(card(title,body,'sys',foot))}
   // 4. 開盤跳空
   {const G=S.gap,B=G&&G.backtest;
     const head=G?gapHTML(G,false).split('<div class="ssub" style="margin-top:8px">3 年回測')[0]:'<div class="ssub">資料準備中…</div>';
-    dec.push(card('日盤・開盤跳空做空',head,'predict',B?`3 年 ${B.n} 次・勝率 ${B.win_pct}%・平均 +${B.avg} 點`:''))}
+    dec.push(card('日盤・開盤跳空做空',head,'entry',B?`3 年 ${B.n} 次・勝率 ${B.win_pct}%・平均 +${B.avg} 點`:''))}
   // 5–7. 日盤兩個空單策略、夜盤美股轉強多（狀態列取自各分頁操作卡）
   {const st=k=>{const h=OPH[k];return h?h.split('<div class="op4">')[0]:'<div class="ssub">資料準備中…</div>'};
     try{renderDayOp();renderOrbOp();renderN3Op()}catch(e){}
@@ -2009,9 +2002,8 @@ function render(){
     const lh=$('#lvHow');if(lh&&S.lookback_sessions){const f=S.lookback_from;lh.innerHTML=`<b>用了多久的資料：</b>最近 ${S.lookback_sessions} 盤（日盤、夜盤各算一盤，約 ${Math.round(S.lookback_sessions/2)} 個交易日${f?`，從 ${+f.slice(5,7)}/${+f.slice(8,10)} ${f.slice(11,16)} 起`:''}）的 ${S.bar_min||5} 分 K 與 1 分 K 成交量，加上前一盤的 Pivot。越近權重越大：轉折、影線每約 ${Math.round(80*(S.bar_min||5)/60)} 小時權重降到約 1/3，成交量每約 40 小時降到約 1/3，所以主要反映最近 1～2 天的價位。<b>適合當沖、短線</b>；好幾天以上的大壓力、大支撐請看下方「行情判斷（日線）」的日盤 Pivot，或日線前高、前低。`}
     drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
-  else if(tab==='predict'){howBt();if(psub==null)setPsub(S.live&&S.session==='night'?'night':'day');renderForecast();renderNight();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
-  else if(tab==='sys'){loadSys();renderN3Op();ntUI()}
-  else if(tab==='entry'){renderDayOp();renderOrbOp();renderGapVwap();ntUI()}
+  else if(tab==='sys'){loadSys();renderN3Op();ntUI();howBt();renderNight()}
+  else if(tab==='entry'){renderDayOp();renderOrbOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
