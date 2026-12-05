@@ -23,6 +23,7 @@ import { analyzePosition } from './lib/position.mjs';
 import { NewsTracker } from './lib/news.mjs';
 import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
+import { VolMods } from './lib/volmods.mjs';
 import { ShortZone } from './lib/shortzone.mjs';
 import { hourRange } from './lib/hourrange.mjs';
 import { MySystem, positionAdvice } from './lib/mysys.mjs';
@@ -73,6 +74,7 @@ const chipTracker = new ChipTracker(DATA);
 const newsTracker = new NewsTracker(DATA);
 const gapSignal = new GapSignal(DATA);
 const gapVwap = new GapVwap(DATA);
+const volMods = new VolMods(DATA);
 const shortZone = new ShortZone(DATA);
 let mysysGz = { json: null, gz: null };
 const mySys = new MySystem(DATA, process.env.MYSYS_DAILY_DIR || undefined);
@@ -317,6 +319,8 @@ function rebuild(contract, code) {
   let gap = null;
   let gapv = null;
   try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap, predictor.hist); } catch (e) { log('跳空訊號錯誤：', e.message); }
+  let vm = null;
+  try { vm = volMods.update(merged, taipeiNow(), price, predictor.hist); } catch (e) { log('高波動模組錯誤：', e.message); }
   let sz = null;
   try { sz = shortZone.update(merged, taipeiNow(), predictor.hist); } catch (e) { log('放空參考區錯誤：', e.message); }
   let hr = null;
@@ -342,7 +346,7 @@ function rebuild(contract, code) {
     bar_min: BAR_MIN, lookback_sessions: LOOKBACK_SESSIONS,
     lookback_from: bars30[0]?.t ?? null,
     forecast, night,
-    gap, gapv, sz, hr,
+    gap, gapv, vm, sz, hr,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
@@ -475,10 +479,11 @@ await chipTracker.load();
 await newsTracker.load();
 await gapSignal.load();
 await gapVwap.load();
+await volMods.load();
 await shortZone.load();
 await mySys.load().catch((e) => log('我的系統載入失敗：', e.message));
 setInterval(() => mySys.load().catch(() => {}), 3600e3);
-setInterval(() => { gapSignal.save(); gapVwap.save(); shortZone.save(); }, 60e3);
+setInterval(() => { gapSignal.save(); gapVwap.save(); volMods.save(); shortZone.save(); }, 60e3);
 newsTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => newsTracker.refresh(log), 60 * 60e3); // 時事一小時更新一次
 chipTracker.refresh(log); // 背景抓，不擋啟動
