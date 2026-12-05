@@ -1423,9 +1423,12 @@ function frozenNote(r,F){
   const agree=lab==='方向不明'?'（方向不明，不計入命中率）':(lab==='偏漲')===up?'→ <b style="color:#4fe0b5">暫時與預測一致</b>':'→ <b style="color:#ff6b72">暫時與預測相反</b>';
   return `<div class="fwait" style="margin-top:6px;font-size:.74rem;color:#c9d5d1">已在開盤前定案，不再更新・13:45 收盤後對答案<br>目前對昨收 <b style="color:${up?'#4fe0b5':'#ff6b72'}">${up?'+':''}${fmt(c.live.chg)}（${c.live.chg_pct}%）</b> ${agree}</div>`;
 }
-// 極端波動提醒（近 20 日平均振幅 ≥2%）：2026-11～12 早盤判斷有給方向 23 天只對 14 天（research/fc_list.mjs），5 年回測 77–81%
-function fcExtNote(full){const R=S&&S.gapv&&S.gapv.regime;if(!R||!R.extreme)return '';
-  return `<div class="opnote" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px;margin-top:10px">⚠ 目前極端波動（近 20 日平均振幅 ${R.vol20.toFixed(2)}%）：日盤一天常走 1,000 點以上，夜盤和那斯達克給的方向容易被蓋過去。11 月以來早盤判斷有給方向的 23 天只對 14 天（約 61%），${full?'5 年回測是 77～81%，':''}僅供參考，不要單獨拿來進場。</div>`}
+// 極端波動提醒（近 20 日平均振幅 ≥2%）：命中率用網站實際紀錄（F.records 階段 B，方向不明不算），即時更新
+function fcLive(){const F=S&&S.forecast;if(!F)return null;const R=(F.records||[]).filter(r=>r.stage==='B'&&r.hit_close!=null&&r.actual).sort((a,b)=>a.base<b.base?-1:1);
+  if(!R.length)return null;const hit=R.filter(r=>r.hit_close).length;return {n:R.length,hit,pct:Math.round(hit/R.length*100),from:R[0].actual.d,last:R.slice(-5)}}
+function fcExtNote(full){const R=S&&S.gapv&&S.gapv.regime;if(!R||!R.extreme)return '';const L=fcLive();
+  const live=L?`網站實際紀錄（${md(L.from)} 起）有給方向的 ${L.n} 天對 ${L.hit} 天（<b>${L.pct}%</b>）${full?`，最近 5 天 ${L.last.map(r=>r.hit_close?'✓':'✗').join('')}`:''}`:'網站實際紀錄還不夠';
+  return `<div class="opnote" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px;margin-top:10px">⚠ 目前極端波動（近 20 日平均振幅 ${R.vol20.toFixed(2)}%）：日盤一天常走 1,000 點以上，夜盤和那斯達克給的方向容易被蓋過去。${live}${full?'；5 年回測是 77～81%':''}。僅供參考，不要單獨拿來進場。</div>`}
 // 08:00 那斯達克開盤前更新（伺服器 lib/preopen.mjs）
 function preHTML(r,cur){const C=cur&&r.base===cur.base&&!r.prelim&&cur.C;if(!C)return '';const B=C.bt;
   const bt=`回測 ${B.n} 天：對昨收命中率 ${B.base}% → <b>${B.acc}%</b>（週一 ${B.mon_base}% → ${B.mon_acc}%）`;
@@ -2170,7 +2173,11 @@ setTab(tab,false);
 function onState(s){S=s;if(view)view=S.snapshots.find(x=>x.t===view.t)||view;render();try{checkAlerts()}catch(e){}}
 // 先抓一次；SSE 經過 Cloudflare 臨時網址可能被緩衝，6 秒沒收到推送就改用輪詢
 let lastMsg=0;
-const poll=()=>fetch('api/state',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(s&&s.bars)onState(s)}).catch(()=>{});
+// 網頁有新版本（伺服器回報的 ui_ver 變了）→ 自動重新整理；正在輸入時等離開輸入框再重整
+let uiVer0=null,uiReload=false;
+function checkUiVer(v){if(v==null)return;if(uiVer0==null){uiVer0=v;return}if(v!==uiVer0)uiReload=true;
+  if(uiReload){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;location.reload()}}
+const poll=()=>fetch('api/state',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(s&&s.bars){checkUiVer(s.ui_ver);onState(s)}}).catch(()=>{});
 poll();
 try{const es=new EventSource('api/stream');es.onmessage=e=>{lastMsg=Date.now();onState(JSON.parse(e.data))}}catch(e){}
 setInterval(()=>{if(Date.now()-lastMsg>6000)poll()},3000);

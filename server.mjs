@@ -30,6 +30,10 @@ import { MySystem, positionAdvice } from './lib/mysys.mjs';
 import { withPreopen } from './lib/preopen.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// 網頁版本：public/index.html 的修改時間（每 15 秒檢查一次）；網頁發現版本變了就自動重新整理
+let uiVer = null;
+const checkUi = () => fs.stat(path.join(ROOT, 'public', 'index.html')).then((st) => { uiVer = Math.round(st.mtimeMs); }).catch(() => {});
+checkUi(); setInterval(checkUi, 15e3);
 const DATA = path.join(ROOT, 'data');
 const PORT = Number(process.env.PORT || 8730);
 const POLL_MS = Number(process.env.POLL_MS || 5000);
@@ -354,7 +358,7 @@ function rebuild(contract, code) {
     usvix: usVix.view(),
     nq: nq.view(),
     dxy: dxy.view(),
-    snapshots, updated_at: new Date().toISOString(), now: nowKey, poll_ms: POLL_MS,
+    snapshots, updated_at: new Date().toISOString(), now: nowKey, poll_ms: POLL_MS, ui_ver: uiVer,
     error: lastError,
   };
 }
