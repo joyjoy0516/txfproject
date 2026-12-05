@@ -661,8 +661,6 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="panel">
       <div class="meta" id="contractMeta">—</div>
       <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與壓力支撐"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div>
-      <div class="tabar" id="taBar"><span>技術名詞：</span><button data-ta="ma">均線 MA5／MA20</button><button data-ta="boll">布林通道（20, 2）</button><button data-ta="cross">黃金／死亡交叉</button><button data-ta="kd">KD 交叉</button><button data-ta="engulf">吞噬</button><button data-ta="break">突破／跌破</button><button data-ta="wick">長影線</button></div>
-      <details class="xp"><summary>技術名詞說明與回測</summary><div id="taNote"></div></details>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
     </div>
     </div>
@@ -909,8 +907,7 @@ function drawChart(bars,d,curPrice,forming){
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bmn=S.bar_min||1,n=mob?(bmn>=15?36:48):(bmn>=15?64:90);
   const b=bars.slice(-n);if(!b.length){s.innerHTML='';return}
-  const lvls=groups.flatMap(([,k,c])=>(d[k]||[]).map(x=>({p:x.p,c})));
-  const near=lvls.filter(x=>Math.abs(x.p-curPrice)<(d.atr||300)*(mob?1.6:2.2));
+  const near=[]; // 壓力支撐虛線已拿掉：回測（research/levels_*_bt.mjs）價位不比隨便一個價格更擋得住
   // 布林通道（20 根、±2 標準差）：用全部 K 棒算，只畫看得到的部分
   let BB=null;
   if(taInit().has('boll')){const cs=bars.map(q=>q.c),o0=bars.length-b.length;BB=b.map((_,i)=>{const k=o0+i;if(k<19)return null;let s=0,s2=0;for(let j=k-19;j<=k;j++){s+=cs[j];s2+=cs[j]*cs[j]}const m=s/20,sd=Math.sqrt(Math.max(0,s2/20-m*m));return {m,u:m+2*sd,l:m-2*sd}})}
@@ -936,7 +933,7 @@ function drawChart(bars,d,curPrice,forming){
       const lv=BB.at(-1),cm=$('#contractMeta');if(lv&&cm&&!cm.textContent.includes('布林'))cm.textContent+=`・布林 上 ${fmt(Math.round(lv.u))}／中 ${fmt(Math.round(lv.m))}／下 ${fmt(Math.round(lv.l))}`}}
   b.forEach((q,i)=>{const c=q.c>=q.o?'#4fe0b5':'#ff6b72',xx=x(i),bw=Math.max(2.5,cw*.6),last=forming&&i===b.length-1;
     z+=`<line x1="${xx}" y1="${y(q.h)}" x2="${xx}" y2="${y(q.l)}" stroke="${c}"/><rect x="${xx-bw/2}" y="${y(Math.max(q.o,q.c))}" width="${bw}" height="${Math.max(1.5,Math.abs(y(q.o)-y(q.c)))}" rx="1" fill="${c}" ${last?'fill-opacity=".55" stroke="'+c+'"':''}/>`});
-  const tm=new Map(((S.transitions&&S.transitions.list)||[]).map(x=>[x.bar,x]));
+  const tm=new Map(); // 2026-12：圖上不再標技術評級轉多／轉空三角形（只留布林通道與策略價位線）
   const mk=[];
   b.forEach((q,i)=>{const t=tm.get(q.t);if(!t)return;const c=RC[t.to],xx=x(i),sel=tSel===q.t?' sel':'';
     const lab=`${t.t.slice(11)} ${t.from}轉${t.to}，點看詳情`;
@@ -1001,9 +998,8 @@ const TA_GROUP={'黃金交叉':'cross','死亡交叉':'cross','KD低檔金叉':'
 const TA_BT={"黃金交叉": {"n": 8368, "acc30": 48.9}, "死亡交叉": {"n": 8367, "acc30": 45.7}, "KD低檔金叉": {"n": 3499, "acc30": 51.3}, "KD高檔死叉": {"n": 5205, "acc30": 47.2}, "多頭吞噬": {"n": 10451, "acc30": 49.6}, "空頭吞噬": {"n": 10372, "acc30": 46.4}, "突破前高": {"n": 10552, "acc30": 48.6}, "跌破前低": {"n": 8850, "acc30": 45.7}, "長上影線": {"n": 2727, "acc30": 48.1}, "長下影線": {"n": 3558, "acc30": 48.8}};
 const TA_DESC={'黃金交叉':'短均線（MA5）由下往上穿過長均線（MA20），傳統解讀偏多','死亡交叉':'MA5 由上往下穿過 MA20，傳統解讀偏空','KD低檔金叉':'KD 指標在 25 以下（超賣區）K 線往上穿過 D 線，傳統解讀反彈','KD高檔死叉':'KD 在 75 以上（超買區）K 線往下穿過 D 線，傳統解讀回檔','多頭吞噬':'紅 K 實體完全包住前一根黑 K，傳統解讀止跌轉強','空頭吞噬':'黑 K 實體完全包住前一根紅 K，傳統解讀轉弱','突破前高':'收盤突破前 20 根 K 棒的最高點，傳統解讀轉強','跌破前低':'收盤跌破前 20 根 K 棒的最低點，傳統解讀轉弱','長上影線':'上影線占整根 60% 以上且振幅偏大，代表上方賣壓','長下影線':'下影線占整根 60% 以上且振幅偏大，代表下方有買盤'};
 const TA_BULL=['黃金交叉','KD低檔金叉','多頭吞噬','突破前高','長下影線'];
-let taOn=null;const taInit=()=>{if(taOn)return taOn;const st=typeof store!=='undefined'?store:null;taOn=new Set(((st&&st.get('ta.on'))||'ma,boll').split(',').filter(Boolean));
-  // 2026-12：技術名詞標記（交叉、KD、吞噬…）回測沒有優勢，預設只開均線＋布林；之後自己打開的會記住
-  if(st&&!st.get('ta.v2')){taOn=new Set(['ma','boll']);st.set('ta.v2','1');st.set('ta.boll.v1','1');st.set('ta.on','ma,boll')}return taOn};
+// 2026-12：圖上只留布林通道（20, 2）；均線、交叉、KD、吞噬、突破、長影線標記都拿掉（回測沒有優勢）
+let taOn=null;const taInit=()=>taOn||(taOn=new Set(['boll']));
 function taUI(){taInit();$$('#taBar button').forEach(b=>b.setAttribute('aria-pressed',taOn.has(b.dataset.ta)?'true':'false'));
   const el=$('#taNote');if(el&&!el.dataset.done){el.dataset.done=1;el.innerHTML=`<div class="talist">${Object.keys(TA_DESC).map(k=>`<div><b style="color:${TA_BULL.includes(k)?'#4fe0b5':'#ff6b72'}">${k}</b>：${TA_DESC[k]}。5 年回測 ${fmt(TA_BT[k].n)} 次，30 分鐘後照傳統解讀方向走 ${TA_BT[k].acc30}%</div>`).join('')}</div><div class="ssub" style="margin-top:8px">回測：2021/12～2026/11 台指期 5 分 K，約 27.5 萬根。<b style="color:var(--amber)">每個名詞照傳統解讀的方向走只有 46～51%，跟丟銅板差不多，</b>只用來幫你看懂盤面，不要單獨當進場依據。名詞在 K 棒收盤後才確認，形成中的 K 棒不標。均線：黃線 MA5、藍線 MA20。</div>`}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#taBar button');if(!b)return;taInit();const k=b.dataset.ta;taOn.has(k)?taOn.delete(k):taOn.add(k);store.set('ta.on',[...taOn].join(','));taUI();render()});
