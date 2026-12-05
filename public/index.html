@@ -925,7 +925,13 @@ function drawChart(bars,d,curPrice,forming){
     for(const [n,col] of [[5,'#f2bd5a'],[10,'#ff9ca0'],[20,'#77a8ff']]){const pts=[];
       for(let i=0;i<b.length;i++){const k=o0+i;if(k<n-1)continue;let sm=0;for(let j=k-n+1;j<=k;j++)sm+=cs[j];pts.push(`${x(i).toFixed(1)},${y(sm/n).toFixed(1)}`)}
       if(pts.length>1)z+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="1.4" stroke-opacity=".9"/>`}
-    z+=`<text x="${p.l+4}" y="${H-p.b-6}" font-size="${mob?10:11}" font-weight="650" paint-order="stroke" stroke="#0b1118" stroke-width="3"><tspan fill="#f2bd5a">MA5</tspan><tspan fill="#ff9ca0" dx="8">MA10</tspan><tspan fill="#77a8ff" dx="8">MA20</tspan><tspan fill="#b48cff" dx="8">布林(20,2)</tspan></text>`}
+    z+=`<text x="${W-p.r-6}" y="${H-p.b-6}" text-anchor="end" font-size="${mob?10:11}" font-weight="650" paint-order="stroke" stroke="#0b1118" stroke-width="3"><tspan fill="#f2bd5a">MA5</tspan><tspan fill="#ff9ca0" dx="8">MA10</tspan><tspan fill="#77a8ff" dx="8">MA20</tspan><tspan fill="#b48cff" dx="8">布林(20,2)</tspan></text>`}
+  // 本盤（目前這個日盤或夜盤）最高點、最低點：標在發生的那根 K 棒；那根不在畫面上就標在最左邊
+  {let st=bars.length-1;while(st>0&&!isStart(bars[st]))st--;const o0=bars.length-b.length;let hi=-Infinity,lo=Infinity,hk=-1,lk=-1;
+    for(let k=st;k<bars.length;k++){if(bars[k].h>hi){hi=bars[k].h;hk=k}if(bars[k].l<lo){lo=bars[k].l;lk=k}}
+    const fs=mob?10:11.5,mark=(k,v,up)=>{const i=k-o0,vis=i>=0,xx=vis?x(i):p.l+4,yy=y(v),lab=`本盤${up?'高':'低'} ${fmt(v)}${vis?'':'（更早）'}`,tw=lab.length*fs*.62,tx=Math.min(Math.max(xx-tw/2,p.l+2),W-p.r-tw-2),ty=up?Math.max(yy-11,p.t+fs):Math.min(yy+fs+9,H-p.b-4),col=up?'#ff6b72':'#4fe0b5';
+      return `${vis?`<path d="M${xx} ${up?yy-2:yy+2} l4 ${up?-5:5} h-8z" fill="${col}"/>`:''}<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${col}" font-size="${fs}" font-weight="700" paint-order="stroke" stroke="#0b1118" stroke-width="3">${lab}</text>`};
+    if(hk>=0&&isFinite(hi)){z+=mark(hk,hi,true)+mark(lk,lo,false);const cm=$('#contractMeta');if(cm&&!cm.textContent.includes('本盤高'))cm.textContent+=`・本盤高 ${fmt(hi)}／低 ${fmt(lo)}`}}
   const tm=new Map(); // 2026-12：圖上不再標技術評級轉多／轉空三角形（只留布林通道與策略價位線）
   const mk=[];
   b.forEach((q,i)=>{const t=tm.get(q.t);if(!t)return;const c=RC[t.to],xx=x(i),sel=tSel===q.t?' sel':'';
