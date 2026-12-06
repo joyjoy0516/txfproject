@@ -1061,6 +1061,21 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>tSel&&tPopPlace());
 
 // ---------- 摘要 ----------
+// 行情環境（近 20 日平均日盤振幅）：5 年回測（每筆停損 2 萬、現行口數）各級平均每月收益
+//   一般 <1.21%：+0.7 萬（多數策略自動停）／高波動 1.21–2%：+5.9 萬／極端 2–3%：+6.2 萬／非常極端 ≥3%：+35.9 萬（只有 13 天樣本，全在 2026-11 起）
+const RGM=[{k:'A',nm:'一般',lo:0,hi:1.21,m:0.7,c:'#8fb4ff',note:'跌破區間空、美股轉強多自動停；只剩跳空空、反彈空、隔夜多偶爾出手'},
+  {k:'B',nm:'高波動',lo:1.21,hi:2,m:5.9,c:'#f2bd5a',note:'全部策略都會做'},
+  {k:'C',nm:'極端',lo:2,hi:3,m:6.2,c:'#ff9a5a',note:'全部策略都會做；反彈失敗空口數減半'},
+  {k:'D',nm:'非常極端',lo:3,hi:99,m:35.9,c:'#ff6b72',note:'5 年只出現過 13 天（全在 2026-11 起），收益數字樣本很少，不能當常態'}];
+const rgVol=()=>{const R=(S&&S.gapv&&S.gapv.regime)||(S&&S.vm&&S.vm.day&&S.vm.day.regime);return R&&R.vol20!=null?R.vol20:null};
+const rgTier=v=>v==null?null:RGM.find(t=>v>=t.lo&&v<t.hi);
+function regimeCard(){const v=rgVol(),t=rgTier(v);if(!t)return '';
+  const bud=gvSet.cap*gvSet.risk/100,sc=bud/20000,i=RGM.indexOf(t),up=RGM[i+1],dn=RGM[i-1];
+  const pos=x=>Math.min(100,x/5*100),bar=`<div style="position:relative;height:10px;border-radius:6px;margin:12px 0 4px;background:linear-gradient(90deg,#8fb4ff 0 ${pos(1.21)}%,#f2bd5a ${pos(1.21)}% ${pos(2)}%,#ff9a5a ${pos(2)}% ${pos(3)}%,#ff6b72 ${pos(3)}% 100%);opacity:.85"><i style="position:absolute;left:calc(${pos(v)}% - 2px);top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink)"></i></div><div style="position:relative;height:14px;font-size:11px;color:var(--dim)">${[[0,'0%'],[1.21,'1.21%'],[2,'2%'],[3,'3%'],[5,'5%+']].map(([x,l])=>`<span style="position:absolute;left:${pos(x)}%;transform:translateX(${x===0?0:x===5?-100:-50}%)">${l}</span>`).join('')}</div>`;
+  const nx=[dn?`跌破 ${dn.hi}% → 降為「${dn.nm}」`:'',up?`漲破 ${up.lo}% → 升為「${up.nm}」`:''].filter(Boolean).join('・');
+  return `<section class="panel"><div class="ptitle"><h2>行情環境</h2></div><div class="sbig" style="--sc:${t.c}"><b>${t.nm}</b><span>近 20 日平均日盤振幅 <b>${v.toFixed(2)}%</b></span></div>${bar}
+    <div class="ssub" style="margin-top:8px">${t.note}。<br>5 年回測這一級平均每月約 <b style="color:${t.c}">+${(t.m*sc).toFixed(1)} 萬</b>（以每筆停損 ${fmt(Math.round(bud))} 元換算；跳空空、隔夜多是固定口數，實際會有差）。${nx?`<br>${nx}，換級時會發通知。`:''}</div>
+    <details class="xp"><summary>各級回測</summary><div>${RGM.map(x=>`${x.nm}（${x.lo}–${x.hi===99?'':x.hi}%）：每月約 +${(x.m*sc).toFixed(1)} 萬`).join('<br>')}<br>這個數字是 20 天平均，行情冷下來後約 2–4 週才會降下來；回測已包含這段延遲，策略會依這個數字自動啟用或停止，不用自己關。</div></details></section>`}
 function renderSummary(){
   if(!S)return;
   const price=S.price,g=S.forecast&&S.forecast.regime,r=S.rating;
@@ -1126,7 +1141,7 @@ function renderSummary(){
     env('NQ 那斯達克',cc(q.chg),fmt(Math.round(q.price)),sg(q.chg_pct),`${q.night_start.slice(11)} 起 NQ ${sg(q.night_pct)}・台指 ${sg(tx)}${gap!=null?`・台指相對${gap>=0?'強':'弱'}`:''}`)}
   const envCard=`<section class="panel"><div class="ptitle"><h2>市場環境</h2><button class="lnk" data-go="fear">完整 →</button></div>${rows.join('')||'<div class="ssub">資料準備中…</div>'}</section>`;
 
-  $('#sumBody').innerHTML=`<div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5],dec[7]].join('')}</div>
+  $('#sumBody').innerHTML=`<div style="margin-bottom:4px">${regimeCard()}</div><div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5],dec[7]].join('')}</div>
     <div class="shd"><h3>夜盤策略</h3><span>15:00–05:00</span></div><div class="dgrid">${[dec[0],dec[6]].join('')}</div>
     <div class="shd"><h3>方向判斷</h3><span>早盤、夜盤收紅收黑的機率</span></div><div class="dgrid">${[dec[1],dec[2]].join('')}</div>
     <div class="sgrid3" style="margin-top:14px">${envCard}</div>`;
@@ -1923,6 +1938,7 @@ function checkSysAlerts(Y){
 }
 function checkAlerts(){
   pollSysLite();
+  {const v=rgVol(),t=rgTier(v);if(t){const p=store.get('regime.tier');if(p&&p!==t.k){const o=RGM.find(x=>x.k===p);notify(`regime-${(S.gapv&&S.gapv.date)||new Date().toISOString().slice(0,10)}-${t.k}`,'行情環境改變',`近 20 日平均振幅 ${v.toFixed(2)}%：從「${o?o.nm:p}」變成「${t.nm}」。預期每月約 +${(t.m*gvSet.cap*gvSet.risk/100/20000).toFixed(1)} 萬`)}store.set('regime.tier',t.k)}}
   const Z=S.sz;
   if(false&&Z&&Z.active&&Z.target&&Z.today){ // 放空參考區已停用const T=Z.today,d=Z.target;
     if(!T.touched&&!T.done&&Z.level-S.price<=Math.round(Z.level*0.001))notify(`sznear-${d}`,'接近放空參考區',`現價 ${fmt(S.price)}，碰到 ${fmt(Z.level)} 就放空（停損 ${fmt(Math.round(Z.level*1.003))}）`);
