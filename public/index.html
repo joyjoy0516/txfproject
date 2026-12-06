@@ -91,6 +91,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 
 /* 盤勢 */
 .mgrid{grid-template-columns:minmax(0,1fr)}
+.smt{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:13px}.smt th{font-weight:500;color:var(--dim);font-size:11.5px;text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}.smt th:first-child,.smt td:first-child{text-align:left}.smt td{padding:5px 8px;text-align:right;border-bottom:1px solid #18202a;font-variant-numeric:tabular-nums}.smt td i{display:inline-block;width:18px;margin:0 8px 3px 0;vertical-align:middle}
 .mstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 16px}
 .mstrip>div{border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0;background:var(--panel,#0f151d)}
 .mstrip span{display:block;color:var(--muted);font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -662,7 +663,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="panel">
       <div class="meta" id="contractMeta">—</div>
       <div class="rng" id="chartRng" role="group" aria-label="線圖時間範圍"><button type="button" data-r="s">本盤</button><button type="button" data-r="d">1 日</button><button type="button" data-r="w">5 日</button></div>
-      <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與布林通道"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div>
+      <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與布林通道"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div><div id="smTbl"></div>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
     </div>
     </div>
@@ -961,7 +962,10 @@ function drawChart(bars,d,curPrice,forming,opt){
         const yy=dir>0?Math.min(y(q.l)+27+dnN++*(fs+3),H-p.b-3):Math.max(y(q.h)-21-upN++*(fs+3),p.t+fs);
         z+=`<text x="${xx}" y="${yy}" fill="${col}" font-size="${fs}" font-weight="650" text-anchor="middle" paint-order="stroke" stroke="#0b1118" stroke-width="3">${nm}</text>`}}
   }
-  SM.forEach(m=>{const ym=y(m.p);z+=`<line x1="${p.l}" y1="${ym}" x2="${W-p.r}" y2="${ym}" stroke="${m.c}" stroke-width="${m.dash?1.2:2}" ${m.dash?'stroke-dasharray="6 4"':''}/><text x="${p.l+6}" y="${ym-5}" fill="${m.c}" font-size="${mob?10:11.5}" font-weight="700" paint-order="stroke" stroke="#0b1118" stroke-width="3">${m.t} ${fmt(m.p)}</text>`});
+  // 策略價位線：圖上只畫線，名稱和價位放在圖下方的表格（#smTbl）
+  SM.forEach(m=>{const ym=y(m.p);z+=`<line x1="${p.l}" y1="${ym}" x2="${W-p.r}" y2="${ym}" stroke="${m.c}" stroke-width="${m.dash?1.2:1.8}" stroke-opacity=".85" ${m.dash?'stroke-dasharray="6 4"':''}/><rect x="${W-p.r-6}" y="${ym-3}" width="6" height="6" fill="${m.c}"/>`});
+  {const tb=$('#smTbl');if(tb){let nm='';const L=SM.map(m=>{if(/^(停損|到這裡移保本)/.test(m.t))return {...m,t:nm?`${nm} ${m.t}`:m.t};nm=m.t.split(' ')[0];return m}).sort((a,b)=>b.p-a.p);
+    tb.innerHTML=L.length?`<table class="smt"><thead><tr><th>策略價位</th><th>價位</th><th>距現價</th></tr></thead><tbody>${L.map(m=>{const d=Math.round(m.p-curPrice);return `<tr><td><i style="border-top:2px ${m.dash?'dashed':'solid'} ${m.c}"></i>${m.t}</td><td style="color:${m.c}">${fmt(m.p)}</td><td>${d>0?'+':''}${fmt(d)}</td></tr>`}).join('')}</tbody></table>`:''}}
   const yy=y(curPrice);
   z+=`<line x1="${p.l}" y1="${yy}" x2="${W-p.r}" y2="${yy}" stroke="#edf4f1" stroke-opacity=".5"/><rect x="${W-p.r+2}" y="${yy-9}" width="${p.r-4}" height="18" rx="4" fill="#edf4f1"/><text x="${W-p.r/2+1}" y="${yy+4}" fill="#080b10" font-size="10.5" font-weight="700" text-anchor="middle">${fmt(curPrice)}</text>`;
   s.innerHTML=z;
