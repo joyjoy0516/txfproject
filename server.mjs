@@ -357,6 +357,14 @@ function rebuild(contract, code) {
     forecast: (() => { try { return withPreopen(forecast, nq.pts, taipeiNow()); } catch (e) { log('08:00 NQ 更新錯誤：', e.message); return forecast; } })(), night,
     gap, gapv, vm, ovn, sz, hr,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
+    // 盤勢線圖：最近 5 個交易日（10 盤）的 30 分 K，另多帶 2 盤給 MA20／布林暖身
+    chart5d: (() => { try {
+      const ks = Object.keys(merged).sort(), last = ks.at(-1); if (!last) return null;
+      const cut = addDays(last.slice(0, 10), -18), sub = {};
+      for (const k of ks) if (k >= cut) sub[k] = merged[k];
+      const b = aggregate(sub, 30), sk = [...new Set(b.map((x) => x.skey))].slice(-12);
+      return { bar_min: 30, sessions: 10, bars: b.filter((x) => sk.includes(x.skey)).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })) };
+    } catch (e) { log('5 日線圖錯誤：', e.message); return null; } })(),
     chips: chipTracker.view(),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
     usvix: usVix.view(),
