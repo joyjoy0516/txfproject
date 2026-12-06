@@ -101,6 +101,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 @media(max-width:980px){.m2{grid-template-columns:1fr}}
 @media(max-width:520px){.mstrip{grid-template-columns:1fr 1fr}}
 #chartBox{margin:10px -6px 0;border-top:1px solid var(--line);position:relative}
+.rng{display:flex;gap:6px;margin-top:10px}.rng button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 14px;font:inherit;font-size:12.5px;cursor:pointer}.rng button.on{color:var(--ink);border-color:#77a8ff;background:#77a8ff22}
 .tmk{cursor:pointer;outline:none}
 .tmk:hover path,.tmk:focus-visible path,.tmk.sel path{stroke:#edf4f1;stroke-width:1.5}
 .tpop{position:absolute;z-index:5;width:232px;max-width:calc(100% - 16px);background:#0d141c;border:1px solid var(--line);border-radius:12px;padding:10px 12px 11px;box-shadow:0 10px 28px rgba(0,0,0,.5);font-size:.76rem;color:#c9d5d1;line-height:1.55}
@@ -659,6 +660,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div>
     <div class="panel">
       <div class="meta" id="contractMeta">—</div>
+      <div class="rng" id="chartRng" role="group" aria-label="線圖時間範圍"><button type="button" data-r="s">本盤</button><button type="button" data-r="d">1 日</button><button type="button" data-r="w">5 日</button></div>
       <div id="chartBox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-label="最近 K 棒走勢與布林通道"></svg><div class="tpop" id="tPop" role="dialog" aria-label="評級轉換詳情" hidden></div></div>
       <div class="stats"><div class="stat"><span class="bm">10 分高</span><b id="barHigh">—</b></div><div class="stat"><span class="bm">10 分低</span><b id="barLow">—</b></div><div class="stat"><span class="bm">10 分量</span><b id="barVolume">—</b></div><div class="stat"><span>ATR(14)</span><b id="atr">—</b></div></div>
     </div>
@@ -893,14 +895,16 @@ function stratMarks(){
     else if(C.status==='window'&&V.night.live)out.push({p:C.open,t:'美股轉強 22:00 前要站在這之上',c:'#77a8ff',dash:1},{p:C.vwap,t:'夜盤 VWAP',c:'#f2bd5a',dash:1})}
   return out.filter(m=>Number.isFinite(m.p));
 }
+const chartR=()=>{const v=store.get('chart.r');return v==='d'||v==='w'?v:'s'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chartRng button');if(!b)return;store.set('chart.r',b.dataset.r);const cm=$('#contractMeta');if(cm){const i=cm.textContent.indexOf('・圖：');if(i>=0)cm.textContent=cm.textContent.slice(0,i)}if(S)render()});
 function drawChart(bars,d,curPrice,forming,opt){
   const s=$('#chart'),box=$('#chartBox');
   const W=Math.max(300,Math.round(box.clientWidth||760)),mob=W<560,H=mob?Math.round(Math.min(320,Math.max(240,W*.75))):Math.round(Math.min(520,Math.max(360,W*.36)));
   const p={l:4,r:mob?52:58,t:12,b:22};
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bmn=(opt&&opt.bmn)||S.bar_min||1;let n=mob?(bmn>=15?36:48):Math.max(90,Math.min(bmn>=15?120:170,Math.round((W-62)/8.5)));
-  if(opt&&opt.sessions){let ns=1;n=0;for(let k=bars.length-1;k>=0;k--){if(k<bars.length-1&&bars[k].session!==bars[k+1].session&&++ns>opt.sessions)break;n=bars.length-k}} // 5 日線圖：畫最近 N 盤
-  const b=bars.slice(-n);const wide=b.length>150;if(opt&&opt.sessions){const cm=$('#contractMeta');if(cm&&!cm.textContent.includes('近 5 日'))cm.textContent+=`・圖：近 5 日 ${bmn} 分 K`}if(!b.length){s.innerHTML='';return}
+  if(opt&&opt.sessions){let ns=1;n=0;for(let k=bars.length-1;k>=0;k--){if(k<bars.length-1&&bars[k].session!==bars[k+1].session&&++ns>opt.sessions)break;n=bars.length-k}n=Math.min(bars.length,Math.max(n,opt.min||0),opt.max||Infinity)} // 5 日線圖：畫最近 N 盤
+  const b=bars.slice(-n);const wide=bmn>=30&&b.length>150;if(opt&&opt.label){const cm=$('#contractMeta');if(cm&&!cm.textContent.includes('・圖：'))cm.textContent+=`・圖：${opt.label}`}if(!b.length){s.innerHTML='';return}
   const near=[]; // 壓力支撐虛線已拿掉：回測（research/levels_*_bt.mjs）價位不比隨便一個價格更擋得住
   // 布林通道（20 根、±2 標準差）：用全部 K 棒算，只畫看得到的部分
   let BB=null;
@@ -2086,7 +2090,11 @@ function render(){
     $('#barHigh').textContent=fmt(bar.h);$('#barLow').textContent=fmt(bar.l);$('#barVolume').textContent=fmt(bar.v);$('#atr').textContent=fmt(d.atr);
     pollSysLite();renderLadder(d,price);renderMStrip(d,price);renderRegime(price);renderNq();const an=$('#atrNote');if(an)an.textContent=fmt(d.atr);
     const lh=$('#lvHow');if(lh&&S.lookback_sessions){const f=S.lookback_from;lh.innerHTML=`<b>用了多久的資料：</b>最近 ${S.lookback_sessions} 盤（日盤、夜盤各算一盤，約 ${Math.round(S.lookback_sessions/2)} 個交易日${f?`，從 ${+f.slice(5,7)}/${+f.slice(8,10)} ${f.slice(11,16)} 起`:''}）的 ${S.bar_min||5} 分 K 與 1 分 K 成交量，加上前一盤的 Pivot。越近權重越大：轉折、影線每約 ${Math.round(80*(S.bar_min||5)/60)} 小時權重降到約 1/3，成交量每約 40 小時降到約 1/3，所以主要反映最近 1～2 天的價位。<b>適合當沖、短線</b>；好幾天以上的大壓力、大支撐請看下方「行情判斷（日線）」的日盤 Pivot，或日線前高、前低。`}
-    const C5=S.chart5d;if(isLive&&C5&&C5.bars&&C5.bars.length)drawChart(C5.bars,d,price,S.forming,{bmn:C5.bar_min,sessions:C5.sessions});
+    // 線圖範圍：本盤（5 分 K，至少 72 根，手機 48 根）／1 日（最近 2 盤 5 分 K）／5 日（30 分 K）
+    const C5=S.chart5d,cr=chartR(),mob=($('#chartBox').clientWidth||760)<560;$$('#chartRng button').forEach(e=>e.classList.toggle('on',e.dataset.r===cr));
+    if(isLive&&cr==='w'&&C5&&C5.bars&&C5.bars.length)drawChart(C5.bars,d,price,S.forming,{bmn:C5.bar_min,sessions:C5.sessions,label:`近 5 日 ${C5.bar_min} 分 K`});
+    else if(isLive&&cr==='d')drawChart(S.bars,d,price,S.forming,{sessions:2,label:`近 2 盤 ${S.bar_min} 分 K`});
+    else if(isLive)drawChart(S.bars,d,price,S.forming,{sessions:1,min:mob?48:72,max:mob?60:0,label:mob?`本盤 ${S.bar_min} 分 K（手機最多 5 小時）`:`本盤 ${S.bar_min} 分 K`});
     else drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='sys'){loadSys();renderN3Op();ntUI();howBt();renderNight()}
