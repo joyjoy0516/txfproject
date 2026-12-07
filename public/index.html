@@ -1706,8 +1706,11 @@ function gapHTML(G,full){
   const B=G.backtest,L=G.live_stats;
   const stat=`<div class="ssub" style="margin-top:8px">3 年回測：${B.n} 次，勝率 ${B.win_pct}%，平均每筆 <b>+${B.avg} 點</b>（扣 ${G.cost} 點成本；2024 每筆 +${B.by_year[2024]}、2025 +${B.by_year[2025]}、2026 +${B.by_year[2026]}）・實盤 ${L.n?`${L.n} 次，賺 ${L.win} 次，合計 <b style="color:${col(L.sum)}">${sg(L.sum)} 點</b>`:'尚無紀錄'}</div>`;
   if(!full)return head+stat;
-  const rows=(G.history||[]).slice(0,10).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${fmt(x.night_close)}</td><td>${fmt(x.open)}<span class="hm" style="color:var(--dim)">（${x.gap_pct.toFixed(2)}%）</span></td><td>${x.close!=null?fmt(x.close):'—'}</td><td style="color:${x.pnl==null?'':col(x.pnl)}">${x.pnl==null?'進行中':sg(x.pnl)+' 點'}</td></tr>`).join('');
-  return head+stat+`<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>日期</th><th>夜盤收盤</th><th>開盤（跳空）</th><th>收盤</th><th>做空結果</th></tr></thead><tbody>${rows}</tbody></table></div>
+  // 歷史紀錄：口數（2026-12-07 起伺服器記下）、進出場、結果點數、收益（點 × 口數 × 10）
+  const rows=(G.history||[]).slice(0,10).map(x=>{const L=x.lots,tw=L&&x.pnl!=null?x.pnl*L*10:null;
+    const out=x.close==null?'進行中':x.stopped?`${x.stop_time} 停損 ${fmt(x.close)}`:`13:44 收盤 ${fmt(x.close)}`;
+    return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${L?L+' 口':'—'}</td><td>08:45 空 ${fmt(x.open)}<span class="hm" style="color:var(--dim)">（跳空 ${x.gap_pct.toFixed(2)}%）</span></td><td>${out}</td><td style="color:${x.pnl==null?'':col(x.pnl)}">${x.pnl==null?'—':sg(x.pnl)+' 點'}</td><td style="color:${tw==null?'':col(tw)}">${tw==null?(x.pnl==null&&L&&G.live_pnl!=null&&x.d===G.date?`<span style="color:${col(G.live_pnl)}">目前 ${sg(G.live_pnl*L*10)} 元</span>`:'—'):sg(tw)+' 元'}</td></tr>`}).join('');
+  return head+stat+`<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th>出場</th><th>結果（扣 ${G.cost} 點）</th><th>收益</th></tr></thead><tbody>${rows}</tbody></table></div><div class="ssub" style="margin-top:6px">口數和收益從 2026-12-07 起記錄（照季線規則的口數）；之前的紀錄只有點數。</div>
     <details class="xp"><summary>怎麼來的、要注意什麼</summary><div>規則：早盤 08:45 開盤價比夜盤 05:00 收盤低 ${G.th}% 以上 → 開盤做空、13:45 收盤平倉，每天最多一次。用 2023-11～2026-11 共約 700 個早盤的 1 分 K 回測，門檻換成 0.05%～0.3% 三年都是賺的；反方向（開盤比夜盤收盤高就做多）沒有效。<br>要注意：這是從約 40 個線索裡找到唯一三年都穩定的一個，仍可能有運氣成分；3 年獲利約 74% 來自 2026 年的大波動，2024、2025 每筆只有 +27、+28 點，實際滑價可能吃掉一部分；最大回落約 2,400 點（微台約 2.4 萬元）。建議先看實盤紀錄累積幾個月再考慮下單。僅供研究，不構成投資建議。</div></details>`;
 }
 
