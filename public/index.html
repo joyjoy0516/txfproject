@@ -49,6 +49,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .panel+.panel{margin-top:16px}
 .ptitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
 .ptitle h2{margin:0;font-size:1rem}
+.livb{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:.74rem;font-weight:600;color:#06231a;background:#4fe0b5;vertical-align:2px;white-space:nowrap}.livb.s{background:#ff6b72;color:#2a0508}
 .ptitle span{font:650 .65rem ui-monospace,monospace;color:var(--muted);letter-spacing:.1em}
 .meta{color:var(--muted);font-size:.76rem}
 .disc{font-size:.68rem;color:var(--dim);margin-top:10px;line-height:1.55}
@@ -1085,6 +1086,11 @@ function regimeCard(){const v=rgVol(),t=rgTier(v);if(!t)return '';
   return `<section class="panel"><div class="ptitle"><h2>行情環境</h2></div><div class="sbig" style="--sc:${t.c}"><b>${t.nm}</b><span>近 20 日平均日盤振幅 <b>${v.toFixed(2)}%</b></span></div>${bar}
     <div class="ssub" style="margin-top:8px">${t.note}。<br>5 年回測這一級平均每月約 <b style="color:${t.c}">+${(t.m*sc).toFixed(1)} 萬</b>（以每筆停損 ${fmt(Math.round(bud))} 元換算；跳空空、隔夜多是固定口數，實際會有差）。${nx?`<br>${nx}，換級時會發通知。`:''}</div>
     <details class="xp"><summary>各級回測</summary><div>${RGM.map(x=>`${x.nm}（${x.lo}–${x.hi===99?'':x.hi}%）：每月約 +${(x.m*sc).toFixed(1)} 萬`).join('<br>')}<br>這個數字是 20 天平均，行情冷下來後約 2–4 週才會降下來；回測已包含這段延遲，策略會依這個數字自動啟用或停止，不用自己關。</div></details></section>`}
+// 有持倉或正要進場的策略：標題後面加「進行中」（看卡片狀態字：持有…／做空：…／做多：…／做空訊號成立）
+function liveBadges(){$$('section.panel').forEach(p=>{const h=p.querySelector('.ptitle h2');if(!h)return;const b=p.querySelector('.opst>b,.sbig>b'),t=b?b.textContent:'';
+  const on=/^(持有|做空：|做多：|做空訊號成立)/.test(t),sh=/空/.test(t);let x=h.querySelector('.livb');
+  if(on&&!x){h.insertAdjacentHTML('beforeend',`<span class="livb${sh?' s':''}">● 進行中</span>`)}else if(!on&&x){x.outerHTML=''}else if(x)x.classList.toggle('s',sh)})}
+setInterval(()=>{try{liveBadges()}catch(e){}},1000);
 function renderSummary(){
   if(!S)return;
   const price=S.price,g=S.forecast&&S.forecast.regime,r=S.rating;
@@ -2168,6 +2174,7 @@ function render(){
   else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
   else if(tab==='position')posAuto();
   else{renderTransitions();renderHistory(isLive)}
+  try{liveBadges()}catch(e){}
 }
 
 // ---------- 我的系統（模組 A＋B） ----------
