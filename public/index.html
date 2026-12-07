@@ -740,6 +740,10 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <section class="panel"><div class="ptitle"><h2>日盤策略・開盤跳空做空</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤</span></div>
     <div id="gapBody"><div class="fwait">資料準備中…</div></div>
   </section>
+  <section class="panel"><div class="ptitle"><h2>觀察用・跳空日反彈 200 點（不實單）</h2><span class="hint">跳空開低、跌 1% 以上，離當天最低 200 點就提示</span></div>
+    <div id="bwBody"><div class="fwait">資料準備中…</div></div>
+    <details class="xp"><summary>規則與回測</summary><div><b>條件：</b>跳空開低日（開盤比夜盤收盤低 0.2% 以上），當天已比開盤跌 1% 以上，價格從當天最低點反彈 200 點。<br><b>假設進出：</b>做多，停損 50 點、停利 100 點，13:44 前出清。再創新低後才會再算下一次，每天最多 3 次。<br><b>回測（2026 年，1 分 K，每筆扣 6 點）：</b>53 筆、勝率 51%、+1,082 點（1 口）。但其中 734 點來自 11 月；每筆多 10 點滑價剩 +552，多 20 點就歸零；2022–25 高波動期是虧的。<br>所以只觀察、不算口數、不算進收益。實際看幾週的成交和滑價再決定要不要做。</div></details>
+  </section>
   <div class="shd" style="margin-top:18px"><h3>早盤方向判斷</h3><span>08:45 開盤前定案</span></div>
   <section class="panel">
     <div class="fhead"><h2 id="fcT">早盤判斷</h2><div class="st" id="fcSt"></div></div>
@@ -1755,6 +1759,42 @@ function dayShortNote(self){const L=dayShortList();if(L.length<2||!L.some(x=>x.k
   const item=x=>`${x.nm} ${x.n} 口（${x.st==='done'?`已出場 ${sg(x.pnl)} 元`:x.loss==null?'停損開盤價 +1%':x.loss===0?'已移保本，最多打平':`${x.st==='plan'?'若進場':''}最多虧 ${fmt(-x.loss)} 元`}）`;
   const known=L.filter(x=>x.loss!=null).reduce((s,x)=>s+x.loss,0),nostop=L.some(x=>x.loss==null),pct=-known/gvSet.cap*100;
   return `<div class="opnote" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px">⚠ 今天日盤空單不只一筆：${L.map(item).join('、')}。<br>照目前建議口數做，今天日盤空單合計最多虧約 <b>${fmt(-known)} 元</b>（本金 ${pct.toFixed(1)}%）${nostop?'，另有開盤跳空空單沒有停損（5 年最差一天每口 −1,319 點）':''}。三個策略同一天常一起賺一起虧（相關約 0.8）：反彈失敗空＋跌破區間空的口數已自動分攤，一天合計最多用 ${DAY_CAP_X} 筆的風險（約 ${fmt(gvSet.cap*gvSet.risk/100*DAY_CAP_X)} 元）。</div>`}
+// 觀察用・跳空日反彈 200 點（不實單、不算口數）：跳空開低日、當天已從開盤跌 ≥1%，價格離當天最低 ≥200 點 → 提示
+//   回測（2026，1 分 K 收盤判斷，停損 50、停利 100，每筆扣 6 點）：53 筆、勝率 51%、+1,082 點；但 734 點來自 11 月，每筆多滑 20 點就歸零 → 只觀察
+//   網頁用 5 分 K 收盤＋即時價重建（比 1 分 K 晚一點），再創新低才會再提示，每天最多 3 次
+const BW={up:200,drop:1,stop:50,tp:100,max:3};
+function bwEval(){
+  const G=S&&S.gap,T=G&&G.today,d=G&&G.date;if(!T||T.open==null||!d)return null;
+  const gapDay=!!T.signal;
+  const bars=(S.bars||[]).filter(b=>b.session==='day'&&b.t.slice(0,10)===d&&b.end<=S.market_time);
+  const pts=bars.map(b=>({t:b.end.slice(11),h:b.h,l:b.l,c:b.c}));
+  const live=S.session==='day'&&S.live&&S.now.slice(0,10)===d;
+  if(live&&S.bar)pts.push({t:S.now.slice(11),h:Math.max(S.bar.h,S.price),l:Math.min(S.bar.l,S.price),c:S.price,live:true});
+  if(!pts.length)return {d,gapDay,open:T.open,trig:[]};
+  let lo=Infinity,armed=true;const trig=[];
+  pts.forEach((p,i)=>{if(p.l<lo){lo=p.l;armed=true}
+    for(const q of trig)if(!q.res&&i>q.i){if(p.l<=q.entry-BW.stop&&p.h>=q.entry+BW.tp)q.res='5 分 K 看不出先後';else if(p.l<=q.entry-BW.stop)q.res='停損 −'+BW.stop;else if(p.h>=q.entry+BW.tp)q.res='停利 +'+BW.tp}
+    if(gapDay&&armed&&trig.length<BW.max&&(T.open-lo)/T.open*100>=BW.drop&&p.c-lo>=BW.up&&p.t<'13:40'){trig.push({i,t:p.t,entry:p.c,low:lo,live:!!p.live});armed=false}});
+  const L=bwLog();trig.forEach(q=>{const k=d+'|'+q.low,x=L[k];if(x){q.entry=x.entry;q.t=x.t;q.res=x.res||null;q.exact=true}});
+  return {d,gapDay,open:T.open,lo,price:S.price,trig,drop:(T.open-lo)/T.open*100};
+}
+// 網頁開著時看到的提示：用即時價追蹤結果（準確），存在這個瀏覽器
+function bwLog(){try{return JSON.parse(store.get('bw.log')||'{}')}catch(e){return {}}}
+function bwTrack(){const B=bwEval();if(!B||!S.live||S.session!=='day')return;const L=bwLog();let ch=false;
+  const q=B.trig.at(-1),k=q&&B.d+'|'+q.low;if(q&&q.live&&!L[k]){L[k]={t:q.t.slice(0,5),entry:S.price};ch=true}
+  for(const [kk,x] of Object.entries(L))if(kk.startsWith(B.d)&&!x.res){if(S.price<=x.entry-BW.stop){x.res='停損 −'+BW.stop;ch=true}else if(S.price>=x.entry+BW.tp){x.res='停利 +'+BW.tp;ch=true}}
+  const ks=Object.keys(L).sort();if(ks.length>90){ks.slice(0,ks.length-90).forEach(x=>delete L[x]);ch=true} // 只留最近 90 筆
+  if(ch)store.set('bw.log',JSON.stringify(L))}
+function bwHTML(){
+  const B=bwEval();if(!B)return '<div class="fwait">開盤後才會判斷</div>';
+  if(!B.gapDay)return `<div class="sbig" style="--sc:var(--muted)"><b>今天不觀察</b><span>不是跳空開低日（開盤比夜盤收盤低 0.2% 以上才看）</span></div>`;
+  const ok=B.drop>=BW.drop,need=B.lo+BW.up;
+  const head=B.trig.length?`<div class="sbig" style="--sc:#8fe9c9"><b>今天出現 ${B.trig.length} 次</b><span>最低 ${fmt(B.lo)}（比開盤跌 ${B.drop.toFixed(2)}%），現價 ${fmt(B.price)}</span></div>`
+    :`<div class="sbig" style="--sc:#f2bd5a"><b>${ok?`等反彈到 ${fmt(need)}`:'還沒跌夠'}</b><span>開盤 ${fmt(B.open)}・最低 ${fmt(B.lo)}（跌 ${B.drop.toFixed(2)}%${ok?'':`，要跌 ${BW.drop}% 以上`}）・現價 ${fmt(B.price)}</span></div>`;
+  const rows=B.trig.map(q=>`<tr><td>${q.t}</td><td>${fmt(q.low)}</td><td>約 ${fmt(q.entry)}</td><td>${fmt(q.entry-BW.stop)}</td><td>${fmt(q.entry+BW.tp)}</td><td>${q.res||(q.live?'剛出現':'還沒碰到')}${q.exact?' ✓':''}</td></tr>`).join('');
+  return head+(rows?`<div class="table-wrap" style="margin-top:10px"><table class="smt"><thead><tr><th>時間</th><th>當時最低</th><th>假設進場</th><th>停損</th><th>停利</th><th>結果</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+
+    `<div class="ssub" style="margin-top:8px">只是觀察、不建議實單：照這個規則記錄實際會在哪裡進出，看幾週再決定。再創新低後才會再提示，每天最多 ${BW.max} 次。網頁開著時用即時價記錄進場和結果（打 ✓ 的是即時記錄、最準）；沒開著的時段是事後用 5 分 K 推算，進場價是約略值，停損停利在同一根 K 棒裡就看不出先後。網頁要開著才會發通知。</div>`;
+}
 function renderDayOp(){
   const G=S.gapv,el=$('#dayOp');if(!el)return;if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const gp=S.gap,RG=G.regime,off=(t,s)=>({t,v:'—',s,off:1});
@@ -1955,6 +1995,8 @@ function checkAlerts(){
   if(V){const T=V.day.on&&V.day.today,dd=T&&T.date;
     if(T&&(T.status==='open'||T.status==='pending'))notify(`orb-${dd}`,'跌破開盤區間：做空訊號',`進場約 ${fmt(T.entry)}，停損 ${fmt(T.stop)}（${fmt(T.risk)} 點），建議 ${dayL('orb',orbLots(T.risk)).n} 口；13:44 出清`);
     if(T&&T.be)notify(`orbbe-${dd}`,'跌破區間空：已移保本',`停損移到進場價 ${fmt(T.entry)}`);
+    try{bwTrack()}catch(e){}
+    {const B=bwEval(),q=B&&B.trig.at(-1);if(q&&q.live&&!q.res)notify(`bw-${B.d}-${q.low}`,'觀察用：跳空日反彈 200 點',`最低 ${fmt(q.low)} 反彈到 ${fmt(q.entry)}。只觀察：假設多單停損 ${fmt(q.entry-BW.stop)}、停利 ${fmt(q.entry+BW.tp)}`)}
     if(T&&T.pnl!=null)notify(`orbx-${dd}`,`跌破區間空：${T.why}出場`,`${fmt(T.exit)}，${T.pnl>0?'+':''}${fmt(T.pnl)} 點`);
     const C=V.night.on&&V.night.cur,nd=C&&C.date;
     if(C&&V.night.live&&C.status==='window'&&C.above)notify(`n3w-${nd}`,'美股開盤後轉強：條件成立中',`22:00 前維持在 21:30 開盤 ${fmt(C.open)} 和 VWAP ${fmt(C.vwap)} 之上就做多，停損約 ${fmt(C.low-2)}`);
@@ -2120,7 +2162,7 @@ function render(){
     else drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='sys'){loadSys();renderN3Op();ntUI();howBt();renderNight()}
-  else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap')}
+  else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap');$('#bwBody').innerHTML=bwHTML()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
