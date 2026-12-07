@@ -1769,7 +1769,7 @@ function renderDayOp(){
       {t:`進場點${act.entry_at?` ${act.entry_at}`:''}`,v:fmt(act.entry),s:'做空',c:'#77a8ff'},{t:act.be?'停損點（已移保本）':'停損點',v:fmt(act.stop),s:act.be?'最差打平':`${fmt(act.risk)} 點${act.capped?'（上限 0.3%）':''}`,c:act.be?'#4fe0b5':'#ff6b72'},
       {t:'出場點',v:'13:44',s:act.be?`${act.be_time} 已移保本，抱到收盤`:`跌到 ${fmt(act.be_at)} 停損移到 ${fmt(act.entry)}；否則停損或 13:44 出清`},{t:'口數',v:`${L.n} 口`,s:lotTxt(L),c:'#f2bd5a'}])}
     else if(tr.length>=3)h=op4('今天已做滿 3 筆','var(--muted)','不再進場',[off('進場點'),off('停損點'),off('出場點'),off('口數','0 口')]);
-    else if(P){const L=dayL('day:plan',gvvLots(P.risk)),ready=D.above>=D.need;h=op4(ready?'條件成立：等 5 分 K 收盤跌破 VWAP':`跳空日：等反彈（${D.above}／${D.need} 根站上 VWAP）`,ready?'#ff6b72':'#f2bd5a',ready?'收盤跌破就在下一分鐘開盤做空':'反彈滿 6 根後點位才生效，盤中會更新',[
+    else if(P){const L=dayL('day:plan',gvvLots(P.risk)),ready=D.above>=D.need;h=op4(ready?'條件成立：等 5 分 K 收盤跌破 VWAP':`跳空日：等反彈（${D.above}／${D.need} 根站上 VWAP）`,ready?'#ff6b72':'#f2bd5a',ready?'收盤跌破就在下一分鐘開盤做空':`價格要先在 VWAP 上面連續站 6 根 5 分 K（30 分鐘），之後再跌回 VWAP 才做空。現在還差 ${D.need-D.above} 根，下面的進場、停損只是預估，會跟著盤變`,[
       {t:'進場點（收盤跌破）',v:fmt(P.entry),s:'VWAP，做空',c:'#77a8ff'},{t:'停損點',v:fmt(P.stop),s:`${fmt(P.risk)} 點${P.capped?'（上限 0.3%）':'（反彈高點）'}`,c:'#ff6b72'},
       {t:'出場點',v:'13:44',s:`跌到 ${fmt(P.be_at)} 停損移到進場價（保本）；13:44 出清`},{t:'口數',v:`${L.n} 口`,s:lotTxt(L),c:'#f2bd5a'}])}
     else h=op4(`跳空日：等反彈（${D.above||0}／${D.need} 根站上 VWAP）`,'#f2bd5a',`VWAP ${fmt(D.vwap)}・現價 ${fmt(S.price)}`,[{t:'進場點',v:'VWAP',s:'站上 VWAP 6 根後，收盤跌回之下做空'},{t:'停損點',v:'反彈高點',s:''},EXIT,{t:'口數',v:'—',s:'訊號出現時依停損計算'}]);
