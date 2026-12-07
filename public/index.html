@@ -1690,6 +1690,7 @@ $('#vxBox').addEventListener('pointermove',vxMove);$('#vxBox').addEventListener(
 // ---------- 開盤跳空訊號（R1） ----------
 function gapHTML(G,full){
   if(!G)return '<div class="ssub">資料準備中…</div>';
+  const GN=(G.ma60&&G.ma60.lots)||1; // 季線規則口數（季線下 2 口、季線上 1 口）
   const T=G.today,sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
   let head;
   if(G.status==='waiting')head=G.night_final
@@ -1699,7 +1700,7 @@ function gapHTML(G,full){
     const done=G.status==='closed';
     head=T.signal
       ?`<div class="sbig" style="--sc:#ff6b72"><b>${done?'今日訊號已結束':'做空訊號成立'}</b><span>開盤 ${fmt(T.open)}，比夜盤收盤 ${fmt(T.night_close)} 低 ${Math.abs(T.gap_pct).toFixed(2)}%</span></div>
-        <div class="ssub">${done?`${T.stopped?`${T.stop_time} 碰到停損 ${fmt(T.stop)}，出場 ${fmt(T.close)}`:`收盤 ${fmt(T.close)}`}，做空結果 <b style="color:${col(T.pnl)}">${sg(T.pnl)} 點</b>（已扣 ${G.cost} 點成本・微台 1 口 ${sg(T.pnl*10)} 元）`:`開盤做空，停損 ${T.stop?fmt(T.stop):'開盤價 +1%'}（開盤價 +${G.stop_pct||1}%，碰到就出場），否則 13:45 收盤平倉。目前損益 <b style="color:${col(G.live_pnl)}">${sg(G.live_pnl)} 點</b>（未扣成本・微台 1 口 ${sg(G.live_pnl*10)} 元）`}</div>`
+        <div class="ssub">${done?`${T.stopped?`${T.stop_time} 碰到停損 ${fmt(T.stop)}，出場 ${fmt(T.close)}`:`收盤 ${fmt(T.close)}`}，做空結果 <b style="color:${col(T.pnl)}">${sg(T.pnl)} 點</b>（已扣 ${G.cost} 點成本・微台 ${GN} 口 ${sg(T.pnl*10*GN)} 元）`:`開盤做空，停損 ${T.stop?fmt(T.stop):'開盤價 +1%'}（開盤價 +${G.stop_pct||1}%，碰到就出場），否則 13:45 收盤平倉。目前損益 <b style="color:${col(G.live_pnl)}">${sg(G.live_pnl)} 點</b>（未扣成本・微台 ${GN} 口 ${sg(G.live_pnl*10*GN)} 元）`}</div>`
       :`<div class="sbig" style="--sc:var(--muted)"><b>今天沒有訊號</b><span>開盤 ${fmt(T.open)}，比夜盤收盤 ${fmt(T.night_close)} ${T.gap_pct>=0?'高':'低'} ${Math.abs(T.gap_pct).toFixed(2)}%</span></div><div class="ssub">要比夜盤收盤低 ${G.th}% 以上才成立。</div>`;
   }else head=`<div class="sbig" style="--sc:var(--muted)"><b>休市</b><span>下一個交易日 05:00 夜盤收盤後算出觸發價</span></div>`;
   const B=G.backtest,L=G.live_stats;
@@ -1762,7 +1763,7 @@ function dayShortList(){const out=[],today=S&&S.date,A=dayAlloc();
   return out}
 function dayShortNote(self){const L=dayShortList();if(L.length<2||!L.some(x=>x.k===self))return '';
   const sg=v=>`${v>0?'+':''}${fmt(Math.round(v))}`;
-  const item=x=>`${x.nm} ${x.n} 口（${x.st==='done'?`已出場 ${sg(x.pnl)} 元`:x.loss==null?'停損開盤價 +1%':x.loss===0?'已移保本，最多打平':`${x.st==='plan'?'若進場':''}最多虧 ${fmt(-x.loss)} 元`}）`;
+  const item=x=>x.n===0?`${x.nm}（今天的額度被前面的單用完，0 口、不做）`:`${x.nm} ${x.n} 口（${x.st==='done'?`已出場 ${sg(x.pnl)} 元`:x.loss==null?'停損開盤價 +1%':x.loss===0?'已移保本，最多打平':`${x.st==='plan'?'若進場':''}最多虧 ${fmt(-x.loss)} 元`}）`;
   const known=L.filter(x=>x.loss!=null).reduce((s,x)=>s+x.loss,0),nostop=L.some(x=>x.loss==null),pct=-known/gvSet.cap*100;
   return `<div class="opnote" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px">⚠ 今天日盤空單不只一筆：${L.map(item).join('、')}。<br>照目前建議口數做，今天日盤空單合計最多虧約 <b>${fmt(-known)} 元</b>（本金 ${pct.toFixed(1)}%）${nostop?'，另有開盤跳空空單沒有停損（5 年最差一天每口 −1,319 點）':''}。三個策略同一天常一起賺一起虧（相關約 0.8）：反彈失敗空＋跌破區間空的口數已自動分攤，一天合計最多用 ${DAY_CAP_X} 筆的風險（約 ${fmt(gvSet.cap*gvSet.risk/100*DAY_CAP_X)} 元）。</div>`}
 // 觀察用・跳空日反彈 200 點（不實單、不算口數）：伺服器用 1 分 K 收盤判斷（server/lib/bounce.mjs，規則同回測 research/bounce_tp_1m.py）
@@ -1837,7 +1838,7 @@ function renderOvnOp(){
   else if(C.status==='watch')h=op4(`等收盤：日盤漲 ≥${O.th}% 才做`,C.pct>=O.th?'#4fe0b5':'#f2bd5a',`開盤 ${fmt(C.open)}・觸發 ${fmt(C.trigger)}・目前 ${fmt(C.price)}（<b>${C.pct>=0?'+':''}${C.pct}%</b>）`,[{t:'進場點',v:'13:44 收盤',s:`收盤 ≥ ${fmt(C.trigger)} 才買`,c:'#77a8ff'},SL,EX,LOT]);
   else if(C.status==='pending')h=op4('收盤前買進（13:44）','#4fe0b5',`日盤目前漲 ${C.pct}%（開盤 ${fmt(C.open)} → ${fmt(C.price)}），收盤時仍 ≥ ${fmt(C.trigger)} 就買`,[{t:'進場點',v:'13:44 收盤',s:'收盤價買進',c:'#77a8ff'},SL,EX,LOT]);
   else if(C.status==='hold')h=op4('持有多單：等隔天 08:45 開盤賣','#4fe0b5',`${md(C.date)} 日盤漲 ${C.pct}%，收盤買 ${fmt(C.entry)}${C.live!=null?`・目前 <b style="color:${C.live>=0?'#4fe0b5':'#ff6b72'}">${sg(C.live)} 點</b>`:''}`,[{t:'進場點',v:fmt(C.entry),s:`${md(C.date)} 13:44`,c:'#77a8ff'},SL,EX,LOT]);
-  else if(C.status==='closed')h=op4('已出場','var(--muted)',`${md(C.date)} 收盤買 ${fmt(C.entry)} → ${md(C.exit_date)} 開盤賣 ${fmt(C.exit)}，<b style="color:${C.pnl>=0?'#4fe0b5':'#ff6b72'}">${sg(C.pnl)} 點</b>（微台 1 口 ${sg(C.pnl*10)} 元）`,vmOffs());
+  else if(C.status==='closed')h=op4('已出場','var(--muted)',`${md(C.date)} 收盤買 ${fmt(C.entry)} → ${md(C.exit_date)} 開盤賣 ${fmt(C.exit)}，<b style="color:${C.pnl>=0?'#4fe0b5':'#ff6b72'}">${sg(C.pnl)} 點</b>（微台 ${OVN_LOTS} 口 ${sg(C.pnl*10*OVN_LOTS)} 元）`,vmOffs());
   else h=op4('沒有成立','var(--muted)',`${md(C.date)} 日盤 ${C.pct>=0?'+':''}${C.pct}%（要 ≥ ${O.th}%）`,vmOffs());
   OPH.ovn=h;el.innerHTML=h;
   const b=$('#ovnBt');if(b)b.innerHTML=O.bt.years.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}%</td><td>${r[3]==null?'—':r[3].toFixed(2)}</td><td style="color:${r[4]>=0?'#4fe0b5':'#ff6b72'}">${sg(r[4])}</td></tr>`).join('')+`<tr style="font-weight:650"><td>合計</td><td>${O.bt.all[0]}</td><td>${O.bt.all[1]}%</td><td>${O.bt.all[2].toFixed(2)}</td><td>+${fmt(O.bt.all[3])}</td></tr>`;
