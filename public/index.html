@@ -767,7 +767,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <details class="panel xpanel"><summary>順勢回檔：規則、回測與交易紀錄</summary>
     <div class="xpbody"><b>方向：</b>30 分、5 分、1 分 K 的 MA5／MA21／MA89 都同向排列（5＞21＞89 且 21、89 上揚＝多，反之＝空），而且日K日盤收盤在 MA89 同一側。<br><b>進場：</b>最近 12 根 5 分 K 內回檔碰到 MA21（差 10 點內）、沒跌破 MA89，接著一根帶動 5MA 上揚的紅 K 收在 5MA 之上 → 下一根 5 分 K 開盤進場。空方相反。<br><b>只在夜盤進場：</b>訊號只看夜盤收盤的 5 分 K，夜盤最後一根不進場（隔天日盤開盤才成交的不算）。<br><b>停損：</b>回檔低點 −2 點，掛停損單；風險超過 120 點不做。<br><b>保本：</b>多單浮盈到 1.5R、空單到 1R 後，停損移到成本 +6。<b>移動停利：</b>之後多單停損跟著 90 分 K 轉折低點、空單跟著 30 分 K 轉折高點（左右各 2 根）移動，可留倉。（2026-12 改進：多單原本也是 1R、30 分 K，5 年多單 +6,420 點 → +10,257 點，兩段都變好、最大回落變小；空單同樣改法會變差，所以不改。）<br>圖上的點是用同一套程式對已收盤 K 棒逐根算出來的，跟回測完全一致；最後一根 5 分 K 收盤才會出訊號，進場在下一根開盤。</div>
     <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>年（夜盤進場）</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="syBt"></tbody></table></div>
-    <div class="table-wrap" style="margin-top:12px"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
+    <div class="table-wrap" style="margin-top:12px"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>口數</th><th>收益</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
   </details>
   <div id="syNow" hidden></div><span id="syBtHint" hidden></span>
   <div class="shd" style="margin-top:18px"><h3>夜盤方向判斷</h3><span>夜盤 05:00 收紅或收黑的機率</span></div>
@@ -1812,9 +1812,10 @@ function renderDayOp(){
 const vmOff=(t,s)=>({t,v:'—',s,off:1}),vmOffs=()=>[vmOff('進場點'),vmOff('停損點'),vmOff('出場點'),vmOff('口數','0 口')];
 const vmPn=v=>`<b style="color:${v>0?'#4fe0b5':'#ff6b72'}">${v>0?'+':''}${fmt(v)} 點</b>`;
 const vmVol=R=>R?`近 20 日平均振幅 ${R.vol20.toFixed(2)}%`:'波動資料準備中';
+const hLot=L=>L?`${L} 口`:'—',hTw=(pts,L)=>L&&pts!=null?`<b style="color:${pts>0?'#4fe0b5':pts<0?'#ff6b72':'var(--ink)'}">${pts>0?'+':''}${fmt(pts*L*10)} 元</b>`:'—';
 function vmHist(kind){const h=((S.vm&&S.vm.history)||[]).filter(x=>x.kind===kind).slice(0,8);
   if(!h.length)return '<div class="opsm">實盤紀錄：還沒有（2026-12 上線）</div>';
-  return `<div class="table-wrap"><table><thead><tr><th>日期</th><th>進場</th><th>出場</th><th>點數</th></tr></thead><tbody>${h.map(x=>`<tr><td>${x.d.slice(5)}</td><td>${x.entry_at||''} ${fmt(x.entry)}</td><td>${x.exit_at||''} ${x.why||''} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td></tr>`).join('')}</tbody></table></div>`}
+  return `<div class="table-wrap"><table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th>出場</th><th>點數</th><th>收益</th></tr></thead><tbody>${h.map(x=>{const L=x.risk?(kind==='orb'?orbLots(x.risk):n3Lots(x.risk)).n:null;return `<tr><td>${x.d.slice(5)}</td><td>${hLot(L)}</td><td>${x.entry_at||''} ${fmt(x.entry)}</td><td>${x.exit_at||''} ${x.why||''} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">口數照你現在的本金、每筆風險設定和每筆停損距離算；收益＝點數（已扣成本）× 口數 × 10。</div>`}
 function renderOrbOp(){
   const el=$('#orbOp');if(!el)return;const V=S&&S.vm;if(!V){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const R=V.day.regime,T=V.day.today;
@@ -1845,7 +1846,7 @@ function renderOvnOp(){
   else h=op4('沒有成立','var(--muted)',`${md(C.date)} 日盤 ${C.pct>=0?'+':''}${C.pct}%（要 ≥ ${O.th}%）`,vmOffs());
   OPH.ovn=h;el.innerHTML=h;
   const b=$('#ovnBt');if(b)b.innerHTML=O.bt.years.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}%</td><td>${r[3]==null?'—':r[3].toFixed(2)}</td><td style="color:${r[4]>=0?'#4fe0b5':'#ff6b72'}">${sg(r[4])}</td></tr>`).join('')+`<tr style="font-weight:650"><td>合計</td><td>${O.bt.all[0]}</td><td>${O.bt.all[1]}%</td><td>${O.bt.all[2].toFixed(2)}</td><td>+${fmt(O.bt.all[3])}</td></tr>`;
-  const hh=$('#ovnHist');if(hh)hh.innerHTML=(O.history||[]).length?`<div class="ssub">網站紀錄：${O.history.map(x=>`${md(x.d)} 買 ${fmt(x.entry)} → ${fmt(x.exit)} <b style="color:${x.pnl>=0?'#4fe0b5':'#ff6b72'}">${sg(x.pnl)}</b>`).join('・')}</div>`:'<div class="ssub">網站紀錄：尚無</div>'}
+  const hh=$('#ovnHist');if(hh)hh.innerHTML=(O.history||[]).length?`<div class="ssub">網站紀錄（每筆 ${OVN_LOTS} 口）：${O.history.map(x=>`${md(x.d)} 買 ${fmt(x.entry)} → ${fmt(x.exit)} <b style="color:${x.pnl>=0?'#4fe0b5':'#ff6b72'}">${sg(x.pnl)} 點</b>（${OVN_LOTS} 口 ${hTw(x.pnl,OVN_LOTS)}）`).join('・')}</div>`:'<div class="ssub">網站紀錄：尚無</div>'}
 function renderN3Op(){
   const el=$('#n3Op');if(!el)return;const V=S&&S.vm;if(!V){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const N=V.night,C=N.cur,live=N.live,R=live?N.regime:(V.day.regime||N.regime),on=live?N.on:(V.day.on||N.on);
@@ -2093,7 +2094,7 @@ function renderGapVwap(){
   const B=G.backtest,Lv=G.live_stats;
   const F=B.filtered,BY=B.by_year;
   $('#gvStat').innerHTML=`5 年回測（${B.from}～${B.to}，移保本＋極高波動停損上限）：${B.n} 筆，勝率 ${B.win_pct}%，<b>平均賺 +${B.avg_win}／平均賠 ${B.avg_loss} 點（賺賠比 ${(B.avg_win/-B.avg_loss).toFixed(1)}）</b>，平均每筆 +${B.avg} 點，最大回落 ${fmt(B.mdd)} 點；排除低波動後 ${F.n} 筆、平均每筆 +${F.avg} 點。每筆：2022 +${BY[2022]}、2023 +${BY[2023]}、2024 +${BY[2024]}、2025 +${BY[2025]}、2026 +${BY[2026]}。比起舊版（停損在反彈高點、不移保本：平均賠 ${B.old.avg_loss}、最大回落 ${fmt(B.old.mdd)}），賠得少、回落小，但平均每筆略少（${B.old.avg} → ${B.avg}）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
-  $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${(G.history||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.init_stop??x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?(x.be?'保本':'停損'):'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`;
+  $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${(G.history||[]).map(x=>{const L=x.risk?gvvLots(x.risk).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${hLot(L)}</td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.init_stop??x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?(x.be?'保本':'停損'):'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table><div class="ssub" style="margin-top:6px">口數照你現在的本金、每筆風險設定和每筆停損距離算（極高波動減半照現在的波動）；收益＝點數（已扣成本）× 口數 × 10。</div>`;
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.gvset'))return;
   capUI();
 }
@@ -2189,7 +2190,7 @@ function renderSys(){
   // 交易表
   const rows=(Y.open?[Y.open]:[]).concat(Y.trades.filter(t=>t!==Y.open)).slice(0,40);
   $('#syTr').innerHTML=rows.length?rows.map(t=>{const k=t.et,cls=t.pnl==null?'':t.pnl>0?'pos':t.pnl<0?'neg':'';
-    return `<tr data-k="${k}" class="${sySel===k?'sel':''}" style="cursor:pointer"><td>${t.et.slice(5)}</td><td class="${t.dir===1?'l':'s'}">${t.dir===1?'多':'空'}</td><td>${fmt(t.entry)}</td><td>${fmt(Math.round(t.stop0))}</td><td>${t.xt?t.xt.slice(5):'持有中'}</td><td>${t.exit!=null?fmt(Math.round(t.exit)):'—'}</td><td class="${cls}">${t.pnl!=null?(t.pnl>0?'+':'')+fmt(Math.round(t.pnl)):'—'}</td><td>${t.R!=null?t.R.toFixed(2):'—'}</td><td class="hm">${t.reason||''}</td></tr>`}).join(''):`<tr><td colspan="9" style="color:var(--muted)">這段期間（${Y.from?.slice(5,10)}～）沒有交易</td></tr>`;
+    return `<tr data-k="${k}" class="${sySel===k?'sel':''}" style="cursor:pointer"><td>${t.et.slice(5)}</td><td class="${t.dir===1?'l':'s'}">${t.dir===1?'多':'空'}</td><td>${fmt(t.entry)}</td><td>${fmt(Math.round(t.stop0))}</td><td>${t.xt?t.xt.slice(5):'持有中'}</td><td>${t.exit!=null?fmt(Math.round(t.exit)):'—'}</td><td class="${cls}">${t.pnl!=null?(t.pnl>0?'+':'')+fmt(Math.round(t.pnl)):'—'}</td><td>${t.risk?nLots(t.risk).n+' 口':'—'}</td><td>${t.risk&&t.pnl!=null?hTw(Math.round(t.pnl),nLots(t.risk).n):'—'}</td><td>${t.R!=null?t.R.toFixed(2):'—'}</td><td class="hm">${t.reason||''}</td></tr>`}).join(''):`<tr><td colspan="11" style="color:var(--muted)">這段期間（${Y.from?.slice(5,10)}～）沒有交易</td></tr>`;
 
 }
 function drawSys(){
