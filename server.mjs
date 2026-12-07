@@ -23,6 +23,7 @@ import { analyzePosition } from './lib/position.mjs';
 import { NewsTracker } from './lib/news.mjs';
 import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
+import { evalBounce } from './lib/bounce.mjs';
 import { VolMods } from './lib/volmods.mjs';
 import { ShortZone } from './lib/shortzone.mjs';
 import { hourRange } from './lib/hourrange.mjs';
@@ -326,6 +327,8 @@ function rebuild(contract, code) {
   let gap = null;
   let gapv = null;
   try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap, predictor.hist); } catch (e) { log('跳空訊號錯誤：', e.message); }
+  let bw = null;
+  try { const tn = taipeiNow(); bw = evalBounce(merged, tn.date, tn.min, price, gap); } catch (e) { log('反彈觀察錯誤：', e.message); }
   let vm = null;
   try { vm = volMods.update(merged, taipeiNow(), price, predictor.hist); } catch (e) { log('高波動模組錯誤：', e.message); }
   let ovn = null;
@@ -355,7 +358,7 @@ function rebuild(contract, code) {
     bar_min: BAR_MIN, lookback_sessions: LOOKBACK_SESSIONS,
     lookback_from: bars30[0]?.t ?? null,
     forecast: (() => { try { return withPreopen(forecast, nq.pts, taipeiNow()); } catch (e) { log('08:00 NQ 更新錯誤：', e.message); return forecast; } })(), night,
-    gap, gapv, vm, ovn, sz, hr,
+    gap, gapv, bw, vm, ovn, sz, hr,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     // 盤勢線圖：最近 5 個交易日（10 盤）的 30 分 K，另多帶 2 盤給 MA20／布林暖身
     chart5d: (() => { try {
