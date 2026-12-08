@@ -783,11 +783,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div id="nBody"></div>
     <div class="ptitle" style="margin-top:16px"><h2 style="font-size:.9rem">每小時判斷</h2><span class="hint">格內最下方＝該時點的回測命中率</span></div>
     <div class="ncp" id="nCp"></div>
-    <details class="xp"><summary>怎麼看</summary><div>判斷的是「夜盤 05:00 收盤會高於還是低於早盤收盤」。方向＝夜盤目前對早盤收盤是漲還是跌；機率＝依剩餘時間通常還會波動多大，算出這個領先守到收盤的可能性，不假設後面往哪邊走。所以越接近收盤越準；美股開盤前後（約 22:00–00:00）波動最大，判斷最容易翻轉。13:45 早盤收盤時就判斷夜盤，回測只有 54%（比每晚猜同一邊還差），所以不提供。<br><span id="nHowBt"></span></div></details>
-  </section>
-  <section class="panel"><div class="tbar"><h2 style="margin:0;font-size:1rem">夜盤紀錄</h2><div class="seg" id="nseg"><button data-f="live" aria-pressed="true">實盤</button><button data-f="bt" aria-pressed="false">回測</button></div></div>
-    <div class="table-wrap"><table><thead><tr><th>夜盤</th><th>收盤結果</th><th class="hm">20:00</th><th>22:00</th><th class="hm">23:00</th><th>00:00</th><th class="hm">02:00</th></tr></thead><tbody id="nRows"></tbody></table></div>
-    <details class="xp"><summary>回測說明</summary><div id="nNote"></div></details>
+    <details class="xp"><summary>怎麼看</summary><div>判斷的是「夜盤 05:00 收盤會高於還是低於早盤收盤」。方向＝夜盤目前對早盤收盤是漲還是跌；機率＝依剩餘時間通常還會波動多大，算出這個領先守到收盤的可能性，不假設後面往哪邊走。所以越接近收盤越準；美股開盤前後（約 22:00–00:00）波動最大，判斷最容易翻轉。13:45 早盤收盤時就判斷夜盤，回測只有 54%（比每晚猜同一邊還差），所以不提供。<br><span id="nHowBt"></span><br><span id="nNote"></span></div></details>
   </section>
 </section>
 <section class="pane" data-pane="position">
@@ -1553,15 +1549,8 @@ function renderNight(){
   const accOf=t=>{const a=st.per.find(x=>x.t===t);const v=a&&a.acc!=null?a.acc:null;return `<small class="${v!=null&&v-st.baseline>=.05?'g':''}">回測 ${v==null?'—':Math.round(v*100)+'%'}</small>`};
   $('#nCp').innerHTML=NCPS.map(t=>{const x=c.checkpoints[t];if(!x)return `<div><span>${t}</span><b>—</b><i>&nbsp;</i>${accOf(t)}</div>`;
     return `<div style="--nc:${NLC[x.label]}" class="${t===nowT?'now':''}" title="${t} 夜盤 ${x.ret_pct>0?'+':''}${x.ret_pct}%${x.late?'（補算）':''}"><span>${t}</span><b>${pf(x.p)}</b><i>${nlab(x)} ${x.label==='難判斷'?'':hitMark(x.hit)}</i>${accOf(t)}</div>`}).join('');
-  const cell=x=>x?`<span style="color:${NLC[x.label]}">${nlab(x)} ${pf(x.p)}</span> ${x.label==='難判斷'?'':hitMark(x.hit)}`:'<span style="color:var(--dim)">—</span>';
-  const res=(chg,up,close)=>close==null?'<span style="color:var(--muted)">進行中</span>':`<span style="color:${up?'#4fe0b5':'#ff6b72'}">${up?'收紅':'收黑'} ${chg>=0?'+':''}${fmt(chg)}</span>`;
-  let rows;
-  if(nFilter==='live')rows=N.records.map(r=>{const m=r.checkpoints;const late=Object.values(m).some(x=>x.late);
-    return `<tr><td>${md(r.sdate)}${late?' <span class="tg late">補算</span>':''}</td><td>${res(r.final?.chg,r.final?.up,r.final?.close)}</td><td class="hm">${cell(m['20:00'])}</td><td>${cell(m['22:00'])}</td><td class="hm">${cell(m['23:00'])}</td><td>${cell(m['00:00'])}</td><td class="hm">${cell(m['02:00'])}</td></tr>`});
-  else rows=N.bt_records.map(r=>{const m=Object.fromEntries(r.cps.map(x=>[x.t,x]));return `<tr><td>${md(r.sdate)}</td><td>${res(r.chg,r.up,r.close)}</td><td class="hm">${cell(m['20:00'])}</td><td>${cell(m['22:00'])}</td><td class="hm">${cell(m['23:00'])}</td><td>${cell(m['00:00'])}</td><td class="hm">${cell(m['02:00'])}</td></tr>`});
-  $('#nRows').innerHTML=rows.join('')||'<tr><td colspan="7" style="text-align:left;color:var(--muted)">實盤紀錄會從今晚開始累積</td></tr>';
   const TR=st.trade||[],tr=t=>TR.find(x=>x.t===t);
-  $('#nNote').innerHTML=`回測：${md(st.from)}～${md(st.to)} 共 <b>${fmt(st.nights)}</b> 個夜盤（${st.source==='5y'?'5 年 1 分 K，用網站同一套方法':'近 30 個交易日'}）。對照組「每晚都猜${st.base_up>=.5?'收紅':'收黑'}」命中 ${Math.round(st.baseline*100)}%，綠色＝明顯高於對照組。實盤命中（不含補算）：${N.live_score.n?`${N.live_score.hit}/${N.live_score.n}`:'尚無'}。「收紅／收黑」＝夜盤收盤高於／低於早盤收盤。${TR.length?`<br><b style="color:var(--amber)">注意：越晚越準，是因為大部分漲跌在判斷當下已經發生。</b>照判斷方向進場、抱到 05:00 收盤，剩下那段走勢只猜對約 ${Math.round(Math.min(...TR.map(x=>x.acc))*100)}～${Math.round(Math.max(...TR.map(x=>x.acc))*100)}%，扣 4 點成本後平均每筆 ${tr('18:00')?`18:00 ${tr('18:00').avg>0?'+':''}${tr('18:00').avg}、`:''}${tr('22:00')?`22:00 ${tr('22:00').avg>0?'+':''}${tr('22:00').avg}、`:''}${tr('00:00')?`00:00 ${tr('00:00').avg>0?'+':''}${tr('00:00').avg} 點`:''}，沒有交易優勢；只能當「目前的領先能不能守住」的參考，不是進場訊號。`:''}`;
+  $('#nNote').innerHTML=`回測：${md(st.from)}～${md(st.to)} 共 <b>${fmt(st.nights)}</b> 個夜盤（${st.source==='5y'?'5 年 1 分 K，用網站同一套方法':'近 30 個交易日'}）。對照組「每晚都猜${st.base_up>=.5?'收紅':'收黑'}」命中 ${Math.round(st.baseline*100)}%，綠色＝明顯高於對照組。${st.rolled_at?`各時點命中率每月更新一次（上次 ${md(st.rolled_at)}，補進 ${st.rolled_add} 個夜盤）。`:'各時點命中率每月更新一次。'}實盤命中（不含補算）：${N.live_score.n?`${N.live_score.hit}/${N.live_score.n}`:'尚無'}。「收紅／收黑」＝夜盤收盤高於／低於早盤收盤。${TR.length?`<br><b style="color:var(--amber)">注意：越晚越準，是因為大部分漲跌在判斷當下已經發生。</b>照判斷方向進場、抱到 05:00 收盤，剩下那段走勢只猜對約 ${Math.round(Math.min(...TR.map(x=>x.acc))*100)}～${Math.round(Math.max(...TR.map(x=>x.acc))*100)}%，扣 4 點成本後平均每筆 ${tr('18:00')?`18:00 ${tr('18:00').avg>0?'+':''}${tr('18:00').avg}、`:''}${tr('22:00')?`22:00 ${tr('22:00').avg>0?'+':''}${tr('22:00').avg}、`:''}${tr('00:00')?`00:00 ${tr('00:00').avg>0?'+':''}${tr('00:00').avg} 點`:''}，沒有交易優勢；只能當「目前的領先能不能守住」的參考，不是進場訊號。`:''}`;
 }
 
 // ---------- 行情判斷 ----------
