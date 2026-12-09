@@ -1850,7 +1850,11 @@ function renderOvnOp(){
   else h=op4('沒有成立','var(--muted)',`${md(C.date)} 日盤 ${C.pct>=0?'+':''}${C.pct}%（要 ≥ ${O.th}%）`,vmOffs());
   OPH.ovn=h;el.innerHTML=h;
   const b=$('#ovnBt');if(b)b.innerHTML=O.bt.years.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}%</td><td>${r[3]==null?'—':r[3].toFixed(2)}</td><td style="color:${r[4]>=0?'#4fe0b5':'#ff6b72'}">${sg(r[4])}</td></tr>`).join('')+`<tr style="font-weight:650"><td>合計</td><td>${O.bt.all[0]}</td><td>${O.bt.all[1]}%</td><td>${O.bt.all[2].toFixed(2)}</td><td>+${fmt(O.bt.all[3])}</td></tr>`;
-  const hh=$('#ovnHist');if(hh)hh.innerHTML=(O.history||[]).length?`<div class="ssub">網站紀錄：${O.history.map(x=>{const L=x.risk?ovnLots(x.risk).n:OVN_LOTS;return `${md(x.d)} 買 ${fmt(x.entry)} → ${x.stopped?'停損 ':''}${fmt(x.exit)} <b style="color:${x.pnl>=0?'#4fe0b5':'#ff6b72'}">${sg(x.pnl)} 點</b>（${L} 口 ${hTw(x.pnl,L)}）`}).join('・')}<br>12/7 以前是舊版（漲 ≥1.5%、無停損、固定 ${OVN_LOTS} 口）；之後照每筆 2 萬風險算口數。</div>`:'<div class="ssub">網站紀錄：尚無</div>'}
+  const hh=$('#ovnHist');if(hh){const col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
+    const rows=(O.history||[]).slice(0,10).map(x=>{const old=x.d<'2026-12-07',L=x.risk&&!old?ovnLots(x.risk).n:OVN_LOTS,tw=x.pnl!=null?x.pnl*L*10:null;
+      const out=x.stopped?`${md(x.exit_date||x.d)} ${x.exit_at||''} 停損 ${fmt(x.exit)}`:`${md(x.exit_date||x.d)} 08:45 開盤 ${fmt(x.exit)}`;
+      return `<tr><td>${md(x.d)} <span class="tg pre">${old?'舊版':'實盤'}</span></td><td>${L} 口</td><td>13:44 買 ${fmt(x.entry)}${x.pct!=null?`<span class="hm" style="color:var(--dim)">（日盤 ${x.pct>=0?'+':''}${x.pct}%）</span>`:''}</td><td>${out}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td><td style="color:${col(tw)}">${tw==null?'—':sg(tw)}</td></tr>`}).join('');
+    hh.innerHTML=rows?`<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th>出場</th><th>結果（扣 ${O.cost||6} 點）</th><th>收益</th></tr></thead><tbody>${rows}</tbody></table></div><div class="ssub" style="margin-top:6px">12/7 以前是舊版（漲 ≥1.5%、無停損、固定 ${OVN_LOTS} 口）；之後照每筆 2 萬風險算口數。收益＝點數 × 口數 × 10。</div>`:'<div class="ssub">網站紀錄：尚無</div>'}}
 // ---------- 夜盤新策略（S.nm）：季線多、23:00 偏弱空（server/lib/nightmods.mjs） ----------
 const NM_MAX=5,nmLots=r=>nLots(r,1,NM_MAX),ovnLots=r=>nLots(r);
 function nmHist(kind){const h=((S.nm&&S.nm.history)||[]).filter(x=>x.kind===kind).slice(0,12);
