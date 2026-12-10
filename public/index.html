@@ -726,7 +726,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>日盤策略・日盤大漲隔夜做多</h2><span class="hint">日盤漲 ≥1% → 13:44 收盤買、停損 1%、隔天 08:45 賣</span></div>
     <div id="ovnOp"><div class="fwait">資料準備中…</div></div>
-    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>條件：</b>日盤（08:45 開盤 → 13:44 收盤）漲 1% 以上。<br><b>進場：</b>13:44 收盤前買進（13:30 起網站提示）。<br><b>停損：</b>13:44 收盤價 −1%，夜盤碰到就出場；隔天開盤跳空穿過停損也用開盤價。<br><b>出場：</b>沒被停損就下一個交易日 08:45 開盤賣出。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險，最多 15 口）。<br><b>2026-12-07 改成 B 版：</b>原本是漲 ≥1.5%、沒有停損、固定 2 口（2026：21 筆 +15.3 萬，最差一筆 −1.7 萬）。2026 回測 B 版：42 筆、勝率 60%、PF 2.54、+9,027 點（1 口，扣 6 點）；照 2 萬風險口數 +42.0 萬，近 2 月 +11.4 萬，最差一筆 −1.99 萬、最大回落 −8.9 萬。代價：口數較多（平均 4–5 口），和日盤空單同一天一起虧時單日虧損會變大。僅供研究，不構成投資建議。<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>年</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數</th></tr></thead><tbody id="ovnBt"></tbody></table></div>
+    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>條件：</b>日盤（08:45 開盤 → 13:44 收盤）漲 1% 以上。<br><b>進場：</b>13:44 收盤前買進（13:30 起網站提示）。<br><b>停損：</b>13:44 收盤價 −1%，夜盤碰到就出場；隔天開盤跳空穿過停損也用開盤價。<br><b>出場：</b>沒被停損就下一個交易日 08:45 開盤賣出。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險，最多 15 口）。<br><b>2026-12-07 改成 B 版：</b>原本是漲 ≥1.5%、沒有停損、固定 2 口（2026：21 筆 +15.3 萬，最差一筆 −1.7 萬）。2026 回測 B 版：42 筆、勝率 60%、PF 2.54、+9,027 點（1 口，扣 6 點）；照 2 萬風險口數 +42.0 萬，近 2 月 +11.4 萬，最差一筆 −1.99 萬、最大回落 −8.9 萬。代價：口數較多（平均 4–5 口），和日盤空單同一天一起虧時單日虧損會變大。僅供研究，不構成投資建議。
       <div id="ovnHist" style="margin-top:10px"></div></div></details>
   </section>
   <details class="panel xpanel"><summary>跳空日反彈失敗做空：規則、回測與紀錄</summary>
@@ -737,7 +737,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       5. 波動環境：近 20 個日盤平均日振幅 ≤0.99% 為低波動，建議不做；≥1.21% 為高波動，是這個策略最有效的環境。<br>
       回測用 2021-11 起的 1 分 K（富邦 API），每筆扣 4 點成本；成本改 6 點、反彈根數改 3～10、跳空門檻改 0.05%～0.3% 結果都差不多。<br>
       注意：獲利大多來自高波動時期（2025–2026）；2022–2023 這兩年每筆只有 +4～+10 點，平靜的市場幾乎沒有優勢。一年只有十幾到三十幾次機會。實際成交價可能比 1 分 K 開盤價差。網站只提示，不會幫你下單。僅供研究，不構成投資建議。</div>
-    <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>年（排除低波動）</th><th>筆數</th><th>勝率</th><th>PF</th><th>點數（1 口）</th></tr></thead><tbody id="dayBt"></tbody></table></div>
+    
     <div class="ssub" id="gvStat" style="margin-top:10px"></div>
     <div class="table-wrap" id="gvHist" style="margin-top:8px"></div>
   </details>
