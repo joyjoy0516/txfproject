@@ -740,6 +740,20 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <section class="panel"><div class="ptitle"><h2>日盤策略・開盤跳空做空</h2><span class="hint">開盤比夜盤收盤低 0.2% 以上 → 做空到收盤</span></div>
     <div id="gapBody"><div class="fwait">資料準備中…</div></div>
   </section>
+  <section class="panel opcard" id="szPanel"><div class="ptitle"><h2>日盤策略・今日放空參考區</h2><span class="hint">只在高波動時啟用・停損 0.4%・收盤前出清</span></div>
+    <div id="szBody"><div class="fwait">資料準備中…</div></div>
+    <div class="ssub" id="szStat" style="margin-top:10px"></div>
+    <div class="table-wrap" id="szHist" style="margin-top:8px"></div>
+    <details class="xp"><summary>規則與注意事項</summary><div>
+      1. 啟用條件：近 20 個日盤的平均日振幅 ≥2%（高波動）。不到 2% 只顯示點位，不建議做。<br>
+      2. 放空點位：前一個交易日日盤收盤價 × 1.01。日盤價格碰到就放空；開盤就已經在點位之上，就開盤放空。<br>
+      3. 停損：進場價 +0.4%（約 150–170 點）。不移保本、不設停利，13:44 收盤前出清。每天最多 1 筆。<br>
+      4. 這是「大賺小賠」：勝率不到一半，多數會小賠出場，要靠少數大賺的單撐起來；連續停損好幾次是正常的（11/30～12/03 連 4 筆停損，12/04 一筆 +1,723 點）。<br>
+      5. 前一日最高、近 5 日最高只當參考：回測裡空在這兩個點位勝率更低。<br>
+      <b>2026-12-10 改規則：</b>停損 0.3% → 0.4%。0.3% 常常 08:45 開盤那一分鐘就被掃掉（11/10～12/04 14 筆裡 13 筆停損）；0.35%～0.6% 在 1–8 月和 9–12 月都比 0.3% 好。2026 回測 +22.1 萬 → +41.4 萬（每筆 2 萬風險）。成本同時由 4 點改 6 點。下方紀錄都已用新規則重算。<br>
+      注意：優勢幾乎全部來自 2026 年這波大波動（55 筆、平均每筆 +163 點）；2022–2024 高波動時 12 筆、平均每筆 −24 點；中等波動時平均每筆也是虧的。獲利集中在少數幾筆，拿掉最大 3 筆就所剩不多。行情一轉強，最先賠的就是這種逆勢空單。網站只提示，不會幫你下單。僅供研究，不構成投資建議。
+    </div></details>
+  </section>
   <section class="panel"><div class="ptitle"><h2>觀察用・跳空日反彈 200 點（不實單）</h2><span class="hint">跳空開低、跌 1% 以上，離當天最低 200 點就提示</span></div>
     <div id="bwBody"><div class="fwait">資料準備中…</div></div>
     <details class="xp"><summary>規則與回測</summary><div><b>條件：</b>跳空開低日（開盤比夜盤收盤低 0.2% 以上），當天已比開盤跌 1% 以上，1 分 K 收盤離當天最低點 200 點以上（由下往上穿過才算）。<br><b>假設進出：</b>下一分鐘開盤做多，停損 50 點（最近 30 分鐘低點更近就用它）、停利 100 點，同一分鐘兩個都碰到算停損，13:44 前出清。出場後要先跌回離最低不到 200 點才會算下一次，每天最多 3 次。<br><b>回測（2026 年，1 分 K，每筆扣 6 點）：</b>53 筆、勝率 51%、+1,082 點（1 口）。但其中 734 點來自 11 月；每筆多 10 點滑價剩 +552，多 20 點就歸零；2022–25 高波動期是虧的。<br>所以只觀察、不算口數、不算進收益。實際看幾週的成交和滑價再決定要不要做。</div></details>
@@ -2033,8 +2047,8 @@ function checkAlerts(){
   pollSysLite();
   {const v=rgVol(),t=rgTier(v);if(t){const p=store.get('regime.tier');if(p&&p!==t.k){const o=RGM.find(x=>x.k===p);notify(`regime-${(S.gapv&&S.gapv.date)||new Date().toISOString().slice(0,10)}-${t.k}`,'行情環境改變',`近 20 日平均振幅 ${v.toFixed(2)}%：從「${o?o.nm:p}」變成「${t.nm}」。預期每月約 +${(t.m*gvSet.cap*gvSet.risk/100/20000).toFixed(1)} 萬`)}store.set('regime.tier',t.k)}}
   const Z=S.sz;
-  if(false&&Z&&Z.active&&Z.target&&Z.today){ // 放空參考區已停用const T=Z.today,d=Z.target;
-    if(!T.touched&&!T.done&&Z.level-S.price<=Math.round(Z.level*0.001))notify(`sznear-${d}`,'接近放空參考區',`現價 ${fmt(S.price)}，碰到 ${fmt(Z.level)} 就放空（停損 ${fmt(Math.round(Z.level*1.003))}）`);
+  if(Z&&Z.active&&Z.target&&Z.today){const T=Z.today,d=Z.target;
+    if(!T.touched&&!T.done&&Z.level-S.price<=Math.round(Z.level*0.001))notify(`sznear-${d}`,'接近放空參考區',`現價 ${fmt(S.price)}，碰到 ${fmt(Z.level)} 就放空（停損 ${fmt(Math.round(Z.level*(1+Z.stop_pct/100)))}）`);
     if(T.touched)notify(`szin-${d}`,'放空參考區：已觸發',`${T.entry_at} 空 ${fmt(T.entry)}，停損 ${fmt(T.stop)}（${fmt(T.risk)} 點），建議 ${gvLots(T.risk).n} 口`);
     if(T.pnl!=null)notify(`szout-${d}`,T.status==='stopped'?'放空參考區：停損':'放空參考區：收盤出場',`${fmt(T.exit)}，${T.pnl>0?'+':''}${fmt(T.pnl)} 點`);
   }
@@ -2109,13 +2123,13 @@ function renderShortZone(){if(!$('#szBody'))return;
     h+=`<div class="sbig" style="--sc:${big[1]}"><b>${big[0]}</b><span>${big[2]}</span></div>`;
     const E=T&&T.touched?T.entry:Z.level,st=T&&T.touched?T.stop:Math.round(Z.level*(1+Z.stop_pct/100)),rk=st-E,LL=gvLots(rk);
     h+=`<div class="eh3">${when}的點位${Z.target?'':'（收盤後算好）'}</div>
-      <div class="eplan"><div><span>放空：前日收盤 +1%</span><b>${fmt(E)}</b><small>前日（${md(Z.prev)}）收盤 ${fmt(Z.prev_close)}</small></div><div style="--vc:#ff6b72"><span>停損：+0.3%</span><b>${fmt(st)}</b><small>${fmt(rk)} 點</small></div><div><span>建議口數</span><b>${LL.n}</b><small>最多虧約 ${fmt(LL.n*LL.per)} 元</small></div><div><span>出場</span><b>13:44</b><small>不移保本、不設停利</small></div></div>
+      <div class="eplan"><div><span>放空：前日收盤 +1%</span><b>${fmt(E)}</b><small>前日（${md(Z.prev)}）收盤 ${fmt(Z.prev_close)}</small></div><div style="--vc:#ff6b72"><span>停損：+${Z.stop_pct}%</span><b>${fmt(st)}</b><small>${fmt(rk)} 點</small></div><div><span>建議口數</span><b>${LL.n}</b><small>最多虧約 ${fmt(LL.n*LL.per)} 元</small></div><div><span>出場</span><b>13:44</b><small>不移保本、不設停利</small></div></div>
       <div class="ssub" style="margin-top:6px">參考（回測勝率較低，不做訊號）：前一日最高 ${fmt(Z.prev_high)}・近 5 日最高 ${fmt(Z.high5)}。</div>`;
   }
   el.innerHTML=h;
   const B=Z.backtest,H=B.hv,Lv=Z.live_stats,BY=B.by_year;
-  $('#szStat').innerHTML=`5 年回測（${B.from}～${B.to}，只算高波動日）：${H.n} 筆，勝率 ${H.win}%，<b>平均賺 +${H.avg_win}／平均賠 ${H.avg_loss} 點（賺賠比 ${(H.avg_win/-H.avg_loss).toFixed(1)}）</b>，平均每筆 +${H.avg} 點，最大回落 ${fmt(H.mdd)} 點。分年平均每筆：${Object.entries(BY).map(([y,v])=>`${y} ${v.avg>0?'+':''}${v.avg}（${v.n} 筆）`).join('、')}。<b style="color:var(--amber)">優勢集中在 2026 年；中等波動時平均每筆 ${B.mid.avg} 點，所以不啟用。</b>・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
-  $('#szHist').innerHTML=(Z.history||[]).length?`<table><thead><tr><th>日期</th><th>放空</th><th class="hm">停損</th><th>出場</th><th>結果</th></tr></thead><tbody>${Z.history.map(x=>`<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${x.entry_at} 空 ${fmt(x.entry)}${x.at_open?'（開盤）':''}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${x.exit_at} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td></tr>`).join('')}</tbody></table>`:'';
+  $('#szStat').innerHTML=`5 年回測（現行規則：停損 ${Z.stop_pct}%、扣 ${Z.cost} 點；${B.from}～${B.to}，只算高波動日）：${H.n} 筆，勝率 ${H.win}%，<b>平均賺 +${H.avg_win}／平均賠 ${H.avg_loss} 點（賺賠比 ${(H.avg_win/-H.avg_loss).toFixed(1)}）</b>，平均每筆 +${H.avg} 點，最大回落 ${fmt(H.mdd)} 點。分年平均每筆：${Object.entries(BY).map(([y,v])=>`${y} ${v.avg>0?'+':''}${v.avg}（${v.n} 筆）`).join('、')}。<b style="color:var(--amber)">優勢集中在 2026 年；中等波動時平均每筆 ${B.mid.avg} 點，所以不啟用。</b>・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
+  $('#szHist').innerHTML=(Z.history||[]).length?`<table><thead><tr><th>日期</th><th>口數</th><th>放空</th><th class="hm">停損</th><th>出場</th><th>結果（扣 ${Z.cost} 點）</th><th>收益</th></tr></thead><tbody>${Z.history.map(x=>{const L=x.risk?gvLots(x.risk).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${hLot(L)}</td><td>${x.entry_at} 空 ${fmt(x.entry)}${x.at_open?'（開盤）':''}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${x.exit_at} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table><div class="ssub" style="margin-top:6px">口數照你現在的本金和每筆風險、每筆停損距離算；收益＝點數 × 口數 × 10。</div>`:'';
 }
 
 function renderGapVwap(){
@@ -2211,7 +2225,7 @@ function render(){
     else drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
   else if(tab==='sys'){loadSys();renderNmOp();ntUI();howBt();renderNight()}
-  else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap');$('#bwBody').innerHTML=bwHTML()}
+  else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();renderShortZone();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap');$('#bwBody').innerHTML=bwHTML()}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
