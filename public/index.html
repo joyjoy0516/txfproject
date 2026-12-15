@@ -796,7 +796,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・23:00 偏弱做空</h2><span class="hint">23:00 進場・04:59 夜盤收盤出場</span></div>
     <div id="nsOp"><div class="fwait">資料準備中…</div></div>
-    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>判斷：</b>22:59 收盤價同時低於夜盤 VWAP 和當天日盤收盤。<br><b>進場：</b>23:00 開盤做空。每晚最多 1 筆。<br><b>停損：</b>進場價 +1%。浮盈到 1 倍停損距離後，停損移到進場價（保本），之後停損跟著夜盤最低點往下移（維持在最低點 +1 倍停損距離）。<br><b>出場：</b>沒被停損就 04:59 夜盤收盤平倉，不抱到日盤。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險），最多 5 口。22:59 收盤比 22:00 開盤低（23:00 前一小時一路跌、空在低點）→ 口數減半。<br><b>為什麼：</b>2,520 種夜盤規則裡，只用 1–8 月挑出的做空規則，9–12 月 15 組全部還是賺；這條最穩，判斷時間改 22:30／00:00、停損改 1.5% 也都賺。<br><b>2026-12-09 改規則：</b>12/7、12/8 連虧後檢討。① 移保本後改追蹤停損；② 23:00 前一小時一路跌的晚上口數減半（這種晚上 58 筆勝率只有 38%，前一小時在漲的 18 筆勝率 78%）。停損改小、提早出場、改進場時間都變差，不採用。<br><b>2026 回測（新規則）：</b>76 筆、勝率 57%、PF 3.16、+9,822 點（1 口，扣 6 點）；照 2 萬風險口數 +37.2 萬（舊規則 +32.7 萬），單晚最大虧 −0.95 萬（舊 −1.95 萬），最大回落 −1.7 萬（舊 −3.9 萬），賺錢月份 9/12（舊 7/12）。<br>注意：順勢回檔做空的晚上，這條常常也會出手（同一晚兩筆空單，一起賺也一起虧）。僅供研究，不構成投資建議。<div id="nsHist" style="margin-top:8px"></div></div></details>
+    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>判斷：</b>22:59 收盤價<b>至少低於夜盤 VWAP 50 點</b>，而且低於當天日盤收盤。<br><b>進場：</b>23:00 開盤做空。每晚最多 1 筆。<br><b>停損：</b>進場價 +1%。浮盈到 1 倍停損距離後，停損移到進場價（保本），之後停損跟著夜盤最低點往下移（維持在最低點 +1 倍停損距離）。<br><b>出場：</b>沒被停損就 04:59 夜盤收盤平倉，不抱到日盤。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險），最多 5 口。22:59 收盤比 22:00 開盤低（23:00 前一小時一路跌、空在低點）→ 口數減半。<br><b>為什麼：</b>2,520 種夜盤規則裡，只用 1–8 月挑出的做空規則，9–12 月 15 組全部還是賺；這條最穩，判斷時間改 22:30／00:00、停損改 1.5% 也都賺。<br><b>2026-12-09 改規則：</b>12/7、12/8 連虧後檢討。① 移保本後改追蹤停損；② 23:00 前一小時一路跌的晚上口數減半（這種晚上 58 筆勝率只有 38%，前一小時在漲的 18 筆勝率 78%）。停損改小、提早出場、改進場時間都變差，不採用。<br><b>2026 回測（新規則）：</b>76 筆、勝率 57%、PF 3.16、+9,822 點（1 口，扣 6 點）；照 2 萬風險口數 +37.2 萬（舊規則 +32.7 萬），單晚最大虧 −0.95 萬（舊 −1.95 萬），最大回落 −1.7 萬（舊 −3.9 萬），賺錢月份 9/12（舊 7/12）。<br><b>2026-12-15 改規則：</b>多加「至少低於 VWAP 50 點」。只比 VWAP 低一點點的晚上多半是盤整，空單容易被來回洗掉。2022–2026 五年回測：453 → 211 筆、+23.8 → +30.7 萬、最大回落 −15.4 → −4.3 萬；離 VWAP 40～150 點都比原本好。代價是 2026 少 7 筆（+37.3 → +34.2 萬），近 2 月一樣。放寬「低於日盤收盤」試過會變差，不採用。<br>注意：順勢回檔做空的晚上，這條常常也會出手（同一晚兩筆空單，一起賺也一起虧）。僅供研究，不構成投資建議。<div id="nsHist" style="margin-top:8px"></div></div></details>
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・急跌反彈多</h2><span class="hint">夜盤比日盤收盤跌 ≥1% 後反彈 400 點・23:00 空單還在不做・04:59 前出場</span></div>
     <div id="nbOp"><div class="fwait">資料準備中…</div></div>
@@ -1951,7 +1951,7 @@ function renderNmOp(){
   for(const [k,el] of [['nl',$('#nlOp')],['ns',$('#nsOp')]]){if(!el)continue;if(!N){el.innerHTML='<div class="fwait">資料準備中…</div>';continue}
     const T=C&&C[k],dir=k==='nl'?1:-1,nm=k==='nl'?'季線多':'23:00 偏弱空',side=dir===1?'多':'空',col=dir===1?'#4fe0b5':'#ff6b72';
     const decide=k==='nl'?'22:00':'23:00',sp=k==='nl'?N.nl_stop:N.ns_stop,EXITV=k==='nl'?'隔天 08:45':'04:59';
-    const cond=k==='nl'?'21:59 收盤要同時高於夜盤 VWAP 和日盤收盤':'22:59 收盤要同時低於夜盤 VWAP 和日盤收盤';
+    const cond=k==='nl'?'21:59 收盤要同時高於夜盤 VWAP 和日盤收盤':'22:59 收盤要低於夜盤 VWAP 50 點以上，也低於日盤收盤';
     let h;
     if(T&&['pending','open','hold'].includes(T.status)){const L=nsL(T);
       h=op4(T.status==='pending'?`做${side}：${decide} 開盤進場`:T.status==='hold'?`持有${side}單：等 08:45 開盤賣`:`持有${side}單`,col,`${C.date.slice(5)} 夜盤・日盤收盤 ${fmt(C.day_close)}・夜盤 VWAP ${fmt(C.vwap)}${T.live!=null?`・目前 <b style="color:${T.live>=0?'#4fe0b5':'#ff6b72'}">${sg(Math.round(T.live))} 點</b>`:''}`,[
@@ -1961,7 +1961,7 @@ function renderNmOp(){
     else if(T&&T.status==='watch'&&live){const est=Math.round(S.price*sp/100),L=nsL({risk:est,half:k==='ns'&&T.half});
       h=op4(`等 ${decide} 判斷`,T.ok?col:'#f2bd5a',`日盤收盤 ${fmt(C.day_close)}・夜盤 VWAP ${fmt(C.vwap)}・現價 ${fmt(S.price)}：目前${T.ok?`符合，${decide} 前維持就做${side}`:'還不符合'}`,[
         {t:'進場點',v:`${decide} 開盤`,s:cond,c:'#77a8ff'},{t:'停損點',v:`進場價 ${dir===1?'−':'+'}${sp}%`,s:`以現價約 ${fmt(est)} 點`,c:'#ff6b72'},{t:'出場點',v:EXITV,s:k==='ns'?'賺到 1 倍停損距離後移保本，之後停損跟著最低點 +1 倍距離往下移':'賺到 1 倍停損距離後移保本'},{t:'口數',v:`≈ ${L.n} 口`,s:lotTxt(L),c:'#f2bd5a'}])}
-    else if(T&&T.status==='none'&&live)h=op4('今晚不做','var(--muted)',`${k==='nl'?`21:59 收 ${fmt(T.close_2159)}`:`22:59 收 ${fmt(T.close_2259)}`}，沒有同時${dir===1?'高於':'低於'}夜盤 VWAP 和日盤收盤 ${fmt(C.day_close)}`,vmOffs());
+    else if(T&&T.status==='none'&&live)h=op4('今晚不做','var(--muted)',`${k==='nl'?`21:59 收 ${fmt(T.close_2159)}`:`22:59 收 ${fmt(T.close_2259)}`}，${k==='nl'?`沒有同時高於夜盤 VWAP 和日盤收盤 ${fmt(C.day_close)}`:`沒有同時低於夜盤 VWAP${T.vwap_2259?` ${fmt(T.vwap_2259)}`:''} 50 點以上和日盤收盤 ${fmt(C.day_close)}`}`,vmOffs());
     else if(T&&T.status==='closed'&&live)h=op4('今晚已出場','var(--muted)',`${T.entry_at} ${side} ${fmt(T.entry)} → ${T.exit_at} ${T.why} ${fmt(T.exit)}，${vmPn(T.pnl)}`,vmOffs());
     else{h=op4(`等 ${decide} 判斷`,'#f2bd5a',k==='nl'?'夜盤 15:00 開始；當天日盤要收在季線上':'夜盤 15:00 開始',[{t:'進場點',v:`${decide} 開盤`,s:cond},{t:'停損點',v:`進場價 ${dir===1?'−':'+'}${sp}%`,s:'賺到 1 倍停損距離後移保本'},{t:'出場點',v:EXITV,s:k==='nl'?'隔天日盤開盤賣':'夜盤收盤平倉'},{t:'口數',v:'—',s:`照停損距離算，最多 ${NM_MAX} 口`}]);
       if(T&&!live&&T.status==='closed')h+=`<div class="opnote">上一晚（${C.date.slice(5)}）：${T.entry_at} ${side} ${fmt(T.entry)} → ${T.exit_at} ${T.why} ${fmt(T.exit)}，${vmPn(T.pnl)}</div>`;
@@ -2175,7 +2175,7 @@ function planAlerts(){
   // 15:00–15:15 夜盤計畫
   if(wk&&mn>=900&&mn<915&&C&&C.date===d){const a=[],dc=C.day_close;
     a.push(C.above_ma?`季線多：22:00 判斷（21:59 高於夜盤 VWAP 和 ${fmt(dc)} 就做多）`:'季線多：日盤在季線下，今晚不做');
-    a.push(`23:00 偏弱空：22:59 低於夜盤 VWAP 和 ${fmt(dc)} 就做空`);
+    a.push(`23:00 偏弱空：22:59 低於夜盤 VWAP 50 點以上、也低於 ${fmt(dc)} 就做空`);
     a.push(`急跌反彈多：先跌破 ${fmt(Math.round(dc*0.99))}，再反彈 400 點才做多`);
     const n=Y&&Y.now;if(n&&n.dir){const dd=n.dir,ok=dd.all&&dd.all===dd.daily;a.push(P?`順勢回檔：持有${dn(P.dir)}單，停損 ${fmt(Math.round(P.stop))}`:ok?`順勢回檔：只找${dn(dd.all)}點，回檔轉折時通知`:'順勢回檔：方向不一致，先不做')}
     notify(`plan-n-${d}`,'今晚夜盤計畫',a.join('\n'))}
