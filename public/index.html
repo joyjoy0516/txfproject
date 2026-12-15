@@ -787,7 +787,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・季線多</h2><span class="hint">日盤收在季線上才做・22:00 進場・抱到隔天 08:45</span></div>
     <div id="nlOp"><div class="fwait">資料準備中…</div></div>
-    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>啟動：</b>當天日盤收盤在季線（日 K MA60）之上才做；在季線下（空頭）自動停。<br><b>判斷：</b>21:59 收盤價同時高於夜盤 VWAP（15:00 起的成交量加權平均價）和當天日盤收盤。<br><b>進場：</b>22:00 開盤做多。每晚最多 1 筆。<br><b>停損：</b>進場價 −1.5%。浮盈到 1 倍停損距離後，停損移到進場價（保本）。<br><b>出場：</b>沒被停損就抱到隔天日盤 08:45 開盤賣（開盤跳空穿過停損也用開盤價）。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險），最多 5 口。<br><b>為什麼：</b>2026-12 用 2,520 種夜盤規則搜尋，只用 1–8 月挑、9–12 月驗證：夜盤做多在空頭時會虧，加上季線濾網後空頭自動停。取代原本的「美股開盤後轉強做多」（9–12 月幾乎沒賺、還有一晚虧 4.6 萬）。<br><b>2026 回測：</b>84 筆、勝率 61%、PF 1.76、+7,086 點（1 口，扣 6 點）；照 2 萬風險口數 +23.4 萬，單晚最大虧 −1.97 萬。現在在季線下，所以近 2 月只做了 4 次。僅供研究，不構成投資建議。<div id="nlHist" style="margin-top:8px"></div></div></details>
+    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>啟動：</b>當天日盤收盤在季線（日 K MA60）之上才做；在季線下（空頭）自動停。<br><b>判斷：</b>21:59 收盤價同時高於夜盤 VWAP（15:00 起的成交量加權平均價）和當天日盤收盤。<br><b>進場：</b>22:00 開盤做多。每晚最多 1 筆。<br><b>停損：</b>進場價 −1.5%。浮盈到 1 倍停損距離後，停損移到進場價（保本）。<br><b>出場：</b>沒被停損就抱到隔天日盤 08:45 開盤賣（開盤跳空穿過停損也用開盤價）。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險），最多 5 口。<br><b>為什麼：</b>2026-12 用 2,520 種夜盤規則搜尋，只用 1–8 月挑、9–12 月驗證：夜盤做多在空頭時會虧，加上季線濾網後空頭自動停。取代原本的「美股開盤後轉強做多」（9–12 月幾乎沒賺、還有一晚虧 4.6 萬）。<br><b>2026 回測：</b>84 筆、勝率 61%、PF 1.76、+7,086 點（1 口，扣 6 點）；照 2 萬風險口數 +23.4 萬，單晚最大虧 −1.97 萬。現在在季線下，所以近 2 月只做了 4 次。<br><b>觀察中：賺後才做版（2026-12-15 加）：</b>只在這個策略自己最近 5 筆（全部照做的紙上紀錄）點數合計 &gt; 0 時才做。2022–2026 五年回測：上一段 5 筆合計賺之後的下一筆平均 +51 點、合計虧之後 −11 點；只做賺後 169 筆、勝率 63%、+28.7 萬、最大回落 −5 萬，2023–2026 每年都賺（2022 沒出手）；全部照做 355 筆 +16.8 萬、回落 −18.8 萬，2022、2024、2025 都虧。這是測過多種條件後才發現的規律，先只在卡片和紀錄上標示「賺後版做／跳過」，觀察 1–2 個月再決定要不要改規則。僅供研究，不構成投資建議。<div id="nlHist" style="margin-top:8px"></div></div></details>
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・23:00 偏弱做空</h2><span class="hint">23:00 進場・04:59 夜盤收盤出場</span></div>
     <div id="nsOp"><div class="fwait">資料準備中…</div></div>
@@ -1910,7 +1910,10 @@ const nsL=T=>{const L=nmLots(T.risk);return T&&T.half?{...L,n:Math.max(1,Math.fl
 function nmHist(kind){const h=((S.nm&&S.nm.history)||[]).filter(x=>x.kind===kind).slice(0,12);
   if(!h.length)return '<div class="opsm">紀錄：還沒有</div>';
   const LF=kind==='nb'?ovnLots:nmLots,side=kind==='ns'?'空':'多',MX=kind==='nb'?15:NM_MAX;
-  return `<div class="table-wrap"><table><thead><tr><th>夜盤</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${h.map(x=>{const L=x.risk?(kind==='ns'?nsL(x):LF(x.risk)).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span>${x.note?`<div class="ssub">${x.note}</div>`:''}</td><td>${hLot(L)}</td><td>${x.entry_at} ${side} ${fmt(x.entry)}</td><td class="hm">${x.stop!=null?`${fmt(x.stop)}（${fmt(x.risk)} 點）`:x.risk?`${fmt(x.risk)} 點`:'—'}</td><td>${x.exit_at} ${x.why} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">「回測」＝上線（2026-12-07）前，用同一套規則和 1 分 K 算出來的；「實盤」＝網站當晚即時記錄。口數照你現在的本金、每筆風險設定和每筆停損距離算（最多 ${MX} 口）；收益＝點數（已扣 6 點）× 口數 × 10。</div>`}
+  return `<div class="table-wrap"><table><thead><tr><th>夜盤</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${h.map(x=>{const L=x.risk?(kind==='ns'?nsL(x):LF(x.risk)).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span>${x.nlf!=null?`<span class="tg" style="margin-left:4px;color:${x.nlf?'#4fe0b5':'var(--muted)'}">賺後版${x.nlf?'做':'跳過'}</span>`:''}${x.note?`<div class="ssub">${x.note}</div>`:''}</td><td>${hLot(L)}</td><td>${x.entry_at} ${side} ${fmt(x.entry)}</td><td class="hm">${x.stop!=null?`${fmt(x.stop)}（${fmt(x.risk)} 點）`:x.risk?`${fmt(x.risk)} 點`:'—'}</td><td>${x.exit_at} ${x.why} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">「回測」＝上線（2026-12-07）前，用同一套規則和 1 分 K 算出來的；「實盤」＝網站當晚即時記錄。口數照你現在的本金、每筆風險設定和每筆停損距離算（最多 ${MX} 口）；收益＝點數（已扣 6 點）× 口數 × 10。</div>`}
+// 季線多「賺後才做」觀察版（2026-12-15）：只標示，不改規則
+function nlfNote(F,T){if(!F||!F.last)return '';const sg=v=>`${v>=0?'+':''}${fmt(v)}`,cur=T&&['pending','open','hold'].includes(T.status),A=F.all,O=F.take;
+  return `<div class="opnote"><b>觀察中・賺後才做版：</b>最近 ${F.n} 筆合計 <b style="color:${F.sum>0?'#4fe0b5':'#ff6b72'}">${sg(F.sum)} 點</b>（${F.last.map(x=>`${md(x.d)} ${sg(x.pnl)}`).join('、')}）→ ${cur?'今晚這筆':'下一筆'}賺後版<b style="color:${F.on?'#4fe0b5':'var(--muted)'}">${F.on?'會做':'不做'}</b>。${O?`五年回測（2022–2026）：只做賺後 ${O.n} 筆、勝率 ${O.win}%、+${(O.tw/1e4).toFixed(1)} 萬、最大回落 ${(O.dd/1e4).toFixed(1)} 萬；全部照做 ${A.n} 筆 +${(A.tw/1e4).toFixed(1)} 萬、回落 ${(A.dd/1e4).toFixed(1)} 萬。`:''}只是標示，網站規則和口數不變。</div>`}
 function renderNmOp(){
   const N=S&&S.nm,C=N&&N.cur,live=N&&N.live,sg=v=>`${v>=0?'+':''}${fmt(v)}`;
   for(const [k,el] of [['nl',$('#nlOp')],['ns',$('#nsOp')]]){if(!el)continue;if(!N){el.innerHTML='<div class="fwait">資料準備中…</div>';continue}
@@ -1932,6 +1935,7 @@ function renderNmOp(){
       if(T&&!live&&T.status==='closed')h+=`<div class="opnote">上一晚（${C.date.slice(5)}）：${T.entry_at} ${side} ${fmt(T.entry)} → ${T.exit_at} ${T.why} ${fmt(T.exit)}，${vmPn(T.pnl)}</div>`;
       else if(T&&!live&&T.status==='none')h+=`<div class="opnote">上一晚（${C.date.slice(5)}）：沒有訊號</div>`;
       else if(T&&!live&&T.status==='off')h+=`<div class="opnote">上一晚（${C.date.slice(5)}）：日盤在季線下，沒做</div>`}
+    if(k==='nl')h+=nlfNote(N.nlf,T);
     OPH[k]=h;el.innerHTML=h;const hh=$('#'+k+'Hist');if(hh)hh.innerHTML=nmHist(k)}
   renderNbOp();capUI();
 }
