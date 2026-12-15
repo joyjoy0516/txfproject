@@ -2071,8 +2071,10 @@ document.addEventListener('input',e=>{const id=e.target.id;
 // ---- 訊號通知 ----
 let ntOn=store.get('nt.on')==='1',actx=null;
 function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,0.25].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.3,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.2);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+0.22)})}catch(e){}}
+// 2026-12-15：只通知「需要你動作」的：進場、移停損／保本（要改停損單）、平倉提醒、每天掛單摘要、風控停手。其他（已出場、觀察用、環境改變、九轉…）只看網頁
+const NT_ACT=/^(test|plan|orbplan|close|sysig|systop|orb-|orbbe|vwz-|sig-|be-|szin|ovn-|nl-|ns-|nb-|nlbe|nsbe|dd-|jr-kill)/;
 function notify(key,title,body){
-  if(!ntOn)return;const k='nt.sent.'+key;if(store.get(k))return;store.set(k,'1');
+  if(!ntOn||!NT_ACT.test(key))return;const k='nt.sent.'+key;if(store.get(k))return;store.set(k,'1');
   beep();try{if(window.Notification&&Notification.permission==='granted')new Notification(title,{body,tag:key})}catch(e){}
   const old=document.title;document.title='🔔 '+title;setTimeout(()=>document.title=old,15000);
 }
@@ -2080,7 +2082,7 @@ function ntUI(){$$('#ntBtn,.ntBtn').forEach(b=>{b.classList.toggle('on',ntOn);b.
   if(ntOn&&window.Notification&&Notification.permission==='denied')$('#ntMsg').textContent='瀏覽器封鎖了通知，只會響提示音和改分頁標題；要跳出通知請到瀏覽器網站設定允許通知。'}
 document.addEventListener('click',async e=>{
   if(e.target.id==='ntBtn'||e.target.classList.contains('ntBtn')){ntOn=!ntOn;store.set('nt.on',ntOn?'1':'0');if(ntOn){beep();try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}}ntUI()}
-  if(e.target.id==='ntTest'||e.target.classList.contains('ntTest')){const b=e.target,was=ntOn;ntOn=true;try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}notify('test'+Date.now(),'測試通知','訊號出現時會像這樣跳出來');ntOn=was;const P=window.Notification?Notification.permission:'none',msg=P==='granted'?'已送出：應該有提示音和跳出通知':P==='denied'?'只有提示音：瀏覽器封鎖了通知，請到網站設定允許':P==='none'?'只有提示音：這個瀏覽器不支援通知（iPhone 要先加到主畫面）':'只有提示音：還沒允許通知';b.textContent=msg;setTimeout(()=>b.textContent='測試通知',6000)}
+  if(e.target.id==='ntTest'||e.target.classList.contains('ntTest')){const b=e.target,was=ntOn;ntOn=true;try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}notify('test'+Date.now(),'測試通知','訊號出現時會像這樣跳出來');ntOn=was;const P=window.Notification?Notification.permission:'none',msg=P==='granted'?'已送出。之後只通知要你動作的：進場、改停損、平倉提醒、08:40／15:00 掛單摘要':P==='denied'?'只有提示音：瀏覽器封鎖了通知，請到網站設定允許':P==='none'?'只有提示音：這個瀏覽器不支援通知（iPhone 要先加到主畫面）':'只有提示音：還沒允許通知';b.textContent=msg;setTimeout(()=>b.textContent='測試通知',6000)}
 });
 // 策略測試（模組 A）：通知開著時每 30 秒抓一次精簡狀態
 let syLiteAt=0,SYL=null;
@@ -2127,7 +2129,42 @@ function renderTd9(){const el=$('#td9Body');if(!el)return;const T=td9Calc();if(!
   el.innerHTML=h}
 function checkTd9Alert(){const T=td9Calc();if(!T)return;const E=T.ev.at(-1);if(!E||E.i!==T.n-1)return;const u=E.dir===1;
   notify(`td9-${E.t}-${E.dir}`,`5 分 K ${u?'上漲':'下跌'}九轉（${E.t.slice(11,16)}）`,u?'這段很強：多單續抱、別再追多，不要反手做空':'這段很弱：空單續抱、別再追空，不要反手做多')}
+// 每天掛單摘要與平倉提醒（網頁開著才會響）
+function planAlerts(){
+  const tn=new Date(Date.now()+8*3600e3),mn=tn.getUTCHours()*60+tn.getUTCMinutes(),dw=tn.getUTCDay(),d=tn.toISOString().slice(0,10);
+  const V=S.vm,N=S.nm,C=N&&N.cur,OV=S.ovn&&S.ovn.cur,Y=(typeof SYL!=='undefined'&&SYL)||SY,P=Y&&Y.now&&Y.now.pos,dn=x=>x===1?'多':'空';
+  const wk=dw>=1&&dw<=5;
+  // 08:35–08:50 日盤計畫
+  if(wk&&mn>=515&&mn<530){const a=[];
+    if(C&&C.nl&&C.nl.status==='hold')a.push(`08:45 開盤賣：季線多 ${fmt(C.nl.entry)} 多單`);
+    if(OV&&OV.status==='hold')a.push(`08:45 開盤賣：大漲隔夜多 ${fmt(OV.entry)} 多單（停損 ${fmt(OV.stop)}）`);
+    if(P)a.push(`順勢回檔${dn(P.dir)}單續抱，停損單 ${fmt(Math.round(P.stop))}`);
+    if(S.gap&&S.gap.trigger)a.push(`開盤 ≤ ${fmt(S.gap.trigger)} 是跳空日：等反彈失敗做空`);
+    if(V&&V.day){a.push(V.day.on?'跌破開盤區間空：今天做，09:15 區間確定後通知掛單價':'跌破開盤區間空：波動不夠，今天不做');
+      const Z=V.day.vwz;if(V.day.on&&Z)a.push(Z.take?`跌破VWAP空：今天會做（最近 5 筆合計 ${Z.sum} 點），跌破時通知`:'跌破VWAP空：今天不做')}
+    a.push('日盤漲 ≥1% 時 13:40 通知大漲隔夜多');
+    notify(`plan-d-${d}`,'今天日盤計畫',a.join('\n'))}
+  // 09:15–09:40 跌破開盤區間：區間確定，掛觸價單
+  {const T=V&&V.day&&V.day.on&&V.day.today;if(wk&&T&&T.status==='watch'&&T.final&&mn<580){const L=dayL('orb',orbLots(T.stop0-T.lo));
+    notify(`orbplan-${d}`,'跌破開盤區間空：現在掛單',`區間 ${fmt(T.lo)}–${fmt(T.hi)}。掛觸價賣出 ${fmt(T.lo-1)}（跌破 ${fmt(T.lo)}）${L.n} 口；成交後掛停損買回 ${fmt(T.stop0)}；13:44 前平倉`)}}
+  // 13:38–13:44 日盤平倉提醒
+  if(wk&&mn>=818&&mn<825){const a=[],T=V&&V.day&&V.day.today,W=V&&V.day&&V.day.vwz&&V.day.vwz.take&&V.day.vwz.today,G=S.gapv&&S.gapv.day;
+    if(T&&T.status==='open')a.push(`跌破區間空 ${fmt(T.entry)}`);if(W&&W.status==='open')a.push(`跌破VWAP空 ${fmt(W.entry)}`);
+    for(const t of (G&&G.trades)||[])if(t.status==='open')a.push(`跳空日反彈失敗空 ${fmt(t.entry)}`);
+    if(a.length)notify(`close-d-${d}`,'13:44 收盤前平倉',a.join('、')+'：日盤策略不留倉')}
+  // 15:00–15:15 夜盤計畫
+  if(wk&&mn>=900&&mn<915&&C&&C.date===d){const a=[],dc=C.day_close;
+    a.push(C.above_ma?`季線多：22:00 判斷（21:59 高於夜盤 VWAP 和 ${fmt(dc)} 就做多）`:'季線多：日盤在季線下，今晚不做');
+    a.push(`23:00 偏弱空：22:59 低於夜盤 VWAP 和 ${fmt(dc)} 就做空`);
+    a.push(`急跌反彈多：先跌破 ${fmt(Math.round(dc*0.99))}，再反彈 400 點才做多`);
+    const n=Y&&Y.now;if(n&&n.dir){const dd=n.dir,ok=dd.all&&dd.all===dd.daily;a.push(P?`順勢回檔：持有${dn(P.dir)}單，停損 ${fmt(Math.round(P.stop))}`:ok?`順勢回檔：只找${dn(dd.all)}點，回檔轉折時通知`:'順勢回檔：方向不一致，先不做')}
+    notify(`plan-n-${d}`,'今晚夜盤計畫',a.join('\n'))}
+  // 04:50–04:59 夜盤平倉提醒（23:00 空、急跌反彈多）
+  if(mn>=290&&mn<299&&C){const a=[];if(C.ns&&C.ns.status==='open')a.push(`23:00 偏弱空 ${fmt(C.ns.entry)}`);if(C.nb&&C.nb.status==='open')a.push(`急跌反彈多 ${fmt(C.nb.entry)}`);
+    if(a.length)notify(`close-n-${C.date}`,'04:59 夜盤收盤前平倉',a.join('、'))}
+}
 function checkAlerts(){
+  try{planAlerts()}catch(e){}
   checkTd9Alert();
   pollSysLite();
   {const v=rgVol(),t=rgTier(v);if(t){const p=store.get('regime.tier');if(p&&p!==t.k){const o=RGM.find(x=>x.k===p);notify(`regime-${(S.gapv&&S.gapv.date)||new Date().toISOString().slice(0,10)}-${t.k}`,'行情環境改變',`近 20 日平均振幅 ${v.toFixed(2)}%：從「${o?o.nm:p}」變成「${t.nm}」。預期每月約 +${(t.m*gvSet.cap*gvSet.risk/100/20000).toFixed(1)} 萬`)}store.set('regime.tier',t.k)}}
