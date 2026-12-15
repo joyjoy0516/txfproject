@@ -788,6 +788,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="sysgrid" id="syDir" style="margin-top:10px"></div>
     <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button class="ntBtn" type="button">開啟訊號通知</button><button class="ntTest" type="button">測試通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
     <div class="opnote">只在夜盤進場、順著日K方向。另外三個夜盤策略：季線多（22:00，日盤在季線上才做）、23:00 偏弱做空、急跌反彈多（23:00 空單還在時不做）。</div>
+    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>方向：</b>日 K 收盤對 MA89、30 分 K、5 分 K、1 分 K 四個方向一致才找進場點，只順著日 K 方向做；不一致就空手。<br><b>進場：</b>只在夜盤（15:00–05:00）。5 分 K 回檔碰到 MA21、沒有跌破（做空時是站上）MA89，再出現帶動 5MA 轉向的紅 K（做空是黑 K）→ 下一根 5 分 K 開盤進場。<br><b>停損：</b>回檔的低點 −2（做空是高點 +2），掛停損單；停損距離超過 120 點不做。<br><b>移保本與出場：</b>多單賺到 1.5 倍停損距離、空單賺到 1 倍後，停損移到成本；之後停損跟著轉折點移動（多單看 90 分 K、空單看 30 分 K），碰到就出場。不設停利，可以抱到日盤。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險），最多 15 口。<br><span id="syBtx"></span><div id="syHist2" style="margin-top:8px"></div></div></details>
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・季線多</h2><span class="hint">日盤收在季線上才做・22:00 進場・抱到隔天 08:45</span></div>
     <div id="nlOp"><div class="fwait">資料準備中…</div></div>
@@ -2329,6 +2330,15 @@ function loadSys(force){
   fetch('api/mysys',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.bars){SY=j;syAt=Date.now();try{sysChip();checkSysAlerts(j)}catch(e){}}else if(j&&j.error&&!SY)$('#syDir').innerHTML=`<div class="fwait">${j.error}</div>`}).catch(()=>{}).finally(()=>{syBusy=false;if(SY&&tab==='sys')renderSys()});
 }
 const dirTxt=d=>d===1?'多':d===-1?'空':'不一致',dirCls=d=>d===1?'l':d===-1?'s':'n';
+// 順勢回檔卡片：規則、回測與紀錄（像季線多的表格）
+function renderSyHist(){const Y=SY;if(!Y)return;const B=Y.bt,bx=$('#syBtx');
+  if(bx&&B&&B.A){const pc=v=>Math.round(v*100);bx.innerHTML=`<b>回測（${(B.years.find(y=>y.A.n)||{}).y||''}～${B.to}，扣 ${B.cost} 點）：</b>${B.A.n} 筆、勝率 ${pc(B.A.win)}%、PF ${B.A.pf}、+${fmt(B.A.pts)} 點（1 口）。勝率低但賺的時候抱很久，靠少數大賺。逐年：${B.years.filter(y=>y.A.n).map(y=>`${y.y} ${y.A.pts>=0?'+':''}${fmt(y.A.pts)} 點（${y.A.n} 筆、PF ${y.A.pf}）`).join('、')}。2022 是虧的。僅供研究，不構成投資建議。`}
+  const el=$('#syHist2');if(!el)return;const rows=(Y.open?[Y.open]:[]).concat((Y.trades||[]).filter(t=>t!==Y.open&&t.et!==(Y.open&&Y.open.et))).slice(0,12);
+  if(!rows.length){el.innerHTML='<div class="opsm">紀錄：最近沒有交易</div>';return}
+  const pos=Y.now&&Y.now.pos;
+  el.innerHTML=`<div class="table-wrap"><table><thead><tr><th>進場日</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${rows.map(t=>{const L=t.risk?nLots(Math.round(t.risk)).n:null,side=t.dir===1?'多':'空',open=!t.xt,
+    pn=open?(pos&&pos.et===t.et?Math.round(pos.upnl-6):null):Math.round(t.pnl);
+    return `<tr><td>${md(t.et.slice(0,10))}${open?' <span class="tg pre" style="color:#ff6b72;border-color:#ff6b72">進行中</span>':''}</td><td>${hLot(L)}</td><td>${t.et.slice(11)} ${side} ${fmt(t.entry)}</td><td class="hm">${fmt(Math.round(t.stop0))}（${fmt(Math.round(t.risk))} 點）</td><td>${open?`持有中・停損 ${pos?fmt(Math.round(pos.stop)):'—'}${pos&&pos.be?'（已保本）':''}`:`${t.xt.slice(5)} ${t.reason||''} ${fmt(Math.round(t.exit))}`}</td><td>${pn!=null?vmPn(pn):'—'}</td><td>${pn!=null?hTw(pn,L):'—'}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">網站從 ${(Y.from||'').slice(0,10)} 起的 5 分 K 逐筆算出來的紀錄（進行中的單用目前價格估，已扣 6 點）。口數照你現在的本金、每筆風險和每筆停損距離算；收益＝點數 × 口數 × 10。</div>`}
 function renderSys(){
   const Y=SY,n=Y.now;if(!n)return;
   const dd=n.dir,ok=dd.all&&dd.all===dd.daily;
@@ -2343,7 +2353,7 @@ function renderSys(){
     const c=n.cond,d=dd.all;
     h=`<div class="sysbox"><b>空手等待</b>　${!ok?'三週期或日K方向不一致，這時不找進場點。':`方向${d===1?'偏多':'偏空'}，等回檔轉折：`}`+(ok&&c?`<div class="syck"><i class="${c.touched?'ok':'no'}">${c.touched?'✓':'○'} 回檔碰到 MA21</i><i class="${c.held?'ok':'no'}">${c.held?'✓':'○'} 沒${d===1?'跌破':'站上'} MA89</i><i class="${c.turn?'ok':'no'}">${c.turn?'✓':'○'} 帶動 5MA ${d===1?'上揚的紅 K':'下彎的黑 K'}</i></div>`:'')+`</div>`;
   }
-  $('#syNow').innerHTML=h;renderNightOp();
+  $('#syNow').innerHTML=h;renderNightOp();try{renderSyHist()}catch(e){}
   $('#syHint').textContent=`5 分 K 收盤 ${n.t.slice(5)}・每分鐘更新`;
   drawSys();
   // 交易表
