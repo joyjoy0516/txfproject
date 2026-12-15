@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  taipeiNow, addDays, nearMonth, activeSession, loadDailyFile, fetchMis, aggregate, hm,
+  taipeiNow, addDays, nearMonth, activeSession, loadDailyFile, fetchMis, aggregate, hm, PRODUCT, DAILY_SUB, LIVE_PREFIX,
 } from './lib/market.mjs';
 import { computeLevels } from './lib/levels.mjs';
 import { computeRating } from './lib/rating.mjs';
@@ -31,6 +31,7 @@ import { MySystem, positionAdvice } from './lib/mysys.mjs';
 import { withPreopen } from './lib/preopen.mjs';
 import { OvernightLong } from './lib/overnight.mjs';
 import { NightMods } from './lib/nightmods.mjs';
+import { Push } from './lib/push.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 // 網頁版本：public/index.html 的修改時間（每 15 秒檢查一次）；網頁發現版本變了就自動重新整理
@@ -86,8 +87,9 @@ const volMods = new VolMods(DATA);
 const ovnLong = new OvernightLong(DATA);
 const nightMods = new NightMods(DATA);
 const shortZone = new ShortZone(DATA);
+const push = new Push(DATA, log);
 let mysysGz = { json: null, gz: null };
-const mySys = new MySystem(DATA, process.env.MYSYS_DAILY_DIR || undefined);
+const mySys = new MySystem(DATA, process.env.MYSYS_DAILY_DIR || path.join(DATA, DAILY_SUB));
 let hrCache = { key: null, v: null };
 let nightAt = 0, nightBusy = false;
 async function refreshNightTraining(force = false) {
@@ -160,7 +162,7 @@ async function backfill() {
 
 async function loadLive(contract) {
   if (live[contract]) return;
-  try { live[contract] = JSON.parse(await fs.readFile(path.join(DATA, `live-${contract}.json`), 'utf8')); }
+  try { live[contract] = JSON.parse(await fs.readFile(path.join(DATA, `${LIVE_PREFIX}${contract}.json`), 'utf8')); }
   catch { live[contract] = {}; }
 }
 async function saveLive() {
@@ -169,7 +171,7 @@ async function saveLive() {
     // 只保留近 10 天
     const cutoff = addDays(taipeiNow().date, -10);
     for (const k of Object.keys(m)) if (k < cutoff) delete m[k];
-    await fs.writeFile(path.join(DATA, `live-${c}.json`), JSON.stringify(m));
+    await fs.writeFile(path.join(DATA, `${LIVE_PREFIX}${c}.json`), JSON.stringify(m));
   }
 }
 
@@ -486,6 +488,27 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(state ? 200 : 503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(state || { error: '資料準備中' }));
   }
+  // ---- 手機推播 ----
+  const STATIC = { '/sw.js': 'application/javascript; charset=utf-8', '/manifest.webmanifest': 'application/manifest+json', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png' };
+  if (STATIC[url.pathname]) {
+    try { const b = await fs.readFile(path.join(ROOT, 'public', url.pathname.slice(1)));
+      res.writeHead(200, { 'Content-Type': STATIC[url.pathname], 'Cache-Control': url.pathname === '/sw.js' ? 'no-cache' : 'max-age=86400' }); return res.end(b); }
+    catch { res.writeHead(404); return res.end(); }
+  }
+  if (url.pathname.startsWith('/api/push/')) {
+    const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+    if (url.pathname === '/api/push/key') return send(200, push.view());
+    if (req.method !== 'POST') return send(405, { error: 'POST only' });
+    let raw = ''; for await (const c of req) { raw += c; if (raw.length > 8192) return send(413, { error: 'too large' }); }
+    let j; try { j = JSON.parse(raw || '{}'); } catch { return send(400, { error: 'bad json' }); }
+    try {
+      if (url.pathname === '/api/push/sub') return send(200, push.subscribe(j));
+      if (url.pathname === '/api/push/unsub') return send(200, push.unsubscribe(String(j.endpoint || '')));
+      if (url.pathname === '/api/push/ack') return send(200, push.ack(String(j.key || '').slice(0, 120)));
+      if (url.pathname === '/api/push/test') return send(200, await push.test(String(j.endpoint || '')));
+    } catch (e) { return send(400, { error: e.message }); }
+    return send(404, { error: 'not found' });
+  }
   if (url.pathname === '/' || url.pathname === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(await fs.readFile(path.join(ROOT, 'public', 'index.html')));
@@ -507,6 +530,7 @@ await volMods.load();
 await ovnLong.load();
 await nightMods.load();
 await shortZone.load();
+await push.load().catch((e) => log('推播載入失敗：', e.message));
 await mySys.load().catch((e) => log('我的系統載入失敗：', e.message));
 setInterval(() => mySys.load().catch(() => {}), 3600e3);
 setInterval(() => { gapSignal.save(); gapVwap.save(); volMods.save(); ovnLong.save(); nightMods.save(); shortZone.save(); }, 60e3);
@@ -527,5 +551,8 @@ await backfill();
 await loadHrDays().catch((e) => log('一小時波動資料載入失敗：', e.message));
 setInterval(() => loadHrDays().catch(() => {}), 3600e3);
 await tick();
+// 手機推播：每 30 秒看要不要發；進場訊號沒按收到就每 30 秒重送
+setInterval(async () => { try { let Y = null; try { Y = mySys.update(daily, live, predictor.hist); } catch {} await push.run(state, Y, taipeiNow()); } catch (e) { log('推播錯誤：', e.message); } }, 30e3);
+setInterval(() => push.repeat().catch((e) => log('推播重送錯誤：', e.message)), 10e3);
 server.listen(PORT, () => log(`台指期 ${BAR_MIN} 分 K 壓力支撐 → http://localhost:${PORT}`));
 process.on('SIGINT', async () => { await saveLive().catch(() => {}); process.exit(0); });

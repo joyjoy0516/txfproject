@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1017"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b1017'/%3E%3Cpath d='M3 11l3-3 2 2 5-5' stroke='%234fe0b5' stroke-width='1.8' fill='none'/%3E%3C/svg%3E"><title>台指期 10 分 K 壓力支撐</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1017"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="台指期"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b1017'/%3E%3Cpath d='M3 11l3-3 2 2 5-5' stroke='%234fe0b5' stroke-width='1.8' fill='none'/%3E%3C/svg%3E"><title>台指期 10 分 K 壓力支撐</title><style>
 :root{color-scheme:dark;--bg:#080b10;--panel:#101720;--line:#202a36;--ink:#edf4f1;--muted:#84918f;--dim:#5d6b69;--green:#4fe0b5;--red:#ff6b72;--amber:#f2bd5a;--navh:0px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -722,7 +722,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 <section class="pane" data-pane="entry">
   <section class="panel opcard"><div class="ptitle"><h2>日盤策略・跳空日反彈失敗做空</h2><span class="hint">08:45–13:44・只做空</span></div>
     <div id="dayOp"><div class="fwait">資料準備中…</div></div>
-    <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button id="ntBtn" type="button">開啟訊號通知</button><button class="ntTest" type="button">測試通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
+    <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button id="ntBtn" type="button">開啟訊號通知</button><button class="pushBtn" type="button">開啟手機推播</button><button class="ntTest" type="button">測試通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
     <div class="vixbox" id="gvBox" hidden><svg id="gvChart" role="img" aria-label="今天的 5 分 K、VWAP 與進場點位"></svg></div>
     <div class="vixkey" id="gvKey" hidden><span><i style="background:#f2bd5a"></i>VWAP</span><span><i style="background:#ff6b72"></i>停損</span><span><i style="background:#77a8ff"></i>進場</span><span><i style="background:#edf4f1"></i>現價</span></div>
     <div class="opnote">只在跳空開低的日子做。高波動時另外看下面的「跌破開盤區間做空」，同一天兩個都出訊號可以都做（5 年只有 29 天重疊）。</div>
@@ -786,7 +786,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・順勢回檔</h2><span class="hint" id="syHint">15:00–05:00 出訊號・可抱到日盤</span></div>
     <div id="nightOp"><div class="fwait">資料準備中…</div></div>
     <div class="sysgrid" id="syDir" style="margin-top:10px"></div>
-    <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button class="ntBtn" type="button">開啟訊號通知</button><button class="ntTest" type="button">測試通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
+    <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button class="ntBtn" type="button">開啟訊號通知</button><button class="pushBtn" type="button">開啟手機推播</button><button class="ntTest" type="button">測試通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
     <div class="opnote">只在夜盤進場、順著日K方向。另外三個夜盤策略：季線多（22:00，日盤在季線上才做）、23:00 偏弱做空、急跌反彈多（23:00 空單還在時不做）。</div>
     <details class="xp"><summary>規則、回測與紀錄</summary><div><b>方向：</b>日 K 收盤對 MA89、30 分 K、5 分 K、1 分 K 四個方向一致才找進場點，只順著日 K 方向做；不一致就空手。<br><b>進場：</b>只在夜盤（15:00–05:00）。5 分 K 回檔碰到 MA21、沒有跌破（做空時是站上）MA89，再出現帶動 5MA 轉向的紅 K（做空是黑 K）→ 下一根 5 分 K 開盤進場。<br><b>停損：</b>回檔的低點 −2（做空是高點 +2），掛停損單；停損距離超過 120 點不做。<br><b>移保本與出場：</b>多單賺到 1.5 倍停損距離、空單賺到 1 倍後，停損移到成本；之後停損跟著轉折點移動（多單看 90 分 K、空單看 30 分 K），碰到就出場。不設停利，可以抱到日盤。<br><b>口數：</b>每筆最多虧 2 萬（照你的本金和每筆風險），最多 15 口。<br><span id="syBtx"></span><div id="syHist2" style="margin-top:8px"></div></div></details>
   </section>
@@ -2074,10 +2074,30 @@ function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioConte
 // 2026-12-15：只通知「需要你動作」的：進場、移停損／保本（要改停損單）、平倉提醒、每天掛單摘要、風控停手。其他（已出場、觀察用、環境改變、九轉…）只看網頁
 const NT_ACT=/^(test|plan|orbplan|close|sysig|systop|orb-|orbbe|vwz-|sig-|be-|szin|ovn-|nl-|ns-|nb-|nlbe|nsbe|dd-|jr-kill)/;
 function notify(key,title,body){
-  if(!ntOn||!NT_ACT.test(key))return;const k='nt.sent.'+key;if(store.get(k))return;store.set(k,'1');
+  if(!ntOn||!NT_ACT.test(key))return;if(pushSub&&!/^(dd-|jr-kill|test)/.test(key))return; // 手機推播開著：交給主機發，網頁不重複
+  const k='nt.sent.'+key;if(store.get(k))return;store.set(k,'1');
   beep();try{if(window.Notification&&Notification.permission==='granted')new Notification(title,{body,tag:key})}catch(e){}
   const old=document.title;document.title='🔔 '+title;setTimeout(()=>document.title=old,15000);
 }
+// ---- 手機推播（主機發，網頁關著也收得到；2026-12-15）----
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isStandalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+let pushSub=null;
+const pushReg=()=>('serviceWorker' in navigator)?navigator.serviceWorker.register('/sw.js'):Promise.resolve(null);
+async function pushState(){try{const r=await pushReg();pushSub=r&&r.pushManager?await r.pushManager.getSubscription():null;if(pushSub)pushSave().catch(()=>{})}catch(e){pushSub=null}pushUI()}
+function pushUI(){document.querySelectorAll('.pushBtn').forEach(b=>{b.classList.toggle('on',!!pushSub);b.textContent=pushSub?'手機推播已開（按一下測試）':'開啟手機推播'})}
+const u8=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSave(){if(!pushSub)return;await fetch('api/push/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:pushSub.toJSON(),cap:gvSet.cap,risk:gvSet.risk,max:gvSet.max})})}
+async function pushTest(btn){const r=await (await fetch('api/push/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:pushSub.endpoint})})).json();if(btn){btn.textContent=r.ok?'已送出測試，手機會一直響到你按「收到」':'測試失敗：'+(r.error||'');setTimeout(pushUI,8000)}}
+async function pushOn(btn){
+  if(isIOS&&!isStandalone){alert('iPhone 要先把網站加到主畫面：\n1. 用 Safari 打開這個網站\n2. 按下方「分享」→「加入主畫面」\n3. 從主畫面的「台指期」圖示打開，再按一次「開啟手機推播」');return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification){alert('這個瀏覽器不支援推播：Android 請用 Chrome；iPhone 請加到主畫面後從圖示打開（iOS 16.4 以上）');return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){alert('沒有允許通知：請到瀏覽器或手機設定，允許這個網站的通知');return}
+  const r=await pushReg();await navigator.serviceWorker.ready;const k=await (await fetch('api/push/key')).json();
+  pushSub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.pub)});
+  await pushSave();pushUI();await pushTest(btn)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pushBtn');if(!b)return;(pushSub?pushTest(b):pushOn(b)).catch(x=>alert('推播設定失敗：'+x.message))});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('capIn')&&pushSub)setTimeout(()=>pushSave().catch(()=>{}),100)});
+setTimeout(pushState,500);
 function ntUI(){$$('#ntBtn,.ntBtn').forEach(b=>{b.classList.toggle('on',ntOn);b.textContent=ntOn?'通知已開啟（按一下關閉）':'開啟訊號通知'});if(!$('#ntBtn'))return;
   if(ntOn&&window.Notification&&Notification.permission==='denied')$('#ntMsg').textContent='瀏覽器封鎖了通知，只會響提示音和改分頁標題；要跳出通知請到瀏覽器網站設定允許通知。'}
 document.addEventListener('click',async e=>{
