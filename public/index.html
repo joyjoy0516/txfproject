@@ -710,6 +710,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 <section class="pane" data-pane="chips">
   <section class="panel" id="chips"><div class="ptitle"><h2>籌碼（收盤後）</h2><span class="hint" id="cDate">—</span></div>
     <div id="cBody"><div class="fwait">籌碼資料讀取中…</div></div>
+    <div id="cOpt" style="margin-top:14px"></div>
     <div class="ccharts">
       <div class="fchart"><h3><span>外資台指淨未平倉（千口）</span><small>近 20 日</small></h3><svg id="cFi" viewBox="0 0 400 150" role="img" aria-label="外資台指淨未平倉近 20 日"></svg></div>
       <div class="fchart"><h3><span>微台散戶多空比（%）</span><small>近 20 日</small></h3><svg id="cTmf" viewBox="0 0 400 150" role="img" aria-label="微台散戶多空比近 20 日"></svg></div>
@@ -1332,6 +1333,29 @@ function spark(id,pts,{lab,refs=[],color='#f2bd5a',dot=true}={}){
   s.innerHTML=z;
 }
 // ---------- 籌碼 ----------
+function renderFiopt(F){
+  const el=$('#cOpt');if(!el)return;if(!F){el.innerHTML='';return}
+  const sg=v=>v==null?'—':`${v>0?'+':''}${fmt(Math.round(v))}`,col=v=>v==null?'var(--muted)':v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)',B=F.bt||{},T=F.today,md=d=>d.slice(5).replace('-','/');
+  const on=T&&T.pct<F.th,pend=(F.recent||[]).find(x=>x.pending);
+  let st;
+  if(!T)st=`<div class="sbig" style="--sc:var(--muted)"><b>資料不足</b><span>需要至少 120 天的歷史才能判斷</span></div>`;
+  else if(on)st=`<div class="sbig" style="--sc:#f2bd5a"><b>${md(F.date)} 出現：外資選擇權急轉空</b><span>Call−Put 淨口數單日 ${sg(T.delta)} 口，過去 ${T.n} 天裡只有 ${Math.round(T.pct*100)}% 的日子比這更低 → 回測上當晚偏多（逆勢），<b>只觀察，不下單</b></span></div>`;
+  else st=`<div class="sbig" style="--sc:var(--muted)"><b>${md(F.date)} 沒有出現</b><span>Call−Put 淨口數單日 ${sg(T.delta)} 口，在過去 ${T.n} 天的第 ${Math.round(T.pct*100)} 百分位（要低於 ${Math.round(F.th*100)}% 才算）</span></div>`;
+  if(pend)st+=`<div class="ssub" style="margin:6px 0 0">觀察中：${md(pend.d)} 15:30 價 ${fmt(pend.entry)}，−1% 是 ${fmt(pend.stop)}，等隔天 08:45 開盤看結果。</div>`;
+  const L=F.live||{n:0};
+  const rows=(F.recent||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.src==='live'?' pre':''}">${x.src==='live'?'觀察':'回測'}</span></td><td>${sg(x.delta)}<div class="ssub">${Math.round(x.pct*100)}%</div></td><td>${x.entry?fmt(x.entry):'—'}</td><td>${x.pending?'等隔天開盤':x.exit!=null?`${x.why==='停損'?'停損':'隔天開'} ${fmt(x.exit)}`:'—'}</td><td><b style="color:${col(x.pnl)}">${x.pnl!=null?sg(x.pnl)+' 點':'—'}</b></td></tr>`).join('');
+  el.innerHTML=`<div class="ptitle"><h2 style="font-size:.92rem">觀察・外資選擇權急轉空（逆勢偏多）</h2><span class="hint">只顯示，不是買賣訊號</span></div>${st}
+  <details class="xp" style="margin-top:8px"><summary>規則、回測與紀錄</summary><div>
+  <b>看什麼：</b>外資台指選擇權（TXO）買權淨未平倉 − 賣權淨未平倉，跟前一個交易日比的增減。減少很多＝外資在選擇權突然轉空。<br>
+  <b>什麼時候算出現：</b>單日增減落在過去 250 個交易日最低 ${Math.round(F.th*100)}%（期交所約 15:00 後公布，網站拿到資料後更新）。<br>
+  <b>回測怎麼算：</b>出現當天 15:30 做多，停損 −1%，抱到隔天 08:45 開盤出場，扣 ${F.cost} 點。<br>
+  <b>回測（${B.from?B.from.slice(0,7):''}～${B.to?B.to.slice(0,7):''}）：</b>${B.n} 次，勝率 ${B.win}%，平均每次 <b>${sg(B.avg)} 點</b>（同時段每天都做多平均 ${sg(B.base_avg)}）；2024 ${sg(B.by_year?.[2024])}、2025 ${sg(B.by_year?.[2025])}、2026 ${sg(B.by_year?.[2026])} 點。<br>
+  <b style="color:var(--amber)">為什麼只觀察：</b>獲利集中在少數大漲日（最大一筆 ${B.best?.[0]?md(B.best[0][0])+' '+sg(B.best[0][1]):''} 點，隔天漲停）；拿掉最大 5 筆後平均只剩 ${sg(B.avg_trim5)} 點（每天做多 ${sg(B.base_avg_trim5)}）。平常大多是 −1% 停損（約 −400 點），連輸好幾次再等一次大賺。這條是從 240 種籌碼組合裡挑出來的，可能只是運氣。<br>
+  <b>怎麼參考：</b>出現時，當天日盤收紅的效果最好；日盤已經大跌（≥1%）時出現反而偏弱。出現的晚上網站有夜盤放空訊號時，照規則做但不要加碼。<br>
+  <b>上線後觀察：</b>${L.n?`${L.n} 次，賺 ${L.win} 次，合計 <b style="color:${col(L.pts)}">${sg(L.pts)} 點</b>`:'還沒有（2026-12-15 起記錄）'}。研究：research/chips_bt.mjs、fiopt_seed.mjs。
+  <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>日期</th><th>單日增減（口）・百分位</th><th>15:30 價</th><th>出場</th><th>點數</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="ssub" style="margin-top:6px">「回測」＝上線前用歷史資料算；「觀察」＝上線後網站自動記錄。點數是 1 口、已扣成本，僅供研究。</div></div></details>`;
+}
 function renderChips(c){
   if(!c){$('#cBody').innerHTML='<div class="fwait">尚無籌碼資料（期交所約 15:00 後公布）</div>';return}
   const L=c.last,sg=v=>v==null?'—':`${v>0?'+':''}${fmt(Math.round(v))}`,col=v=>v==null?'':v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
@@ -2248,7 +2272,7 @@ function render(){
     else if(isLive&&cr==='d')drawChart(S.bars,d,price,S.forming,{sessions:2,label:`近 2 盤 ${S.bar_min} 分 K`});
     else if(isLive)drawChart(S.bars,d,price,S.forming,{sessions:1,min:mob?48:72,max:mob?60:0,label:mob?`本盤 ${S.bar_min} 分 K（手機最多 5 小時）`:`本盤 ${S.bar_min} 分 K`});
     else drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
-  }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips)}
+  }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips);renderFiopt(S.chips&&S.chips.fiopt)}
   else if(tab==='sys'){loadSys();renderNmOp();ntUI();howBt();renderNight()}
   else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();renderShortZone();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap');$('#bwBody').innerHTML=bwHTML()}
   else if(tab==='summary')renderSummary();

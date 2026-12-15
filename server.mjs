@@ -372,7 +372,7 @@ function rebuild(contract, code) {
       const b = aggregate(sub, 30), sk = [...new Set(b.map((x) => x.skey))].slice(-12);
       return { bar_min: 30, sessions: 10, bars: b.filter((x) => sk.includes(x.skey)).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })) };
     } catch (e) { log('5 日線圖錯誤：', e.message); return null; } })(),
-    chips: chipTracker.view(),
+    chips: chipTracker.view(merged),
     fear: vix.daily.length || vix.intraday ? { ...computeFear(vix.daily, vix.intraday, vix.date), error: vix.error } : null,
     usvix: usVix.view(),
     nq: nq.view(),
