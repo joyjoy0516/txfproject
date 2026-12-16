@@ -55,7 +55,17 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 /* 當天（夜盤策略＝當晚）有進場但被停損：螢光紅框（2026-12-16）；保本、停利、收盤出場不算 */
 .panel.stopcard{border:2px solid #ff2d55!important;box-shadow:0 0 0 3px #ff2d5526,0 0 24px #ff2d5570;background:linear-gradient(180deg,#ff2d5516,transparent 120px)}.panel.stopcard .ptitle h2{color:#ff3b6b;text-shadow:0 0 10px #ff2d5599}.livb.stp{background:#ff2d55;color:#fff;font-size:.86rem;padding:2px 11px;box-shadow:0 0 10px #ff2d5599}
 /* 歷史紀錄：預設只顯示實盤，回測列收起來（2026-12-16） */
-.table-wrap:not(.showbt) tbody tr:has(.tg.bt){display:none}.btfold{display:inline-block;margin:6px 0 2px;padding:3px 10px;border:1px solid #2c3a48;border-radius:999px;background:transparent;color:#9aa8a5;font-size:.78rem;cursor:pointer}.btfold:hover{color:#edf4f1;border-color:#4a5b6b}@media (prefers-reduced-motion:reduce){.panel.livecard .livb{animation:none}}
+.table-wrap:not(.showbt) tbody tr:has(.tg.bt){display:none}.btfold{display:inline-block;margin:6px 0 2px;padding:3px 10px;border:1px solid #2c3a48;border-radius:999px;background:transparent;color:#9aa8a5;font-size:.78rem;cursor:pointer}.btfold:hover{color:#edf4f1;border-color:#4a5b6b}
+/* 2026-12-16 版面整理：今天不做的卡片縮成一行（點標題展開）、重複提醒只留一次、設定列集中、觀察卡收到最下面 */
+.panel.idle>*:not(.ptitle){display:none!important}.panel.idle{padding-top:12px;padding-bottom:12px;opacity:.72}.panel.idle .ptitle{margin:0}.panel.idle .ptitle .hint{display:none}.panel.idlex .ptitle{cursor:pointer}
+.dsn{display:none!important}#entryWarn .dsn{display:block!important;margin:0 0 12px}
+.ptop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#0d141c66}.ptop .opset{margin:0}.ptop .fcl{font-size:.88rem;color:var(--muted)}.ptop .fcl:empty{display:none}
+.gone{display:none!important}
+.obsgrp{margin-top:16px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px}.obsgrp>summary{cursor:pointer;color:var(--muted);font-size:.85rem}.obsgrp[open]>summary{margin-bottom:10px}
+.sidle{margin:2px 0 10px;font-size:.84rem;color:var(--muted)}.sidle:empty{display:none}.sidle a{color:var(--muted);text-decoration:underline dotted;cursor:pointer;margin-left:8px}
+#sumBody .opnote,#sumBody .dfoot>span,#sumBody section.panel.idlex{display:none}
+.btsSlot{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.panel.livecard .livb{animation:none}}
 .ptitle span{font:650 .65rem ui-monospace,monospace;color:var(--muted);letter-spacing:.1em}
 .meta{color:var(--muted);font-size:.76rem}
 .disc{font-size:.68rem;color:var(--dim);margin-top:10px;line-height:1.55}
@@ -658,6 +668,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 <main class="wrap">
 <section class="pane on" data-pane="summary">
   <div class="sstrip" id="sumStrip"></div>
+  <div class="sidle" id="sumIdle"></div>
   <div id="sumBody"><div class="fwait">資料準備中…</div></div>
   <div class="disc">每張卡片點「完整 →」可看詳細內容。僅供研究，不構成投資建議。</div>
 </section>
@@ -726,6 +737,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="entry">
+  <div class="ptop" id="entryTop"><span class="fcl" id="entryFc"></span></div><div id="entryWarn"></div>
   <section class="panel opcard"><div class="ptitle"><h2>日盤策略・跳空日反彈失敗做空</h2><span class="hint">08:45–13:44・只做空</span></div>
     <div id="dayOp"><div class="fwait">資料準備中…</div></div>
     <div class="opset"><label>本金 <input class="capIn" data-k="cap" type="number" inputmode="numeric" min="1"> 元</label><label>每筆風險 <input class="capIn s" data-k="risk" type="number" inputmode="decimal" step="0.1" min="0.1"> %</label><button id="ntBtn" type="button">開啟訊號通知</button><button class="pushBtn" type="button">開啟手機推播</button><button class="ntTest" type="button">測試通知</button><span class="opsm">口數＝本金 × 風險 ÷ 每口停損金額（最多 15 口）・設定存在這個瀏覽器</span></div>
@@ -782,8 +794,8 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div id="bwBody"><div class="fwait">資料準備中…</div></div>
     <details class="xp"><summary>規則、回測與紀錄</summary><div><b>條件：</b>跳空開低日（開盤比夜盤收盤低 0.2% 以上），當天已比開盤跌 1% 以上，1 分 K 收盤離當天最低點 200 點以上（由下往上穿過才算）。<br><b>進出：</b>下一分鐘開盤做多，停損 50 點（最近 30 分鐘低點更近就用它）、停利 100 點，同一分鐘兩個都碰到算停損，13:44 前出清。出場後要先跌回離最低不到 200 點才會算下一次，每天最多 3 次。<br><b>回測（2026 年，1 分 K，每筆扣 6 點）：</b>53 筆、勝率 51%、+1,082 點（1 口）。但其中 734 點來自 11 月；每筆多 10 點滑價剩 +552，多 20 點就歸零；2022–25 高波動期是虧的。<br><b>口數：</b>照你的本金和每筆風險算，但<b>最多 10 口</b>：停損只有 50 點，照 2 萬風險會到 35 口，滑價會被放大；每筆多滑 20 點這個策略就不賺。進場後馬上掛停損、停利單。<br>2026-12-16 由觀察改成實單。和跳空日反彈失敗空方向相反，同一天可能先後出現。僅供研究，不構成投資建議。<div id="bwHist" style="margin-top:10px"></div></div></details>
   </section>
-  <div class="shd" style="margin-top:18px"><h3>早盤方向判斷</h3><span>08:45 開盤前定案</span></div>
-  <section class="panel">
+  <div class="shd gone" style="margin-top:18px"><h3>早盤方向判斷</h3><span>08:45 開盤前定案</span></div>
+  <section class="panel gone">
     <div class="fhead"><h2 id="fcT">早盤判斷</h2><div class="st" id="fcSt"></div></div>
     <div class="fcards" id="fcCards" style="grid-template-columns:minmax(0,560px)"></div>
     <details class="xp"><summary>怎麼看</summary><div>開盤前更新＝前一日盤收盤後，再加入當晚夜盤（15:00–05:00）的結果，在早盤 08:45 開盤前定案的判斷。「對昨收」＝早盤（08:45–13:45）收盤比前一個日盤收盤高或低，就是一般說的漲跌；「盤中走勢」＝早盤收盤比開盤高或低。漲機率 55% 以上判「偏漲」、45% 以下判「偏跌」，中間為「方向不明」，方向不明不計入命中率。<br>回測方式：只用「當時已知」的資料訓練，每 10 個交易日重新訓練一次，逐日往後預測（walk-forward），不偷看未來。「每天猜同一邊」是最簡單的對照組，命中率要明顯高於它才算有用；「有把握時」只算漲機率 ≥55% 或 ≤45% 的日子。<br>前一日收盤時就做的判斷（不含夜盤）回測只有約 53%，接近擲硬幣，所以不列出。<br><span id="fHowBt"></span></div></details>
@@ -791,6 +803,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
 </section>
 
 <section class="pane" data-pane="sys">
+  <div class="ptop" id="sysTop"><span class="fcl" id="sysFc"></span></div>
   <section class="panel opcard"><div class="ptitle"><h2>夜盤策略・順勢回檔</h2><span class="hint" id="syHint">15:00–05:00 出訊號・可抱到日盤</span></div>
     <div id="nightOp"><div class="fwait">資料準備中…</div></div>
     <div class="sysgrid" id="syDir" style="margin-top:10px"></div>
@@ -819,8 +832,8 @@ details.oldm>section,details.oldm>div{margin-top:16px}
     <div class="table-wrap" style="margin-top:12px"><table class="sytbl"><thead><tr><th>進場時間</th><th>方向</th><th>進場</th><th>初始停損</th><th>出場時間</th><th>出場</th><th>點數</th><th>口數</th><th>收益</th><th>R</th><th class="hm">出場原因</th></tr></thead><tbody id="syTr"></tbody></table></div>
   </details>
   <div id="syNow" hidden></div><span id="syBtHint" hidden></span>
-  <div class="shd" style="margin-top:18px"><h3>夜盤方向判斷</h3><span>夜盤 05:00 收紅或收黑的機率</span></div>
-  <section class="panel" id="nPanel">
+  <div class="shd gone" style="margin-top:18px"><h3>夜盤方向判斷</h3><span>夜盤 05:00 收紅或收黑的機率</span></div>
+  <section class="panel gone" id="nPanel">
     <div class="fhead"><h2 id="nT">夜盤</h2><div class="st" id="nSt"></div></div>
     <div id="nBody"></div>
     <div class="ptitle" style="margin-top:16px"><h2 style="font-size:.9rem">每小時判斷</h2><span class="hint">格內最下方＝該時點的回測命中率</span></div>
@@ -1150,8 +1163,9 @@ function stoppedSel(){const o=[];if(!S||!S.now)return o;const td=S.now.slice(0,1
   return o}
 function liveBadges(){const red=new Set(stoppedSel().map(s=>{const e=$(s);return e&&e.closest('section.panel')}).filter(Boolean));
   $$('section.panel').forEach(p=>{const h=p.querySelector('.ptitle h2');if(!h)return;const b=p.querySelector('.opst>b,.sbig>b'),t=b?b.textContent:'';
-  const on=/^(持有|做空：|做多：|做空訊號成立)/.test(t),sh=/空/.test(t),stp=!on&&red.has(p);p.classList.toggle('livecard',on);p.classList.toggle('stopcard',stp);const off=!on&&/^(今天不做|今晚不做|今天沒有訊號|沒有成立|日盤：不進場|訊號不做|訊號出現但不做|不做|不啟用|今天不觀察|休市)/.test(t);
+  const on=/^(持有|做空：|做多：|做空訊號成立)/.test(t),sh=/空/.test(t),stp=!on&&red.has(p);p.classList.toggle('livecard',on);p.classList.toggle('stopcard',stp);const off=!on&&/^(今天不做|今晚不做|今天沒有訊號|沒有成立|日盤：不進場|訊號不做|訊號出現但不做|不做|不啟用|今天不觀察|今天不是|休市)/.test(t);
   const night=/^今晚/.test(t)||/夜盤/.test(h.textContent),txt=on?'● 進行中':stp?(night?'✕ 今晚停損':'✕ 今天停損'):off?(t==='休市'?'○ 休市':night?'○ 今晚不做':'○ 今天不做'):'',cls='livb'+(on&&sh?' s':'')+(stp?' stp':off?' off':'');
+  {const k=h.firstChild?h.firstChild.textContent:'',idl=off&&!stp&&!on;p.classList.toggle('idlex',idl);p.classList.toggle('idle',idl&&!idleOpen.has(k))}
   let x=h.querySelector('.livb');if(!txt){if(x)x.outerHTML='';return}
   if(!x)h.insertAdjacentHTML('beforeend',`<span class="${cls}">${txt}</span>`);else if(x.textContent!==txt||x.className!==cls){x.textContent=txt;x.className=cls}})}
 setInterval(()=>{try{liveBadges()}catch(e){}},1000);
@@ -1163,12 +1177,38 @@ function btFold(){document.querySelectorAll('table').forEach((tb,i)=>{const w=tb
   if(w.classList.contains('showbt')!==open)w.classList.toggle('showbt',open);
   const live=tb.querySelectorAll('tbody tr:has(.tg.pre)').length,txt=`${live?'':'還沒有實盤紀錄・'}${open?'收起':'展開'}回測紀錄（${n} 筆）`;
   if(!has)w.insertAdjacentHTML('afterend',`<button type="button" class="btfold" data-k="${key}">${txt}</button>`);else if(x.textContent!==txt||x.dataset.k!==key){x.textContent=txt;x.dataset.k=key}})}
-let btQ=0;new MutationObserver(()=>{if(btQ)return;btQ=requestAnimationFrame(()=>{btQ=0;try{btFold()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
+let btQ=0;new MutationObserver(()=>{if(btQ)return;btQ=requestAnimationFrame(()=>{btQ=0;try{btFold()}catch(e){}try{liveBadges()}catch(e){}try{tidy()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
+// ---- 2026-12-16 版面整理 ----
+const idleOpen=new Set();let tdC={};
+const setH=(id,h)=>{if(tdC[id]===h)return;const e=$('#'+id);if(!e)return;tdC[id]=h;e.innerHTML=h};
+function fcLineHTML(){const F=S&&S.forecast,c=F&&F.current;if(!c||!c.B)return '';const R=c.B,C0=c.C&&c.C.status==='ok'&&!R.prelim?c.C:null,x=C0?{label:C0.label,p:C0.p}:R.close;if(!x)return '';
+  return `${md(c.target)} 早盤：<b style="color:${LC[x.label]}">${x.label}</b>（漲機率 ${pfF(x.p)}${R.prelim?'・暫定':''}）`}
+function ncLineHTML(){const N=S&&S.night,nc=N&&N.current;if(!nc)return '';const live=nc.in_progress&&nc.now;
+  return live?`${md(nc.sdate)} 夜盤：<b style="color:${NLC[nc.now.label]}">${nc.now.label}</b>（收紅機率 ${pf(nc.now.p)}）`:nc.final?`${md(nc.sdate)} 夜盤：<b style="color:${nc.final.up?'#4fe0b5':'#ff6b72'}">${nc.final.up?'收紅':'收黑'}</b>（${nc.final.chg>=0?'+':''}${fmt(nc.final.chg)}）`:''}
+function tidy(){
+  // 卡片上的回測說明 → 收進「規則、回測與紀錄」
+  document.querySelectorAll('[data-pane=entry] section.panel,[data-pane=sys] section.panel').forEach(p=>{const det=p.querySelector('details.xp');const box=det&&det.querySelector(':scope>div');if(!box)return;
+    const c=[...p.querySelectorAll('.ssub,.opnote')].filter(e=>!e.closest('details')&&!e.closest('table')&&!e.classList.contains('dsn')&&/回測|勝率|PF|伺服器用|只是觀察|提示用/.test(e.textContent));
+    if(!c.length)return;let s=box.querySelector(':scope>.btsSlot');if(!s){s=document.createElement('div');s.className='btsSlot';box.prepend(s)}s.replaceChildren(...c)});
+  if(!S)return;
+  // 摘要：今天不做的合成一行
+  const sb=$('#sumBody');if(sb){const L=[...sb.querySelectorAll('section.panel.idlex')].map(p=>{const h=p.querySelector('h2'),g=p.querySelector('[data-go]');return `<a data-go="${g?g.dataset.go:'summary'}">${h&&h.firstChild?h.firstChild.textContent:''}</a>`});setH('sumIdle',L.length?`今天不做：${L.join('')}`:'')}
+  // 方向判斷一行、日盤空單提醒只放一次
+  try{setH('entryFc',fcLineHTML())}catch(e){}try{setH('sysFc',ncLineHTML())}catch(e){}
+  try{const L=dayShortList();setH('entryWarn',L.length>=2?dayShortNote(L[0].k):'')}catch(e){}
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.panel.idlex>.ptitle');if(!t)return;const h=t.querySelector('h2'),k=h&&h.firstChild?h.firstChild.textContent:'';idleOpen.has(k)?idleOpen.delete(k):idleOpen.add(k);liveBadges()});
+// 設定列移到分頁最上面；觀察用（不下單）的卡片收到最下面
+(function(){const mv=(pane,top)=>{const o=document.querySelector(`[data-pane=${pane}] section.panel .opset`),t=$('#'+top);if(o&&t)t.prepend(o)};mv('entry','entryTop');mv('sys','sysTop');
+  const grp=pane=>{const d=document.createElement('details');d.className='obsgrp';d.innerHTML='<summary>觀察中（不下單）</summary>';document.querySelector(`[data-pane=${pane}]`).append(d);return d};
+  const ph=$('#phBody');if(ph&&ph.closest('section.panel'))grp('entry').append(ph.closest('section.panel'));
+  const co=$('#cOpt');if(co)grp('chips').append(co)})();
+
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.btfold');if(!b)return;const k=b.dataset.k;btOpen.has(k)?btOpen.delete(k):btOpen.add(k);btFold()});
 function renderSummary(){
   if(!S)return;
   const price=S.price,g=S.forecast&&S.forecast.regime,r=S.rating;
-  $('#sumStrip').innerHTML=`<span>${S.session_name}${S.live?'・即時':'・休市中'}</span><span>日線行情 <b style="color:${g?RGC[g.label]:''}">${g?g.label:'—'}</b>${g?`（第 ${g.since} 天）`:''}</span><span>5 分 ATR <b>${fmt(S.atr)}</b> 點</span>`;
+  $('#sumStrip').innerHTML=`<span>${S.session_name}${S.live?'・即時':'・休市中'}</span><span>日線行情 <b style="color:${g?RGC[g.label]:''}">${g?g.label:'—'}</b>${g?`（第 ${g.since} 天）`:''}</span><span>5 分 ATR <b>${fmt(S.atr)}</b> 點</span>${(()=>{const v=rgVol(),t=rgTier(v);return t?`<span>波動 <b style="color:${t.c}">${t.nm}</b> ${v.toFixed(2)}%</span>`:''})()}`;
   const card=(title,body,go,foot)=>`<section class="panel"><div class="ptitle"><h2>${title}</h2></div>${body}<div class="dfoot"><span>${foot||''}</span><button class="lnk" data-go="${go}">完整 →</button></div></section>`;
   const dec=[];
   // 1. 策略測試
@@ -1233,10 +1273,9 @@ function renderSummary(){
     env('NQ 那斯達克',cc(q.chg),fmt(Math.round(q.price)),sg(q.chg_pct),`${q.night_start.slice(11)} 起 NQ ${sg(q.night_pct)}・台指 ${sg(tx)}${gap!=null?`・台指相對${gap>=0?'強':'弱'}`:''}`)}
   const envCard=`<section class="panel"><div class="ptitle"><h2>市場環境</h2><button class="lnk" data-go="fear">完整 →</button></div>${rows.join('')||'<div class="ssub">資料準備中…</div>'}</section>`;
 
-  $('#sumBody').innerHTML=`<div style="margin-bottom:4px">${regimeCard()}</div><div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5],dec[9]].join('')}</div>
+  $('#sumBody').innerHTML=`<div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5],dec[9]].join('')}</div>
     <div class="shd"><h3>夜盤策略</h3><span>15:00–05:00</span></div><div class="dgrid">${[dec[0],dec[6],dec[7],dec[8]].join('')}</div>
-    <div class="shd"><h3>方向判斷</h3><span>早盤、夜盤收紅收黑的機率</span></div><div class="dgrid">${[dec[1],dec[2]].join('')}</div>
-    <div class="sgrid3" style="margin-top:14px">${envCard}</div>`;
+    <div class="shd"><h3>方向判斷</h3><span>早盤、夜盤收紅收黑的機率</span></div><div class="dgrid">${[dec[1],dec[2]].join('')}</div>`;
 }
 
 // ---------- 美股時事 ----------
@@ -1861,7 +1900,7 @@ function dayShortNote(self){const L=dayShortList();if(L.length<2||!L.some(x=>x.k
   const sg=v=>`${v>0?'+':''}${fmt(Math.round(v))}`;
   const item=x=>x.n===0?`${x.nm}（今天的額度被前面的單用完，0 口、不做）`:`${x.nm} ${x.n} 口（${x.st==='done'?`已出場 ${sg(x.pnl)} 元`:x.loss==null?'停損開盤價 +1%':x.loss===0?'已移保本，最多打平':`${x.st==='plan'?'若進場':''}最多虧 ${fmt(-x.loss)} 元`}）`;
   const known=L.filter(x=>x.loss!=null).reduce((s,x)=>s+x.loss,0),nostop=L.some(x=>x.loss==null),pct=-known/gvSet.cap*100;
-  return `<div class="opnote" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px">⚠ 今天日盤空單不只一筆：${L.map(item).join('、')}。<br>照目前建議口數做，今天日盤空單合計最多虧約 <b>${fmt(-known)} 元</b>（本金 ${pct.toFixed(1)}%）${nostop?'，另有開盤跳空空單沒有停損（5 年最差一天每口 −1,319 點）':''}。三個策略同一天常一起賺一起虧（相關約 0.8）：反彈失敗空＋跌破區間空的口數已自動分攤，一天合計最多用 ${DAY_CAP_X} 筆的風險（約 ${fmt(gvSet.cap*gvSet.risk/100*DAY_CAP_X)} 元）。</div>`}
+  return `<div class="opnote dsn" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px">⚠ 今天日盤空單不只一筆：${L.map(item).join('、')}。<br>照目前建議口數做，今天日盤空單合計最多虧約 <b>${fmt(-known)} 元</b>（本金 ${pct.toFixed(1)}%）${nostop?'，另有開盤跳空空單沒有停損（5 年最差一天每口 −1,319 點）':''}。三個策略同一天常一起賺一起虧（相關約 0.8）：反彈失敗空＋跌破區間空的口數已自動分攤，一天合計最多用 ${DAY_CAP_X} 筆的風險（約 ${fmt(gvSet.cap*gvSet.risk/100*DAY_CAP_X)} 元）。</div>`}
 // 觀察用・跳空日反彈 200 點（不實單、不算口數）：伺服器用 1 分 K 收盤判斷（server/lib/bounce.mjs，規則同回測 research/bounce_tp_1m.py）
 //   跳空開低日、當天已比開盤跌 ≥1%，1 分 K 收盤離當天最低 ≥200 點 → 下一分鐘開盤假設做多；停損 −50、停利 +100、13:44 出清；每天最多 3 次
 //   回測（2026，每筆扣 6 點）：53 筆、勝率 51%、+1,082 點；但 734 點來自 11 月，每筆多滑 20 點就歸零 → 只觀察
