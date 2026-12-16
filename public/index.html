@@ -65,6 +65,14 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .sidle{margin:2px 0 10px;font-size:.84rem;color:var(--muted)}.sidle:empty{display:none}.sidle a{color:var(--muted);text-decoration:underline dotted;cursor:pointer;margin-left:8px}
 #sumBody .opnote,#sumBody .dfoot>span,#sumBody section.panel.idlex{display:none}
 .btsSlot{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+/* 摘要清單：一行一列（2026-12-16） */
+.slist{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px;background:#0d141c55}
+.sumr{display:grid;grid-template-columns:13em 17em minmax(0,1fr) 1em;gap:4px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.sumr:first-child{border-top:0}.sumr:hover{background:#ffffff0a}
+.sumr .sn{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sumr .st{font-size:.95rem;font-weight:700}.sumr .ss{color:var(--muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sumr .ss b{color:var(--ink);font-weight:600}.sumr>i{color:var(--muted);font-style:normal;text-align:right}
+.sumr.on{box-shadow:inset 4px 0 0 #4fe0b5;background:#4fe0b50f}.sumr.stp{box-shadow:inset 4px 0 0 #ff2d55;background:#ff2d5512}
+@media (max-width:640px){.sumr{grid-template-columns:max-content minmax(0,1fr);padding:10px 12px}.sumr .st{text-align:right}.sumr .ss{grid-column:1/-1;white-space:normal}.sumr>i{display:none}}
+
 @media (prefers-reduced-motion:reduce){.panel.livecard .livb{animation:none}}
 .ptitle span{font:650 .65rem ui-monospace,monospace;color:var(--muted);letter-spacing:.1em}
 .meta{color:var(--muted);font-size:.76rem}
@@ -670,7 +678,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   <div class="sstrip" id="sumStrip"></div>
   <div class="sidle" id="sumIdle"></div>
   <div id="sumBody"><div class="fwait">資料準備中…</div></div>
-  <div class="disc">每張卡片點「完整 →」可看詳細內容。僅供研究，不構成投資建議。</div>
+  <div class="disc">點一行可看該策略的完整內容。僅供研究，不構成投資建議。</div>
 </section>
 
 <section class="pane" data-pane="news">
@@ -1192,7 +1200,7 @@ function tidy(){
     if(!c.length)return;let s=box.querySelector(':scope>.btsSlot');if(!s){s=document.createElement('div');s.className='btsSlot';box.prepend(s)}s.replaceChildren(...c)});
   if(!S)return;
   // 摘要：今天不做的合成一行
-  const sb=$('#sumBody');if(sb){const L=[...sb.querySelectorAll('section.panel.idlex')].map(p=>{const h=p.querySelector('h2'),g=p.querySelector('[data-go]');return `<a data-go="${g?g.dataset.go:'summary'}">${h&&h.firstChild?h.firstChild.textContent:''}</a>`});setH('sumIdle',L.length?`今天不做：${L.join('')}`:'')}
+  const sb=null;if(sb){const L=[...sb.querySelectorAll('section.panel.idlex')].map(p=>{const h=p.querySelector('h2'),g=p.querySelector('[data-go]');return `<a data-go="${g?g.dataset.go:'summary'}">${h&&h.firstChild?h.firstChild.textContent:''}</a>`});setH('sumIdle',L.length?`今天不做：${L.join('')}`:'')}
   // 方向判斷一行、日盤空單提醒只放一次
   try{setH('entryFc',fcLineHTML())}catch(e){}try{setH('sysFc',ncLineHTML())}catch(e){}
   try{const L=dayShortList();setH('entryWarn',L.length>=2?dayShortNote(L[0].k):'')}catch(e){}
@@ -1205,6 +1213,24 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   const co=$('#cOpt');if(co)grp('chips').append(co)})();
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.btfold');if(!b)return;const k=b.dataset.k;btOpen.has(k)?btOpen.delete(k):btOpen.add(k);btFold()});
+// ---------- 摘要清單（2026-12-16）：每個策略一行；進行中綠邊、停損紅邊、今天不做的合成一行 ----------
+const SUMK=[['日盤','entry',[['開盤跳空做空','#gapBody'],['跳空日反彈失敗做空','#dayOp'],['跌破開盤區間做空','#orbOp'],['跌破VWAP做空（虧後才做）','#vwzOp'],['今日放空參考區','#szBody'],['急跌後強反彈做多（提示）','#rbOp'],['跳空日反彈 200 點做多','#bwBody'],['大漲隔夜做多','#ovnOp']]],
+  ['夜盤','sys',[['順勢回檔','#nightOp'],['美股開盤前順勢','#npOp'],['季線多','#nlOp'],['23:00 偏弱做空','#nsOp'],['急跌反彈多','#nbOp']]]];
+function sumList(extra){const red=new Set(stoppedSel()),ON=/^(持有|做空：|做多：|做空訊號成立)/,OFF=/^(今天不做|今晚不做|今天沒有訊號|沒有成立|日盤：不進場|訊號不做|訊號出現但不做|不做|不啟用|今天不觀察|今天不是|休市)/;
+  const idle=[];let h='';
+  for(const [g,go,L] of SUMK){let rows='';
+    for(const [nm,sel] of L){const c=extra[sel]?Object.assign(document.createElement('div'),{innerHTML:extra[sel]}):$(sel);if(!c)continue;const b=c.querySelector('.opst>b,.sbig>b');if(!b)continue;
+      const t=b.textContent.trim(),sp=b.nextElementSibling,col=b.parentElement.style.getPropertyValue('--sc')||'var(--ink)',on=ON.test(t),stp=!on&&red.has(sel);
+      if(!on&&!stp&&OFF.test(t)){idle.push(`<a data-go="${go}">${nm}</a>`);continue}
+      const cells=on?[...c.querySelectorAll('.op4>div')].slice(0,4).map(x=>{const s=x.querySelector('span'),v=x.querySelector('b');return s&&v&&!x.classList.contains('off')?`${s.textContent.replace(/[（(].*/,'').replace(/\s.*$/,'')} <b>${v.textContent}</b>`:''}).filter(Boolean).join('・'):'';
+      rows+=`<div class="sumr${on?' on':''}${stp?' stp':''}" data-go="${go}"><span class="sn">${nm}</span><b class="st" style="color:${col}">${b.innerHTML}</b><span class="ss">${cells||(sp?sp.innerHTML:'')}</span><i>›</i></div>`}
+    if(rows)h+=`<div class="shd"><h3>${g}策略</h3><span>${go==='entry'?'08:45–13:45':'15:00–05:00'}</span></div><div class="slist">${rows}</div>`}
+  return {h,idle}}
+function sumDirRows(){const F=S.forecast,c=F&&F.current,N=S.night,nc=N&&N.current;let r='';
+  if(c&&c.B){const R=c.B,C0=c.C&&c.C.status==='ok'&&!R.prelim?c.C:null,x=C0?{label:C0.label,p:C0.p}:R.close;if(x)r+=`<div class="sumr" data-go="entry"><span class="sn">${md(c.target)} 早盤</span><b class="st" style="color:${LC[x.label]}">${x.label}</b><span class="ss">漲機率 ${pfF(x.p)}${R.prelim?'・暫定':''}${c.in_progress&&c.live?`・目前對昨收 ${c.live.chg>=0?'+':''}${fmt(S.live&&S.session==='day'&&c.live.prev?Math.round(S.price-c.live.prev):c.live.chg)}`:''}</span><i>›</i></div>`}
+  if(nc){const live=nc.in_progress&&nc.now;if(live)r+=`<div class="sumr" data-go="sys"><span class="sn">${md(nc.sdate)} 夜盤</span><b class="st" style="color:${NLC[nc.now.label]}">${nc.now.label}</b><span class="ss">收紅機率 ${pf(nc.now.p)}</span><i>›</i></div>`;
+    else if(nc.final)r+=`<div class="sumr" data-go="sys"><span class="sn">${md(nc.sdate)} 夜盤</span><b class="st" style="color:${nc.final.up?'#4fe0b5':'#ff6b72'}">${nc.final.up?'收紅':'收黑'}</b><span class="ss">收 ${fmt(nc.final.close)}（${nc.final.chg>=0?'+':''}${fmt(nc.final.chg)}）</span><i>›</i></div>`}
+  return r?`<div class="shd"><h3>方向判斷</h3></div><div class="slist">${r}</div>`:''}
 function renderSummary(){
   if(!S)return;
   const price=S.price,g=S.forecast&&S.forecast.regime,r=S.rating;
@@ -1273,9 +1299,10 @@ function renderSummary(){
     env('NQ 那斯達克',cc(q.chg),fmt(Math.round(q.price)),sg(q.chg_pct),`${q.night_start.slice(11)} 起 NQ ${sg(q.night_pct)}・台指 ${sg(tx)}${gap!=null?`・台指相對${gap>=0?'強':'弱'}`:''}`)}
   const envCard=`<section class="panel"><div class="ptitle"><h2>市場環境</h2><button class="lnk" data-go="fear">完整 →</button></div>${rows.join('')||'<div class="ssub">資料準備中…</div>'}</section>`;
 
-  $('#sumBody').innerHTML=`<div class="shd"><h3>日盤策略</h3><span>08:45–13:45</span></div><div class="dgrid">${[dec[3],dec[4],dec[5],dec[9]].join('')}</div>
-    <div class="shd"><h3>夜盤策略</h3><span>15:00–05:00</span></div><div class="dgrid">${[dec[0],dec[6],dec[7],dec[8]].join('')}</div>
-    <div class="shd"><h3>方向判斷</h3><span>早盤、夜盤收紅收黑的機率</span></div><div class="dgrid">${[dec[1],dec[2]].join('')}</div>`;
+  let L={h:'',idle:[]};try{renderShortZone();renderRbOp();renderNpOp()}catch(e){}
+  try{L=sumList({'#nightOp':dec[0],'#gapBody':S.gap?gapHTML(S.gap,false):'','#bwBody':bwHTML()})}catch(e){}
+  setH('sumIdle',L.idle.length?`今天不做：${L.idle.join('')}`:'');
+  $('#sumBody').innerHTML=`${L.h}${(()=>{try{return sumDirRows()}catch(e){return ''}})()}`;
 }
 
 // ---------- 美股時事 ----------
