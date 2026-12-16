@@ -80,6 +80,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .sumr{display:grid;grid-template-columns:13em 17em minmax(0,1fr) 1em;gap:4px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
 .sumr:first-child{border-top:0}.sumr:hover{background:#ffffff0a}
 .sumr .sn{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sumr .st{font-size:.95rem;font-weight:700}.sumr .ss{color:var(--muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sumr .ss b{color:var(--ink);font-weight:600}.sumr>i{color:var(--muted);font-style:normal;text-align:right}
+.sumr u{grid-column:1/-1;text-decoration:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.86rem;font-weight:500;color:var(--ink)}.sumr u s{text-decoration:none;color:var(--muted);margin-right:6px}.sumr u q{quotes:none;font-weight:700}.sumr u var{font-style:normal;white-space:nowrap}
 .sumr.on{box-shadow:inset 4px 0 0 #4fe0b5;background:#4fe0b50f}.sumr.stp{box-shadow:inset 4px 0 0 #ff2d55;background:#ff2d5512}
 @media (max-width:640px){.sumr{grid-template-columns:max-content minmax(0,1fr);padding:10px 12px}.sumr .st{text-align:right}.sumr .ss{grid-column:1/-1;white-space:normal}.sumr>i{display:none}}
 
@@ -1253,7 +1254,7 @@ function sumList(extra){const red=new Set(stoppedSel()),ON=/^(持有|做空：|�
       const t=b.textContent.trim(),sp=b.nextElementSibling,col=b.parentElement.style.getPropertyValue('--sc')||'var(--ink)',on=ON.test(t),stp=!on&&red.has(sel);
       if(!on&&!stp&&OFF.test(t)){idle.push(`<a data-go="${go}">${nm}</a>`);continue}
       const cells=on?[...c.querySelectorAll('.op4>div')].slice(0,4).map(x=>{const s=x.querySelector('span'),v=x.querySelector('b');return s&&v&&!x.classList.contains('off')?`${s.textContent.replace(/[（(].*/,'').replace(/\s.*$/,'')} <b>${v.textContent}</b>`:''}).filter(Boolean).join('・'):'';
-      rows+=`<div class="sumr${on?' on':''}${stp?' stp':''}" data-go="${go}"><span class="sn">${nm}</span><b class="st" style="color:${col}">${b.innerHTML}</b><span class="ss">${cells||(sp?sp.innerHTML:'')}</span><i>›</i></div>`}
+      rows+=`<div class="sumr${on?' on':''}${stp?' stp':''}" data-go="${go}"><span class="sn">${nm}</span><b class="st" style="color:${col}">${b.innerHTML}</b><span class="ss">${on?(sp?sp.innerHTML:''):(cells||(sp?sp.innerHTML:''))}</span><i>›</i>${on?(rowPos(c,sp)||(cells?`<u>${cells}</u>`:'')):''}</div>`}
     if(rows)h+=`<div class="shd"><h3>${g}策略</h3><span>${go==='entry'?'08:45–13:45':'15:00–05:00'}</span></div><div class="slist">${rows}</div>`}
   return {h,idle}}
 function sumDirRows(){const F=S.forecast,c=F&&F.current,N=S.night,nc=N&&N.current;let r='';
