@@ -25,6 +25,7 @@ import { GapSignal } from './lib/gapsignal.mjs';
 import { GapVwap } from './lib/gapvwap.mjs';
 import { evalBounce } from './lib/bounce.mjs';
 import { VolMods } from './lib/volmods.mjs';
+import { ExtMods } from './lib/extmods.mjs';
 import { ShortZone } from './lib/shortzone.mjs';
 import { hourRange } from './lib/hourrange.mjs';
 import { MySystem, positionAdvice } from './lib/mysys.mjs';
@@ -84,6 +85,7 @@ const newsTracker = new NewsTracker(DATA);
 const gapSignal = new GapSignal(DATA);
 const gapVwap = new GapVwap(DATA);
 const volMods = new VolMods(DATA);
+const extMods = new ExtMods(DATA); // 提示・銅價夜盤多、融資急減隔天多（2026-12-16）
 const ovnLong = new OvernightLong(DATA);
 const nightMods = new NightMods(DATA);
 const shortZone = new ShortZone(DATA);
@@ -333,6 +335,8 @@ function rebuild(contract, code) {
   try { const tn = taipeiNow(); gap = gapSignal.update(merged, tn.date, tn.min, price, tn.dow >= 1 && tn.dow <= 5); gapv = gapVwap.update(merged, tn.date, tn.min, price, gap, predictor.hist); } catch (e) { log('跳空訊號錯誤：', e.message); }
   let bw = null;
   try { const tn = taipeiNow(); bw = evalBounce(merged, tn.date, tn.min, price, gap); } catch (e) { log('反彈觀察錯誤：', e.message); }
+  let ext = null;
+  try { ext = extMods.update(merged, taipeiNow(), price); } catch (e) { log('外部提示錯誤：', e.message); }
   let vm = null;
   try { vm = volMods.update(merged, taipeiNow(), price, predictor.hist); } catch (e) { log('高波動模組錯誤：', e.message); }
   let nm = null;
@@ -364,7 +368,7 @@ function rebuild(contract, code) {
     bar_min: BAR_MIN, lookback_sessions: LOOKBACK_SESSIONS,
     lookback_from: bars30[0]?.t ?? null,
     forecast: (() => { try { return withPreopen(forecast, nq.pts, taipeiNow()); } catch (e) { log('08:00 NQ 更新錯誤：', e.message); return forecast; } })(), night,
-    gap, gapv, bw, vm, ovn, nm, sz, hr,
+    gap, gapv, bw, vm, ovn, nm, sz, hr, ext,
     bars: bars30.slice(-240).map(({ t, end, session, o, h, l, c, v }) => ({ t, end, session, o, h, l, c, v })),
     // 盤勢線圖：最近 5 個交易日（10 盤）的 30 分 K，另多帶 2 盤給 MA20／布林暖身
     chart5d: (() => { try {
@@ -527,13 +531,15 @@ await newsTracker.load();
 await gapSignal.load();
 await gapVwap.load();
 await volMods.load();
+await extMods.load();
+setTimeout(() => { const f = () => { const tn = taipeiNow(); extMods.refreshCu(tn, log).catch(() => {}); extMods.refreshMg(tn, log).catch(() => {}); }; f(); setInterval(f, 60e3); }, 50e3); // 銅價（Yahoo）、融資（證交所）
 await ovnLong.load();
 await nightMods.load();
 await shortZone.load();
 await push.load().catch((e) => log('推播載入失敗：', e.message));
 await mySys.load().catch((e) => log('我的系統載入失敗：', e.message));
 setInterval(() => mySys.load().catch(() => {}), 3600e3);
-setInterval(() => { gapSignal.save(); gapVwap.save(); volMods.save(); ovnLong.save(); nightMods.save(); shortZone.save(); }, 60e3);
+setInterval(() => { gapSignal.save(); gapVwap.save(); volMods.save(); extMods.save(); ovnLong.save(); nightMods.save(); shortZone.save(); }, 60e3);
 newsTracker.refresh(log); // 背景抓，不擋啟動
 setInterval(() => newsTracker.refresh(log), 60 * 60e3); // 時事一小時更新一次
 chipTracker.refresh(log); // 背景抓，不擋啟動
