@@ -768,9 +768,9 @@ details.oldm>section,details.oldm>div{margin-top:16px}
       注意：優勢幾乎全部來自 2026 年這波大波動（55 筆、平均每筆 +163 點）；2022–2024 高波動時 12 筆、平均每筆 −24 點；中等波動時平均每筆也是虧的。獲利集中在少數幾筆，拿掉最大 3 筆就所剩不多。行情一轉強，最先賠的就是這種逆勢空單。網站只提示，不會幫你下單。僅供研究，不構成投資建議。
     </div></details>
   </section>
-  <section class="panel"><div class="ptitle"><h2>觀察用・跳空日反彈 200 點（不實單）</h2><span class="hint">跳空開低、跌 1% 以上，離當天最低 200 點就提示</span></div>
+  <section class="panel"><div class="ptitle"><h2>日盤策略・跳空日反彈 200 點做多</h2><span class="hint">2026-12-16 上線・跳空開低、跌 1% 以上，離當天最低 200 點做多・最多 10 口</span></div>
     <div id="bwBody"><div class="fwait">資料準備中…</div></div>
-    <details class="xp"><summary>規則與回測</summary><div><b>條件：</b>跳空開低日（開盤比夜盤收盤低 0.2% 以上），當天已比開盤跌 1% 以上，1 分 K 收盤離當天最低點 200 點以上（由下往上穿過才算）。<br><b>假設進出：</b>下一分鐘開盤做多，停損 50 點（最近 30 分鐘低點更近就用它）、停利 100 點，同一分鐘兩個都碰到算停損，13:44 前出清。出場後要先跌回離最低不到 200 點才會算下一次，每天最多 3 次。<br><b>回測（2026 年，1 分 K，每筆扣 6 點）：</b>53 筆、勝率 51%、+1,082 點（1 口）。但其中 734 點來自 11 月；每筆多 10 點滑價剩 +552，多 20 點就歸零；2022–25 高波動期是虧的。<br>所以只觀察、不算口數、不算進收益。實際看幾週的成交和滑價再決定要不要做。</div></details>
+    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>條件：</b>跳空開低日（開盤比夜盤收盤低 0.2% 以上），當天已比開盤跌 1% 以上，1 分 K 收盤離當天最低點 200 點以上（由下往上穿過才算）。<br><b>進出：</b>下一分鐘開盤做多，停損 50 點（最近 30 分鐘低點更近就用它）、停利 100 點，同一分鐘兩個都碰到算停損，13:44 前出清。出場後要先跌回離最低不到 200 點才會算下一次，每天最多 3 次。<br><b>回測（2026 年，1 分 K，每筆扣 6 點）：</b>53 筆、勝率 51%、+1,082 點（1 口）。但其中 734 點來自 11 月；每筆多 10 點滑價剩 +552，多 20 點就歸零；2022–25 高波動期是虧的。<br><b>口數：</b>照你的本金和每筆風險算，但<b>最多 10 口</b>：停損只有 50 點，照 2 萬風險會到 35 口，滑價會被放大；每筆多滑 20 點這個策略就不賺。進場後馬上掛停損、停利單。<br>2026-12-16 由觀察改成實單。和跳空日反彈失敗空方向相反，同一天可能先後出現。僅供研究，不構成投資建議。<div id="bwHist" style="margin-top:10px"></div></div></details>
   </section>
   <div class="shd" style="margin-top:18px"><h3>早盤方向判斷</h3><span>08:45 開盤前定案</span></div>
   <section class="panel">
@@ -1830,18 +1830,22 @@ function dayShortNote(self){const L=dayShortList();if(L.length<2||!L.some(x=>x.k
 // 觀察用・跳空日反彈 200 點（不實單、不算口數）：伺服器用 1 分 K 收盤判斷（server/lib/bounce.mjs，規則同回測 research/bounce_tp_1m.py）
 //   跳空開低日、當天已比開盤跌 ≥1%，1 分 K 收盤離當天最低 ≥200 點 → 下一分鐘開盤假設做多；停損 −50、停利 +100、13:44 出清；每天最多 3 次
 //   回測（2026，每筆扣 6 點）：53 筆、勝率 51%、+1,082 點；但 734 點來自 11 月，每筆多滑 20 點就歸零 → 只觀察
+const bwLots=r=>nLots(r,1,10);
+function bwHistHTML(){const H=(S&&S.bw&&S.bw.hist)||[];if(!H.length)return '<div class="opsm">紀錄：還沒有</div>';
+  const RS={stop:'停損',tp:'停利',close:'收盤'},col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)',sum=H.reduce((a,x)=>a+x.pnl,0);
+  return `<div class="ssub" style="margin-bottom:6px">主機上有 1 分 K 的跳空開低日（網站同一套規則重算，之後每個跳空日會自動加進來）：${H.length} 筆、賺 ${H.filter(x=>x.pnl>0).length} 筆、合計 <b style="color:${col(sum)}">${sum>0?'+':''}${fmt(sum)} 點</b>（1 口，扣 6 點）</div><div class="table-wrap"><table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th class="hm">停損／停利</th><th>出場</th><th>點數</th><th>收益</th></tr></thead><tbody>${H.map(x=>{const L=bwLots(x.entry-x.stop).n;return `<tr><td>${md(x.d)}</td><td>${hLot(L)}</td><td>${x.entry_at} 多 ${fmt(x.entry)}</td><td class="hm">${fmt(x.stop)}／${fmt(x.tp)}</td><td>${x.exit_at} ${RS[x.res]} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${x.pnl>0?'+':''}${fmt(x.pnl)} 點</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">口數照你現在的本金、每筆風險和停損距離算（最多 10 口）；收益＝點數（已扣 6 點）× 口數 × 10。</div>`}
 function bwHTML(){
-  const B=S&&S.bw;if(!B)return '<div class="fwait">開盤後才會判斷</div>';
-  if(!B.gap_day)return `<div class="sbig" style="--sc:var(--muted)"><b>今天不觀察</b><span>不是跳空開低日（開盤比夜盤收盤低 0.2% 以上才看）</span></div>`;
+  const B=S&&S.bw;if(!B||B.gap_day==null)return '<div class="fwait">開盤後才會判斷</div>';
+  if(!B.gap_day)return `<div class="sbig" style="--sc:var(--muted)"><b>今天不做</b><span>不是跳空開低日（開盤比夜盤收盤低 0.2% 以上才做）</span></div>`;
   const R=B.rule,tr=B.trades||[],ok=B.drop>=R.drop,sg=v=>`${v>0?'+':''}${fmt(v)}`,col=v=>v>0?'#4fe0b5':v<0?'#ff6b72':'var(--ink)';
   const open=tr.find(t=>t.res==null);
-  const head=open?`<div class="sbig" style="--sc:#4fe0b5"><b>${open.pending?'假設做多：下一分鐘開盤進場':'假設持有多單'}</b><span>${open.signal_at} 從最低 ${fmt(open.low)} 反彈到 ${fmt(open.close)}${open.live!=null?`・目前 <b style="color:${col(open.live)}">${sg(open.live)} 點</b>`:''}</span></div>`
+  const head=open?`<div class="sbig" style="--sc:#4fe0b5"><b>${open.pending?'做多：下一分鐘開盤進場':'持有多單'}</b><span>${open.signal_at} 從最低 ${fmt(open.low)} 反彈到 ${fmt(open.close)}${open.live!=null?`・目前 <b style="color:${col(open.live)}">${sg(open.live)} 點</b>`:''}</span></div>`
     :tr.length?`<div class="sbig" style="--sc:#8fe9c9"><b>今天出現 ${tr.length} 次</b><span>最低 ${fmt(B.low)}（比開盤跌 ${B.drop}%），現價 ${fmt(S.price)}</span></div>`
     :`<div class="sbig" style="--sc:#f2bd5a"><b>${ok?`等 1 分 K 收盤站上 ${fmt(B.low+R.up)}`:'還沒跌夠'}</b><span>開盤 ${fmt(B.open)}・最低 ${B.low!=null?fmt(B.low):'—'}（跌 ${B.drop??0}%${ok?'':`，要跌 ${R.drop}% 以上`}）・現價 ${fmt(S.price)}</span></div>`;
   const RS={stop:'停損',tp:'停利',close:'收盤出場'};
-  const rows=tr.map(t=>{const p=t.pts!=null?t.pts-6:null;return `<tr><td>${t.entry_at||t.signal_at}</td><td>${fmt(t.low)}</td><td>${fmt(t.entry)}</td><td>${fmt(t.stop)}</td><td>${fmt(t.tp)}</td><td>${t.res?`${t.exit_at} ${RS[t.res]} <b style="color:${col(p)}">${sg(p)}</b>`:t.pending?'等進場':'持有中'}</td></tr>`}).join('');
-  return head+(rows?`<div class="table-wrap" style="margin-top:10px"><table class="smt"><thead><tr><th>進場</th><th>當時最低</th><th>假設進場價</th><th>停損</th><th>停利</th><th>結果（點，扣 6 點）</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+
-    `<div class="ssub" style="margin-top:8px">只是觀察、不建議實單。伺服器用 1 分 K 收盤判斷（跟回測一樣），網頁沒開也會照算；網頁開著才會發通知。出場後要先跌回「離最低不到 ${R.up} 點」才會算下一次，每天最多 ${R.max} 次。</div>`;
+  const rows=tr.map(t=>{const p=t.pts!=null?t.pts-6:null,L=bwLots(t.entry-t.stop);return `<tr><td>${t.entry_at||t.signal_at}</td><td>${fmt(t.low)}</td><td>${fmt(t.entry)}</td><td>${fmt(t.stop)}（${fmt(t.entry-t.stop)} 點）</td><td>${fmt(t.tp)}</td><td>${L.n} 口</td><td>${t.res?`${t.exit_at} ${RS[t.res]} <b style="color:${col(p)}">${sg(p)}</b>（${hTw(p,L.n)}）`:t.pending?'等進場':`持有中${t.live!=null?` ${sg(t.live)}`:''}`}</td></tr>`}).join('');
+  return head+(rows?`<div class="table-wrap" style="margin-top:10px"><table class="smt"><thead><tr><th>進場</th><th>當時最低</th><th>進場價</th><th>停損</th><th>停利</th><th>口數</th><th>結果（點，扣 6 點）</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+
+    `<div class="ssub" style="margin-top:8px">進場後馬上掛停損、停利單；沒碰到就 13:44 前平倉。口數照你的本金和每筆風險算，最多 10 口。伺服器用 1 分 K 收盤判斷，網頁沒開也會照算；開了手機推播就會收到進場通知。出場後要先跌回「離最低不到 ${R.up} 點」才會算下一次，每天最多 ${R.max} 次。</div>`;
 }
 function renderDayOp(){
   const G=S.gapv,el=$('#dayOp');if(!el)return;if(!G){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
@@ -2091,7 +2095,7 @@ document.addEventListener('input',e=>{const id=e.target.id;
 let ntOn=store.get('nt.on')==='1',actx=null;
 function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,0.25].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.3,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.2);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+0.22)})}catch(e){}}
 // 2026-12-15：只通知「需要你動作」的：進場、移停損／保本（要改停損單）、平倉提醒、每天掛單摘要、風控停手。其他（已出場、觀察用、環境改變、九轉…）只看網頁
-const NT_ACT=/^(test|plan|orbplan|close|sysig|systop|orb-|orbbe|vwz-|sig-|be-|szin|ovn-|nl-|ns-|nb-|np-|npbe|nlbe|nsbe|dd-|jr-kill)/;
+const NT_ACT=/^(test|plan|orbplan|close|sysig|systop|orb-|bw-|orbbe|vwz-|sig-|be-|szin|ovn-|nl-|ns-|nb-|np-|npbe|nlbe|nsbe|dd-|jr-kill)/;
 function notify(key,title,body){
   if(!ntOn||!NT_ACT.test(key))return;if(pushSub&&!/^(dd-|jr-kill|test)/.test(key))return; // 手機推播開著：交給主機發，網頁不重複
   const k='nt.sent.'+key;if(store.get(k))return;store.set(k,'1');
@@ -2218,7 +2222,7 @@ function checkAlerts(){
   if(V){const T=V.day.on&&V.day.today,dd=T&&T.date;
     if(T&&(T.status==='open'||T.status==='pending'))notify(`orb-${dd}`,'跌破開盤區間：做空訊號',`進場約 ${fmt(T.entry)}，停損 ${fmt(T.stop)}（${fmt(T.risk)} 點），建議 ${dayL('orb',orbLots(T.risk)).n} 口；13:44 出清`);
     if(T&&T.be)notify(`orbbe-${dd}`,'跌破區間空：已移保本',`停損移到進場價 ${fmt(T.entry)}`);
-    {const B=S.bw,q=B&&(B.trades||[]).at(-1);if(q&&q.res==null)notify(`bw-${B.date}-${q.signal_at}`,'觀察用：跳空日反彈 200 點',`${q.signal_at} 從最低 ${fmt(q.low)} 反彈到 ${fmt(q.close)}。只觀察：假設多單 ${fmt(q.entry)}，停損 ${fmt(q.stop)}、停利 ${fmt(q.tp)}`)}
+    {const B=S.bw,q=B&&(B.trades||[]).at(-1);if(q&&q.res==null)notify(`bw-${B.date}-${q.signal_at}`,'跳空日反彈：做多訊號',`${q.signal_at} 從最低 ${fmt(q.low)} 反彈到 ${fmt(q.close)}。進場約 ${fmt(q.entry)}，停損 ${fmt(q.stop)}、停利 ${fmt(q.tp)}，${bwLots(q.entry-q.stop).n} 口`)}
     if(T&&T.pnl!=null)notify(`orbx-${dd}`,`跌破區間空：${T.why}出場`,`${fmt(T.exit)}，${T.pnl>0?'+':''}${fmt(T.pnl)} 點`);
     {const Z=V.day.on&&V.day.vwz,W=Z&&Z.take&&Z.today;if(W&&(W.status==='open'||W.status==='pending'))notify(`vwz-${W.date}`,'跌破VWAP（虧後才做）：做空訊號',`進場約 ${fmt(W.entry)}，停損 ${fmt(W.stop)}（${fmt(W.risk)} 點），建議 ${vwzLots(W.risk).n} 口；13:44 出清`);
      if(W&&W.pnl!=null)notify(`vwzx-${W.date}`,`跌破VWAP空：${W.why}出場`,`${fmt(W.exit)}，${W.pnl>0?'+':''}${fmt(W.pnl)} 點`)}
@@ -2389,7 +2393,7 @@ function render(){
     else drawChart(isLive?S.bars:S.bars.slice(0,S.bars.findIndex(b=>b.t===d.t)+1),d,price,isLive&&S.forming);taUI();
   }else if(tab==='signal'){renderRating(d.rating)}else if(tab==='chips'){renderChips(S.chips);renderFiopt(S.chips&&S.chips.fiopt)}
   else if(tab==='sys'){loadSys();renderNmOp();ntUI();howBt();renderNight()}
-  else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();renderShortZone();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap');$('#bwBody').innerHTML=bwHTML()}
+  else if(tab==='entry'){renderDayOp();renderOrbOp();renderOvnOp();renderGapVwap();renderShortZone();ntUI();howBt();renderForecast();$('#gapBody').innerHTML=gapHTML(S.gap,true)+dayShortNote('gap');$('#bwBody').innerHTML=bwHTML();{const bh=$('#bwHist');if(bh)bh.innerHTML=bwHistHTML()}}
   else if(tab==='summary')renderSummary();
   else if(tab==='news')loadNews();
   else if(tab==='fear'){renderFear(S.fear);renderUsVix(S.usvix)}
