@@ -1138,6 +1138,7 @@ function stoppedSel(){const o=[];if(!S||!S.now)return o;const td=S.now.slice(0,1
   const G=S.gapv;if(G&&G.date===td&&G.day&&(G.day.trades||[]).some(t=>t.status==='stopped'&&!t.be))o.push('#dayOp');
   const g=S.gap;if(g&&g.date===td&&g.today&&g.today.stopped)o.push('#gapBody');
   const B=S.bw;if(B&&B.date===td&&(B.trades||[]).some(t=>t.res==='stop'))o.push('#bwBody');
+  const SZ=S.sz;if(SZ&&SZ.target===td&&SZ.today&&SZ.today.status==='stopped')o.push('#szBody');
   const O=S.ovn&&S.ovn.cur;if(O&&O.stopped)o.push('#ovnOp');
   const N3=V&&V.night&&V.night.cur;if(N3&&N3.why==='停損')o.push('#n3Op');
   const C=S.nm&&S.nm.cur;if(C&&nd&&C.date===nd)for(const k of ['nl','ns','np','nb'])if(C[k]&&C[k].why==='停損')o.push('#'+k+'Op');
