@@ -72,7 +72,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .panel.rowc .ptitle h2,.panel.rowc .ptitle .hint{display:none}.panel.rowc .rl em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.panel.rowc.stopcard .rl em{color:#ff3b6b}.panel.rowc.livecard .rl em{color:#4fe0b5}
 .panel.rowc .ptitle .rl{display:contents}.panel.rowc .ptitle{justify-content:normal;justify-items:start;text-align:left}.panel.rowc .rl>*{justify-self:stretch;text-align:left!important}.panel.rowc .rl>i{text-align:right!important}.panel.rowc .rl em{font:600 .92rem/1.35 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif!important;color:var(--ink)}.panel.rowc .rl b{font:700 .95rem/1.35 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif!important}.panel.rowc .rl span{font:400 .82rem/1.45 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif!important;letter-spacing:0}.panel.rowc .rl b{font-family:inherit;font-size:.95rem;font-weight:700}.panel.rowc .rl span{font-family:inherit;color:var(--muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.panel.rowc .rl i{color:var(--muted);font-style:normal;text-align:right}
 .panel.rowx:not(.rowc) .ptitle{cursor:pointer}
-[data-pane=entry] .panel.opcard+.panel.opcard,[data-pane=entry] .panel+.panel{margin-top:8px}
+[data-pane=entry] .panel.opcard+.panel.opcard,[data-pane=entry] .panel+.panel,[data-pane=sys] .panel+.panel{margin-top:8px}
 @media (max-width:640px){.panel.rowc .ptitle{grid-template-columns:minmax(0,1fr);gap:2px}.panel.rowc .rl span{white-space:normal}.panel.rowc .rl i{display:none}}
 /* 摘要清單：一行一列（2026-12-16） */
 .slist{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px;background:#0d141c55}
@@ -1182,7 +1182,7 @@ function liveBadges(){const red=new Set(stoppedSel().map(s=>{const e=$(s);return
   $$('section.panel').forEach(p=>{const h=p.querySelector('.ptitle h2');if(!h)return;const b=p.querySelector('.opst>b,.sbig>b'),t=b?b.textContent:'';
   const on=/^(持有|做空：|做多：|做空訊號成立)/.test(t),sh=/空/.test(t),stp=!on&&red.has(p);p.classList.toggle('livecard',on);p.classList.toggle('stopcard',stp);const off=!on&&/^(今天不做|今晚不做|今天沒有訊號|沒有成立|日盤：不進場|訊號不做|訊號出現但不做|不做|不啟用|今天不觀察|今天不是|休市)/.test(t);
   const night=/^今晚/.test(t)||/夜盤/.test(h.textContent),txt=on?'● 進行中':stp?(night?'✕ 今晚停損':'✕ 今天停損'):off?(t==='休市'?'○ 休市':night?'○ 今晚不做':'○ 今天不做'):'',cls='livb'+(on&&sh?' s':'')+(stp?' stp':off?' off':'');
-  {const k=h.firstChild?h.firstChild.textContent:'',idl=off&&!stp&&!on&&!p.closest('[data-pane=entry]');p.classList.toggle('idlex',idl);p.classList.toggle('idle',idl&&!idleOpen.has(k))}
+  {const k=h.firstChild?h.firstChild.textContent:'',idl=off&&!stp&&!on&&!p.closest('[data-pane=entry],[data-pane=sys]');p.classList.toggle('idlex',idl);p.classList.toggle('idle',idl&&!idleOpen.has(k))}
   let x=h.querySelector('.livb');if(!txt){if(x)x.outerHTML='';return}
   if(!x)h.insertAdjacentHTML('beforeend',`<span class="${cls}">${txt}</span>`);else if(x.textContent!==txt||x.className!==cls){x.textContent=txt;x.className=cls}})}
 setInterval(()=>{try{liveBadges()}catch(e){}},1000);
@@ -1198,13 +1198,13 @@ let btQ=0;new MutationObserver(()=>{if(btQ)return;btQ=requestAnimationFrame(()=>
 
 // 日盤策略頁一行一列：rowOpen 記使用者手動展開／收起（沒記的：進行中展開、其他收起）
 const rowOpen=new Map();
-function rowify(){document.querySelectorAll('[data-pane=entry] section.panel').forEach(p=>{const t=p.querySelector(':scope>.ptitle'),h=t&&t.querySelector('h2');if(!h)return;
+function rowify(){document.querySelectorAll('[data-pane=entry] section.panel,[data-pane=sys] section.panel').forEach(p=>{const t=p.querySelector(':scope>.ptitle'),h=t&&t.querySelector('h2');if(!h)return;
   const b=[...p.querySelectorAll('.opst>b,.sbig>b')].find(x=>!x.closest('details')&&!x.closest('.ptitle'));if(!b)return;
-  const sp=b.nextElementSibling,col=b.parentElement.style.getPropertyValue('--sc')||'var(--ink)',nm=(h.firstChild?h.firstChild.textContent:'').replace(/^日盤(策略|提示)・/,''),html=`<em>${nm}</em><b style="color:${col}">${b.innerHTML}</b><span>${sp?sp.innerHTML:''}</span><i>›</i>`;
+  const sp=b.nextElementSibling,col=b.parentElement.style.getPropertyValue('--sc')||'var(--ink)',nm=(h.firstChild?h.firstChild.textContent:'').replace(/^(日盤|夜盤)(策略|提示)・/,''),html=`<em>${nm}</em><b style="color:${col}">${b.innerHTML}</b><span>${sp?sp.innerHTML:''}</span><i>›</i>`;
   let rl=t.querySelector('.rl');if(!rl){rl=document.createElement('span');rl.className='rl';t.append(rl)}if(rl.dataset.h!==html){rl.innerHTML=html;rl.dataset.h=html}
   const k=h.firstChild?h.firstChild.textContent:'',open=rowOpen.has(k)?rowOpen.get(k):p.classList.contains('livecard');
   p.classList.add('rowx');if(p.classList.contains('rowc')===open)p.classList.toggle('rowc',!open)})}
-document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('[data-pane=entry] section.panel.rowx');if(!p)return;
+document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('[data-pane=entry] section.panel.rowx,[data-pane=sys] section.panel.rowx');if(!p)return;
   if(!p.classList.contains('rowc')&&!e.target.closest('.ptitle'))return;
   const h=p.querySelector(':scope>.ptitle h2'),k=h&&h.firstChild?h.firstChild.textContent:'';rowOpen.set(k,p.classList.contains('rowc'));rowify()},true);
 // ---- 2026-12-16 版面整理 ----
