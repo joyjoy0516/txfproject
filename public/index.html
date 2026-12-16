@@ -51,7 +51,11 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .ptitle h2{margin:0;font-size:1rem}
 .livb{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:.74rem;font-weight:600;color:#06231a;background:#4fe0b5;vertical-align:2px;white-space:nowrap}.livb.s{background:#ff6b72;color:#2a0508}.livb.off{background:#26303a;color:#9aa8a5;font-weight:500}
 /* 進行中的策略（持有或正要進場）：整張卡綠框＋標題綠色（2026-12-16） */
-.panel.livecard{border:2px solid #4fe0b5!important;box-shadow:0 0 0 3px #4fe0b522,0 0 22px #4fe0b540;background:linear-gradient(180deg,#4fe0b512,transparent 120px)}.panel.livecard .ptitle h2{color:#4fe0b5}.panel.livecard .livb{font-size:.86rem;padding:2px 11px;animation:livp 1.6s ease-in-out infinite}@keyframes livp{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.panel.livecard .livb{animation:none}}
+.panel.livecard{border:2px solid #4fe0b5!important;box-shadow:0 0 0 3px #4fe0b522,0 0 22px #4fe0b540;background:linear-gradient(180deg,#4fe0b512,transparent 120px)}.panel.livecard .ptitle h2{color:#4fe0b5}.panel.livecard .livb{font-size:.86rem;padding:2px 11px;animation:livp 1.6s ease-in-out infinite}@keyframes livp{50%{opacity:.55}}
+/* 當天（夜盤策略＝當晚）有進場但被停損：螢光紅框（2026-12-16）；保本、停利、收盤出場不算 */
+.panel.stopcard{border:2px solid #ff2d55!important;box-shadow:0 0 0 3px #ff2d5526,0 0 24px #ff2d5570;background:linear-gradient(180deg,#ff2d5516,transparent 120px)}.panel.stopcard .ptitle h2{color:#ff3b6b;text-shadow:0 0 10px #ff2d5599}.livb.stp{background:#ff2d55;color:#fff;font-size:.86rem;padding:2px 11px;box-shadow:0 0 10px #ff2d5599}
+/* 歷史紀錄：預設只顯示實盤，回測列收起來（2026-12-16） */
+.table-wrap:not(.showbt) tbody tr:has(.tg.bt){display:none}.btfold{display:inline-block;margin:6px 0 2px;padding:3px 10px;border:1px solid #2c3a48;border-radius:999px;background:transparent;color:#9aa8a5;font-size:.78rem;cursor:pointer}.btfold:hover{color:#edf4f1;border-color:#4a5b6b}@media (prefers-reduced-motion:reduce){.panel.livecard .livb{animation:none}}
 .ptitle span{font:650 .65rem ui-monospace,monospace;color:var(--muted);letter-spacing:.1em}
 .meta{color:var(--muted);font-size:.76rem}
 .disc{font-size:.68rem;color:var(--dim);margin-top:10px;line-height:1.55}
@@ -1126,12 +1130,35 @@ function regimeCard(){const v=rgVol(),t=rgTier(v);if(!t)return '';
     <div class="ssub" style="margin-top:8px">${t.note}。<br>5 年回測這一級平均每月約 <b style="color:${t.c}">+${(t.m*sc).toFixed(1)} 萬</b>（以每筆停損 ${fmt(Math.round(bud))} 元換算；跳空空、隔夜多是固定口數，實際會有差）。${nx?`<br>${nx}，換級時會發通知。`:''}</div>
     <details class="xp"><summary>各級回測</summary><div>${RGM.map(x=>`${x.nm}（${x.lo}–${x.hi===99?'':x.hi}%）：每月約 +${(x.m*sc).toFixed(1)} 萬`).join('<br>')}<br>這個數字是 20 天平均，行情冷下來後約 2–4 週才會降下來；回測已包含這段延遲，策略會依這個數字自動啟用或停止，不用自己關。</div></details></section>`}
 // 有持倉或正要進場的策略：標題後面加「進行中」（看卡片狀態字：持有…／做空：…／做多：…／做空訊號成立）
-function liveBadges(){$$('section.panel').forEach(p=>{const h=p.querySelector('.ptitle h2');if(!h)return;const b=p.querySelector('.opst>b,.sbig>b'),t=b?b.textContent:'';
-  const on=/^(持有|做空：|做多：|做空訊號成立)/.test(t),sh=/空/.test(t);p.classList.toggle('livecard',on);const off=!on&&/^(今天不做|今晚不做|今天沒有訊號|沒有成立|日盤：不進場|訊號不做|訊號出現但不做|不做|不啟用|今天不觀察|休市)/.test(t);
-  const night=/^今晚/.test(t)||/夜盤/.test(h.textContent),txt=on?'● 進行中':off?(t==='休市'?'○ 休市':night?'○ 今晚不做':'○ 今天不做'):'',cls='livb'+(on&&sh?' s':'')+(off?' off':'');
+// 當天被停損的策略（看資料，不看狀態字）：回傳卡片裡的元素 id
+function stoppedSel(){const o=[];if(!S||!S.now)return o;const td=S.now.slice(0,10),mn=+S.now.slice(11,13)*60+ +S.now.slice(14,16);
+  const nd=mn>=900?td:mn<300?new Date(Date.parse(td+'T00:00:00Z')-864e5).toISOString().slice(0,10):null,V=S.vm,D=V&&V.day;
+  if(D&&D.today&&D.today.date===td&&D.today.why==='停損')o.push('#orbOp');
+  const Z=D&&D.vwz&&D.vwz.today;if(Z&&Z.take&&Z.date===td&&Z.why==='停損')o.push('#vwzOp');
+  const G=S.gapv;if(G&&G.date===td&&G.day&&(G.day.trades||[]).some(t=>t.status==='stopped'&&!t.be))o.push('#dayOp');
+  const g=S.gap;if(g&&g.date===td&&g.today&&g.today.stopped)o.push('#gapBody');
+  const B=S.bw;if(B&&B.date===td&&(B.trades||[]).some(t=>t.res==='stop'))o.push('#bwBody');
+  const O=S.ovn&&S.ovn.cur;if(O&&O.stopped)o.push('#ovnOp');
+  const N3=V&&V.night&&V.night.cur;if(N3&&N3.why==='停損')o.push('#n3Op');
+  const C=S.nm&&S.nm.cur;if(C&&nd&&C.date===nd)for(const k of ['nl','ns','np','nb'])if(C[k]&&C[k].why==='停損')o.push('#'+k+'Op');
+  return o}
+function liveBadges(){const red=new Set(stoppedSel().map(s=>{const e=$(s);return e&&e.closest('section.panel')}).filter(Boolean));
+  $$('section.panel').forEach(p=>{const h=p.querySelector('.ptitle h2');if(!h)return;const b=p.querySelector('.opst>b,.sbig>b'),t=b?b.textContent:'';
+  const on=/^(持有|做空：|做多：|做空訊號成立)/.test(t),sh=/空/.test(t),stp=!on&&red.has(p);p.classList.toggle('livecard',on);p.classList.toggle('stopcard',stp);const off=!on&&/^(今天不做|今晚不做|今天沒有訊號|沒有成立|日盤：不進場|訊號不做|訊號出現但不做|不做|不啟用|今天不觀察|休市)/.test(t);
+  const night=/^今晚/.test(t)||/夜盤/.test(h.textContent),txt=on?'● 進行中':stp?(night?'✕ 今晚停損':'✕ 今天停損'):off?(t==='休市'?'○ 休市':night?'○ 今晚不做':'○ 今天不做'):'',cls='livb'+(on&&sh?' s':'')+(stp?' stp':off?' off':'');
   let x=h.querySelector('.livb');if(!txt){if(x)x.outerHTML='';return}
   if(!x)h.insertAdjacentHTML('beforeend',`<span class="${cls}">${txt}</span>`);else if(x.textContent!==txt||x.className!==cls){x.textContent=txt;x.className=cls}})}
 setInterval(()=>{try{liveBadges()}catch(e){}},1000);
+// 歷史紀錄預設只顯示實盤；回測列收起來，按鈕展開（展開狀態記在外層有 id 的容器上，重畫後保留）
+const btOpen=new Set();
+function btFold(){document.querySelectorAll('table').forEach((tb,i)=>{const w=tb.closest('.table-wrap');if(!w)return;const n=tb.querySelectorAll('tbody tr:has(.tg.bt)').length;
+  let x=w.nextElementSibling;const has=x&&x.classList.contains('btfold');if(!n){if(has)x.remove();return}
+  const host=w.id?w:w.parentElement&&w.parentElement.closest('[id]'),key=(host?host.id:'')+'|'+[...(host||document).querySelectorAll('table')].indexOf(tb),open=btOpen.has(key);
+  if(w.classList.contains('showbt')!==open)w.classList.toggle('showbt',open);
+  const live=tb.querySelectorAll('tbody tr:has(.tg.pre)').length,txt=`${live?'':'還沒有實盤紀錄・'}${open?'收起':'展開'}回測紀錄（${n} 筆）`;
+  if(!has)w.insertAdjacentHTML('afterend',`<button type="button" class="btfold" data-k="${key}">${txt}</button>`);else if(x.textContent!==txt||x.dataset.k!==key){x.textContent=txt;x.dataset.k=key}})}
+let btQ=0;new MutationObserver(()=>{if(btQ)return;btQ=requestAnimationFrame(()=>{btQ=0;try{btFold()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.btfold');if(!b)return;const k=b.dataset.k;btOpen.has(k)?btOpen.delete(k):btOpen.add(k);btFold()});
 function renderSummary(){
   if(!S)return;
   const price=S.price,g=S.forecast&&S.forecast.regime,r=S.rating;
@@ -1353,7 +1380,7 @@ function renderFiopt(F){
   else st=`<div class="sbig" style="--sc:var(--muted)"><b>${md(F.date)} 沒有出現</b><span>Call−Put 淨口數單日 ${sg(T.delta)} 口，在過去 ${T.n} 天的第 ${Math.round(T.pct*100)} 百分位（要低於 ${Math.round(F.th*100)}% 才算）</span></div>`;
   if(pend)st+=`<div class="ssub" style="margin:6px 0 0">觀察中：${md(pend.d)} 15:30 價 ${fmt(pend.entry)}，−1% 是 ${fmt(pend.stop)}，等隔天 08:45 開盤看結果。</div>`;
   const L=F.live||{n:0};
-  const rows=(F.recent||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.src==='live'?' pre':''}">${x.src==='live'?'觀察':'回測'}</span></td><td>${sg(x.delta)}<div class="ssub">${Math.round(x.pct*100)}%</div></td><td>${x.entry?fmt(x.entry):'—'}</td><td>${x.pending?'等隔天開盤':x.exit!=null?`${x.why==='停損'?'停損':'隔天開'} ${fmt(x.exit)}`:'—'}</td><td><b style="color:${col(x.pnl)}">${x.pnl!=null?sg(x.pnl)+' 點':'—'}</b></td></tr>`).join('');
+  const rows=(F.recent||[]).map(x=>`<tr><td>${md(x.d)} <span class="tg${x.src==='live'?' pre':' bt'}">${x.src==='live'?'觀察':'回測'}</span></td><td>${sg(x.delta)}<div class="ssub">${Math.round(x.pct*100)}%</div></td><td>${x.entry?fmt(x.entry):'—'}</td><td>${x.pending?'等隔天開盤':x.exit!=null?`${x.why==='停損'?'停損':'隔天開'} ${fmt(x.exit)}`:'—'}</td><td><b style="color:${col(x.pnl)}">${x.pnl!=null?sg(x.pnl)+' 點':'—'}</b></td></tr>`).join('');
   el.innerHTML=`<div class="ptitle"><h2 style="font-size:.92rem">觀察・外資選擇權急轉空（逆勢偏多）</h2><span class="hint">只顯示，不是買賣訊號</span></div>${st}
   <details class="xp" style="margin-top:8px"><summary>規則、回測與紀錄</summary><div>
   <b>看什麼：</b>外資台指選擇權（TXO）買權淨未平倉 − 賣權淨未平倉，跟前一個交易日比的增減。減少很多＝外資在選擇權突然轉空。<br>
@@ -1769,7 +1796,7 @@ function gapHTML(G,full){
   // 歷史紀錄：口數（2026-12-07 起伺服器記下）、進出場、結果點數、收益（點 × 口數 × 10）
   const rows=(G.history||[]).slice(0,10).map(x=>{const L=x.lots,tw=L&&x.pnl!=null?x.pnl*L*10:null;
     const out=x.close==null?'進行中':x.stopped?`${x.stop_time} 停損 ${fmt(x.close)}`:`13:44 收盤 ${fmt(x.close)}`;
-    return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${L?L+' 口':'—'}</td><td>08:45 空 ${fmt(x.open)}<span class="hm" style="color:var(--dim)">（跳空 ${x.gap_pct.toFixed(2)}%）</span></td><td>${out}</td><td style="color:${x.pnl==null?'':col(x.pnl)}">${x.pnl==null?'—':sg(x.pnl)+' 點'}</td><td style="color:${tw==null?'':col(tw)}">${tw==null?(x.pnl==null&&L&&G.live_pnl!=null&&x.d===G.date?`<span style="color:${col(G.live_pnl)}">目前 ${sg(G.live_pnl*L*10)} 元</span>`:'—'):sg(tw)+' 元'}</td></tr>`}).join('');
+    return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?' bt':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${L?L+' 口':'—'}</td><td>08:45 空 ${fmt(x.open)}<span class="hm" style="color:var(--dim)">（跳空 ${x.gap_pct.toFixed(2)}%）</span></td><td>${out}</td><td style="color:${x.pnl==null?'':col(x.pnl)}">${x.pnl==null?'—':sg(x.pnl)+' 點'}</td><td style="color:${tw==null?'':col(tw)}">${tw==null?(x.pnl==null&&L&&G.live_pnl!=null&&x.d===G.date?`<span style="color:${col(G.live_pnl)}">目前 ${sg(G.live_pnl*L*10)} 元</span>`:'—'):sg(tw)+' 元'}</td></tr>`}).join('');
   return head+stat+`<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th>出場</th><th>結果（扣 ${G.cost} 點）</th><th>收益</th></tr></thead><tbody>${rows}</tbody></table></div><div class="ssub" style="margin-top:6px">口數和收益從 2026-12-07 起記錄（照季線規則的口數）；之前的紀錄只有點數。</div>
     <details class="xp"><summary>怎麼來的、要注意什麼</summary><div>規則：早盤 08:45 開盤價比夜盤 05:00 收盤低 ${G.th}% 以上 → 開盤做空、13:45 收盤平倉，每天最多一次。用 2023-11～2026-11 共約 700 個早盤的 1 分 K 回測，門檻換成 0.05%～0.3% 三年都是賺的；反方向（開盤比夜盤收盤高就做多）沒有效。<br>要注意：這是從約 40 個線索裡找到唯一三年都穩定的一個，仍可能有運氣成分；3 年獲利約 74% 來自 2026 年的大波動，2024、2025 每筆只有 +27、+28 點，實際滑價可能吃掉一部分；最大回落約 2,400 點（微台約 2.4 萬元）。建議先看實盤紀錄累積幾個月再考慮下單。僅供研究，不構成投資建議。</div></details>`;
 }
@@ -1885,7 +1912,7 @@ function vmHist(kind){const h=((S.vm&&S.vm.history)||[]).filter(x=>x.kind===kind
 // ---------- 日盤・跌破VWAP做空（虧後才做）（S.vm.day.vwz，2026-12-15）----------
 const vwzLots=r=>nLots(r,1);
 function vwzHist(){const Z=S.vm&&S.vm.day&&S.vm.day.vwz,h=(Z&&Z.hist)||[];if(!h.length)return '<div class="opsm">紀錄：還沒有</div>';
-  return `<div class="table-wrap"><table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th>出場</th><th>點數</th><th>收益</th></tr></thead><tbody>${h.map(x=>{const L=x.risk?vwzLots(x.risk).n:null,tk=x.take;return `<tr><td>${x.d.slice(5)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span>${tk!=null?`<span class="tg" style="margin-left:4px;color:${tk?'#4fe0b5':'var(--muted)'}">${tk?'做':'紙上'}</span>`:''}</td><td>${tk===false?'—':hLot(L)}</td><td>${x.entry_at||''} ${fmt(x.entry)}</td><td>${x.exit_at||''} ${x.why||''} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td><td>${tk===false?'<span class="ssub">沒做</span>':hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">「做」＝當時最近 5 筆合計虧、真的做；「紙上」＝照規則記錄但沒做（用來算濾網）。口數照你現在的本金、每筆風險和停損距離算；收益＝點數（已扣 6 點）× 口數 × 10。</div>`}
+  return `<div class="table-wrap"><table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th>出場</th><th>點數</th><th>收益</th></tr></thead><tbody>${h.map(x=>{const L=x.risk?vwzLots(x.risk).n:null,tk=x.take;return `<tr><td>${x.d.slice(5)} <span class="tg${x.source==='bt'?' bt':' pre'}">${x.source==='bt'?'回測':'實盤'}</span>${tk!=null?`<span class="tg" style="margin-left:4px;color:${tk?'#4fe0b5':'var(--muted)'}">${tk?'做':'紙上'}</span>`:''}</td><td>${tk===false?'—':hLot(L)}</td><td>${x.entry_at||''} ${fmt(x.entry)}</td><td>${x.exit_at||''} ${x.why||''} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td><td>${tk===false?'<span class="ssub">沒做</span>':hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">「做」＝當時最近 5 筆合計虧、真的做；「紙上」＝照規則記錄但沒做（用來算濾網）。口數照你現在的本金、每筆風險和停損距離算；收益＝點數（已扣 6 點）× 口數 × 10。</div>`}
 function renderVwzOp(){
   const el=$('#vwzOp');if(!el)return;const V=S&&S.vm,Z=V&&V.day&&V.day.vwz;if(!Z){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const R=V.day.regime,T=Z.today,sg=v=>`${v>=0?'+':''}${fmt(v)}`;
@@ -1950,7 +1977,7 @@ const nsL=T=>{const L=nmLots(T.risk);return T&&T.half?{...L,n:Math.max(1,Math.fl
 function nmHist(kind){const h=((S.nm&&S.nm.history)||[]).filter(x=>x.kind===kind).slice(0,12);
   if(!h.length)return '<div class="opsm">紀錄：還沒有</div>';
   const LF=kind==='nb'?ovnLots:nmLots,side=kind==='ns'?'空':'多',MX=kind==='nb'?15:NM_MAX,sdx=x=>kind==='np'?(x.dir===1?'多':'空'):side;
-  return `<div class="table-wrap"><table><thead><tr><th>夜盤</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${h.map(x=>{const L=x.risk?(kind==='ns'?nsL(x):LF(x.risk)).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span>${x.nlf!=null?`<span class="tg" style="margin-left:4px;color:${x.nlf?'#4fe0b5':'var(--muted)'}">賺後版${x.nlf?'做':'跳過'}</span>`:''}${x.note?`<div class="ssub">${x.note}</div>`:''}</td><td>${hLot(L)}</td><td>${x.entry_at} ${sdx(x)} ${fmt(x.entry)}</td><td class="hm">${x.stop!=null?`${fmt(x.stop)}（${fmt(x.risk)} 點）`:x.risk?`${fmt(x.risk)} 點`:'—'}</td><td>${x.exit_at} ${x.why} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">「回測」＝上線（2026-12-07）前，用同一套規則和 1 分 K 算出來的；「實盤」＝網站當晚即時記錄。口數照你現在的本金、每筆風險設定和每筆停損距離算（最多 ${MX} 口）；收益＝點數（已扣 6 點）× 口數 × 10。</div>`}
+  return `<div class="table-wrap"><table><thead><tr><th>夜盤</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${h.map(x=>{const L=x.risk?(kind==='ns'?nsL(x):LF(x.risk)).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?' bt':' pre'}">${x.source==='bt'?'回測':'實盤'}</span>${x.nlf!=null?`<span class="tg" style="margin-left:4px;color:${x.nlf?'#4fe0b5':'var(--muted)'}">賺後版${x.nlf?'做':'跳過'}</span>`:''}${x.note?`<div class="ssub">${x.note}</div>`:''}</td><td>${hLot(L)}</td><td>${x.entry_at} ${sdx(x)} ${fmt(x.entry)}</td><td class="hm">${x.stop!=null?`${fmt(x.stop)}（${fmt(x.risk)} 點）`:x.risk?`${fmt(x.risk)} 點`:'—'}</td><td>${x.exit_at} ${x.why} ${fmt(x.exit)}</td><td>${vmPn(x.pnl)}</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table></div><div class="ssub" style="margin-top:6px">「回測」＝上線（2026-12-07）前，用同一套規則和 1 分 K 算出來的；「實盤」＝網站當晚即時記錄。口數照你現在的本金、每筆風險設定和每筆停損距離算（最多 ${MX} 口）；收益＝點數（已扣 6 點）× 口數 × 10。</div>`}
 // 季線多「賺後才做」觀察版（2026-12-15）：只標示，不改規則
 function nlfNote(F,T){if(!F||!F.last)return '';const sg=v=>`${v>=0?'+':''}${fmt(v)}`,cur=T&&['pending','open','hold'].includes(T.status),A=F.all,O=F.take;
   return `<div class="opnote"><b>觀察中・賺後才做版：</b>最近 ${F.n} 筆合計 <b style="color:${F.sum>0?'#4fe0b5':'#ff6b72'}">${sg(F.sum)} 點</b>（${F.last.map(x=>`${md(x.d)} ${sg(x.pnl)}`).join('、')}）→ ${cur?'今晚這筆':'下一筆'}賺後版<b style="color:${F.on?'#4fe0b5':'var(--muted)'}">${F.on?'會做':'不做'}</b>。${O?`五年回測（2022–2026）：只做賺後 ${O.n} 筆、勝率 ${O.win}%、+${(O.tw/1e4).toFixed(1)} 萬、最大回落 ${(O.dd/1e4).toFixed(1)} 萬；全部照做 ${A.n} 筆 +${(A.tw/1e4).toFixed(1)} 萬、回落 ${(A.dd/1e4).toFixed(1)} 萬。`:''}只是標示，網站規則和口數不變。</div>`}
@@ -2299,7 +2326,7 @@ function renderShortZone(){if(!$('#szBody'))return;
   el.innerHTML=h;
   const B=Z.backtest,H=B.hv,Lv=Z.live_stats,BY=B.by_year;
   $('#szStat').innerHTML=`5 年回測（現行規則：停損 ${Z.stop_pct}%、扣 ${Z.cost} 點；${B.from}～${B.to}，只算高波動日）：${H.n} 筆，勝率 ${H.win}%，<b>平均賺 +${H.avg_win}／平均賠 ${H.avg_loss} 點（賺賠比 ${(H.avg_win/-H.avg_loss).toFixed(1)}）</b>，平均每筆 +${H.avg} 點，最大回落 ${fmt(H.mdd)} 點。分年平均每筆：${Object.entries(BY).map(([y,v])=>`${y} ${v.avg>0?'+':''}${v.avg}（${v.n} 筆）`).join('、')}。<b style="color:var(--amber)">優勢集中在 2026 年；中等波動時平均每筆 ${B.mid.avg} 點，所以不啟用。</b>・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
-  $('#szHist').innerHTML=(Z.history||[]).length?`<table><thead><tr><th>日期</th><th>口數</th><th>放空</th><th class="hm">停損</th><th>出場</th><th>結果（扣 ${Z.cost} 點）</th><th>收益</th></tr></thead><tbody>${Z.history.map(x=>{const L=x.risk?gvLots(x.risk).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${hLot(L)}</td><td>${x.entry_at} 空 ${fmt(x.entry)}${x.at_open?'（開盤）':''}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${x.exit_at} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table><div class="ssub" style="margin-top:6px">口數照你現在的本金和每筆風險、每筆停損距離算；收益＝點數 × 口數 × 10。</div>`:'';
+  $('#szHist').innerHTML=(Z.history||[]).length?`<table><thead><tr><th>日期</th><th>口數</th><th>放空</th><th class="hm">停損</th><th>出場</th><th>結果（扣 ${Z.cost} 點）</th><th>收益</th></tr></thead><tbody>${Z.history.map(x=>{const L=x.risk?gvLots(x.risk).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?' bt':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${hLot(L)}</td><td>${x.entry_at} 空 ${fmt(x.entry)}${x.at_open?'（開盤）':''}</td><td class="hm">${fmt(x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?'停損':'收盤'} ${x.exit_at} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table><div class="ssub" style="margin-top:6px">口數照你現在的本金和每筆風險、每筆停損距離算；收益＝點數 × 口數 × 10。</div>`:'';
 }
 
 function renderGapVwap(){
@@ -2337,7 +2364,7 @@ function renderGapVwap(){
   const B=G.backtest,Lv=G.live_stats;
   const F=B.filtered,BY=B.by_year;
   $('#gvStat').innerHTML=`5 年回測（${B.from}～${B.to}，移保本＋極高波動停損上限）：${B.n} 筆，勝率 ${B.win_pct}%，<b>平均賺 +${B.avg_win}／平均賠 ${B.avg_loss} 點（賺賠比 ${(B.avg_win/-B.avg_loss).toFixed(1)}）</b>，平均每筆 +${B.avg} 點，最大回落 ${fmt(B.mdd)} 點；排除低波動後 ${F.n} 筆、平均每筆 +${F.avg} 點。每筆：2022 +${BY[2022]}、2023 +${BY[2023]}、2024 +${BY[2024]}、2025 +${BY[2025]}、2026 +${BY[2026]}。比起舊版（停損在反彈高點、不移保本：平均賠 ${B.old.avg_loss}、最大回落 ${fmt(B.old.mdd)}），賠得少、回落小，但平均每筆略少（${B.old.avg} → ${B.avg}）。・實盤 ${Lv.n?`${Lv.n} 筆，賺 ${Lv.win} 筆，合計 <b style="color:${col(Lv.sum)}">${sg(Lv.sum)} 點</b>`:'尚無紀錄'}`;
-  $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${(G.history||[]).map(x=>{const L=x.risk?gvvLots(x.risk).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?'':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${hLot(L)}</td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.init_stop??x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?(x.be?'保本':'停損'):'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table><div class="ssub" style="margin-top:6px">口數照你現在的本金、每筆風險設定和每筆停損距離算（極高波動減半照現在的波動）；收益＝點數（已扣成本）× 口數 × 10。</div>`;
+  $('#gvHist').innerHTML=`<table><thead><tr><th>日期</th><th>口數</th><th>進場</th><th class="hm">停損</th><th>出場</th><th>結果</th><th>收益</th></tr></thead><tbody>${(G.history||[]).map(x=>{const L=x.risk?gvvLots(x.risk).n:null;return `<tr><td>${md(x.d)} <span class="tg${x.source==='bt'?' bt':' pre'}">${x.source==='bt'?'回測':'實盤'}</span></td><td>${hLot(L)}</td><td>${x.entry_at} 空 ${fmt(x.entry)}</td><td class="hm">${fmt(x.init_stop??x.stop)}（${fmt(x.risk)} 點）</td><td>${x.status==='stopped'?(x.be?'保本':'停損'):'收盤'} ${fmt(x.exit)}</td><td style="color:${col(x.pnl)}">${sg(x.pnl)} 點</td><td>${hTw(x.pnl,L)}</td></tr>`}).join('')}</tbody></table><div class="ssub" style="margin-top:6px">口數照你現在的本金、每筆風險設定和每筆停損距離算（極高波動減半照現在的波動）；收益＝點數（已扣成本）× 口數 × 10。</div>`;
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.gvset'))return;
   capUI();
 }
