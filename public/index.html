@@ -73,6 +73,7 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 .panel.rowc .ptitle .rl{display:contents}.panel.rowc .ptitle{justify-content:normal;justify-items:start;text-align:left}.panel.rowc .rl>*{justify-self:stretch;text-align:left!important}.panel.rowc .rl>i{text-align:right!important}.panel.rowc .rl em{font:600 .92rem/1.35 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif!important;color:var(--ink)}.panel.rowc .rl b{font:700 .95rem/1.35 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif!important}.panel.rowc .rl span{font:400 .82rem/1.45 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif!important;letter-spacing:0}.panel.rowc .rl b{font-family:inherit;font-size:.95rem;font-weight:700}.panel.rowc .rl span{font-family:inherit;color:var(--muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.panel.rowc .rl i{color:var(--muted);font-style:normal;text-align:right}
 .panel.rowx:not(.rowc) .ptitle{cursor:pointer}
 [data-pane=entry] .panel.opcard+.panel.opcard,[data-pane=entry] .panel+.panel,[data-pane=sys] .panel+.panel{margin-top:8px}
+.panel.rowc .rl u{grid-column:1/-1;text-decoration:none;display:flex;flex-wrap:wrap;gap:4px 18px;font:500 .86rem/1.4 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink);padding-top:2px}.panel.rowc .rl u s{text-decoration:none;color:var(--muted);margin-right:6px}.panel.rowc .rl u q{quotes:none;font-weight:700}.panel.rowc .rl u var{font-style:normal;white-space:nowrap}
 @media (max-width:640px){.panel.rowc .ptitle{grid-template-columns:minmax(0,1fr);gap:2px}.panel.rowc .rl span{white-space:normal}.panel.rowc .rl i{display:none}}
 /* 摘要清單：一行一列（2026-12-16） */
 .slist{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px;background:#0d141c55}
@@ -1196,11 +1197,18 @@ function btFold(){document.querySelectorAll('table').forEach((tb,i)=>{const w=tb
   if(!has)w.insertAdjacentHTML('afterend',`<button type="button" class="btfold" data-k="${key}">${txt}</button>`);else if(x.textContent!==txt||x.dataset.k!==key){x.textContent=txt;x.dataset.k=key}})}
 let btQ=0;new MutationObserver(()=>{if(btQ)return;btQ=requestAnimationFrame(()=>{btQ=0;try{btFold()}catch(e){}try{liveBadges()}catch(e){}try{tidy()}catch(e){}try{rowify()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
 
+// 進行中：口數／進場／停損／目前損益（點 × 口 × 每點 10 元）
+function rowPos(p,sp){const g=[...p.querySelectorAll('.op4')].find(x=>!x.closest('details'));if(!g)return '';const c={};
+  g.querySelectorAll(':scope>div').forEach(d=>{const t=(d.querySelector('span')||{}).textContent||'',v=(d.querySelector('b')||{}).textContent||'';if(/^口數/.test(t))c.n=v;else if(/^進場點/.test(t))c.e=v;else if(/^停損點/.test(t))c.s=[v,/保本/.test(t)];else if(/^停利點/.test(t))c.tp=v});
+  const m=(sp?sp.textContent:'').match(/目前\s*([+\-−]?[\d,]+)\s*點/),pt=m?+m[1].replace(/[,]/g,'').replace('−','-'):null,n=c.n?parseInt(c.n.replace(/[^\d]/g,'')):NaN;
+  const o=[];if(c.n)o.push(`<s>口數</s><q style="color:#f2bd5a">${c.n}</q>`);if(c.e&&/\d/.test(c.e))o.push(`<s>進場</s>${c.e}`);if(c.s)o.push(`<s>${c.s[1]?'停損（保本）':'停損'}</s>${c.s[0]}`);if(c.tp&&/\d/.test(c.tp))o.push(`<s>停利</s>${c.tp}`);
+  if(pt!=null){const cl=pt>=0?'#4fe0b5':'#ff6b72',sg=v=>`${v>0?'+':v<0?'−':''}${fmt(Math.abs(v))}`;o.push(`<s>目前</s><q style="color:${cl}">${sg(pt)} 點${isFinite(n)&&n>0?`・${sg(pt*n*10)} 元`:''}</q>`)}
+  return o.length?`<u>${o.map(x=>`<var>${x}</var>`).join('')}</u>`:''}
 // 日盤策略頁一行一列：rowOpen 記使用者手動展開／收起（沒記的：進行中展開、其他收起）
 const rowOpen=new Map();
 function rowify(){document.querySelectorAll('[data-pane=entry] section.panel,[data-pane=sys] section.panel').forEach(p=>{const t=p.querySelector(':scope>.ptitle'),h=t&&t.querySelector('h2');if(!h)return;
   const b=[...p.querySelectorAll('.opst>b,.sbig>b')].find(x=>!x.closest('details')&&!x.closest('.ptitle'));if(!b)return;
-  const sp=b.nextElementSibling,col=b.parentElement.style.getPropertyValue('--sc')||'var(--ink)',nm=(h.firstChild?h.firstChild.textContent:'').replace(/^(日盤|夜盤)(策略|提示)・/,''),html=`<em>${nm}</em><b style="color:${col}">${b.innerHTML}</b><span>${sp?sp.innerHTML:''}</span><i>›</i>`;
+  const sp=b.nextElementSibling,col=b.parentElement.style.getPropertyValue('--sc')||'var(--ink)',nm=(h.firstChild?h.firstChild.textContent:'').replace(/^(日盤|夜盤)(策略|提示)・/,''),html=`<em>${nm}</em><b style="color:${col}">${b.innerHTML}</b><span>${sp?sp.innerHTML:''}</span><i>›</i>${p.classList.contains('livecard')?rowPos(p,sp):''}`;
   let rl=t.querySelector('.rl');if(!rl){rl=document.createElement('span');rl.className='rl';t.append(rl)}if(rl.dataset.h!==html){rl.innerHTML=html;rl.dataset.h=html}
   const k=h.firstChild?h.firstChild.textContent:'',open=rowOpen.has(k)?rowOpen.get(k):p.classList.contains('livecard');
   p.classList.add('rowx');if(p.classList.contains('rowc')===open)p.classList.toggle('rowc',!open)})}
