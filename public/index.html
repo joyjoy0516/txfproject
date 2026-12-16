@@ -745,7 +745,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>日盤策略・高波動跌破開盤區間做空</h2><span class="hint">近 20 日平均振幅 ≥1.21% 才做・09:15 起</span></div>
     <div id="orbOp"><div class="fwait">資料準備中…</div></div>
-    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>啟動：</b>近 20 個日盤平均振幅（最高−最低）÷開盤 ≥1.21% 才做；一般波動時這個規則 5 年 421 筆是虧的（PF 0.9）。<br><b>開盤區間：</b>08:45–09:14 這 30 分鐘的最高點、最低點。<br><b>進場：</b>09:15 起，1 分 K 收盤跌破區間最低點 → 下一分鐘開盤做空（2026-12-10 由 5 分 K 改：2026 +28.3 → +33.9 萬，1–8 月和 9–12 月都比較好）。每天最多 1 筆。<br><b>停損：</b>區間最高點 +2。浮盈到 1 倍停損距離後，停損移到進場價（保本）。<br><b>出場：</b>不設停利，13:44 收盤前出清。<br>為什麼只做空：高波動時同樣的「突破開盤區間做多」5 年是虧的（PF 0.5～0.6），高波動的日盤急跌比急漲可靠。<br>注意：停損常常很遠（極端波動時中位數約 440 點），口數會很少；獲利大多來自 2026 年。每筆扣 6 點成本。僅供研究，不構成投資建議。<div id="orbHist" style="margin-top:10px"></div></div></details>
+    <details class="xp"><summary>規則、回測與紀錄</summary><div><b>啟動：</b>近 20 個日盤平均振幅（最高−最低）÷開盤 ≥1.21% 才做；一般波動時這個規則 5 年 421 筆是虧的（PF 0.9）。<br><b>開盤區間：</b>08:45–09:14 這 30 分鐘的最高點、最低點。<br><b>進場：</b>09:15 起，1 分 K 收盤跌破區間最低點 → 下一分鐘開盤做空（2026-12-10 由 5 分 K 改：2026 +28.3 → +33.9 萬，1–8 月和 9–12 月都比較好）。每天最多 1 筆。<br><b>停損：</b>區間最高點 +2。浮盈到 <b>2 倍</b>停損距離後，停損移到進場價（保本）。2026-12-16 由 1 倍改 2 倍（research/orb_stop_grid.mjs，269 個高波動日）：太早保本常在反彈時被洗出場、錯過後面的跌勢；改 2 倍後 1 口 5 年 +11,065 → +12,623 點，照 2 萬風險口數 +45.6 → +62.3 萬、最大回落 −20.9 → −14.5 萬，2022–25 由打平變 +9.9 萬；1.5 倍、不保本結果相近。停損改「最多 0.5%」看起來賺更多，但只是口數變大，1 口點數反而少、0.3–0.4% 就變差，所以不用。<br><b>出場：</b>不設停利，13:44 收盤前出清。<br>為什麼只做空：高波動時同樣的「突破開盤區間做多」5 年是虧的（PF 0.5～0.6），高波動的日盤急跌比急漲可靠。<br>注意：停損常常很遠（極端波動時中位數約 440 點），口數會很少；獲利大多來自 2026 年。每筆扣 6 點成本。僅供研究，不構成投資建議。<div id="orbHist" style="margin-top:10px"></div></div></details>
   </section>
   <section class="panel opcard"><div class="ptitle"><h2>日盤策略・高波動跌破VWAP做空（虧後才做）</h2><span class="hint">2026-12-16 正式上線</span></div>
     <div id="vwzOp"><div class="fwait">資料準備中…</div></div>
@@ -1937,7 +1937,7 @@ function renderVwzOp(){
 function renderOrbOp(){
   const el=$('#orbOp');if(!el)return;const V=S&&S.vm;if(!V){el.innerHTML='<div class="fwait">資料準備中…</div>';return}
   const R=V.day.regime,T=V.day.today;
-  const EXIT={t:'出場點',v:'13:44',s:'賺到 1 倍停損距離後停損移到進場價；否則停損或 13:44 收盤出清'};
+  const EXIT={t:'出場點',v:'13:44',s:'賺到 2 倍停損距離後停損移到進場價；否則停損或 13:44 收盤出清'};
   let h;
   if(!V.day.on)h=op4('今天不做','var(--muted)',`${vmVol(R)}，低於 1.21%：一般波動時這個規則會虧`,vmOffs());
   else if(!T||T.status==='wait'||T.status==='range')h=op4('等 09:15 開盤區間完成','#f2bd5a',`高波動啟動中（${vmVol(R)}）${T&&T.status==='range'?`・目前區間 ${fmt(T.lo)}–${fmt(T.hi)}（還在變）`:''}`,[
