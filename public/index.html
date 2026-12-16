@@ -75,6 +75,9 @@ main{padding-top:18px;padding-bottom:calc(36px + var(--navh))}
 [data-pane=entry] .panel.opcard+.panel.opcard,[data-pane=entry] .panel+.panel,[data-pane=sys] .panel+.panel{margin-top:8px}
 .panel.rowc .rl u{grid-column:1/-1;text-decoration:none;display:flex;flex-wrap:wrap;gap:4px 18px;font:500 .86rem/1.4 ui-sans-serif,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink);padding-top:2px}.panel.rowc .rl u s{text-decoration:none;color:var(--muted);margin-right:6px}.panel.rowc .rl u q{quotes:none;font-weight:700}.panel.rowc .rl u var{font-style:normal;white-space:nowrap}
 @media (max-width:640px){.panel.rowc .ptitle{grid-template-columns:minmax(0,1fr);gap:2px}.panel.rowc .rl span{white-space:normal}.panel.rowc .rl i{display:none}}
+/* 手機版整理（2026-12-16） */
+@media (max-width:640px){.ptop{padding:6px 10px;gap:6px 10px;margin-bottom:10px}.ptop .opset{gap:6px 8px;font-size:.74rem}.ptop .opset input{width:6.2em;padding:3px 6px;font-size:.82rem}.ptop .opset input.s{width:3em}.ptop .opset button{padding:4px 8px;font-size:.72rem}.ptop .opset .opsm,.ptop .opset .ntTest{display:none}
+#entryWarn{font-size:.76rem;line-height:1.45;padding:8px 10px}.panel.rowc{padding:10px 12px}.panel.rowc .rl u{gap:2px 14px;font-size:.82rem}.panel:not(.rowc) .ptitle .hint{display:block;width:100%;font-size:.72rem;margin-top:2px}}
 /* 摘要清單：一行一列（2026-12-16） */
 .slist{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px;background:#0d141c55}
 .sumr{display:grid;grid-template-columns:13em 17em minmax(0,1fr) 1em;gap:4px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
@@ -1220,7 +1223,7 @@ function rowify(){document.querySelectorAll('[data-pane=entry] section.panel,[da
   const b=[...p.querySelectorAll('.opst>b,.sbig>b')].find(x=>!x.closest('details')&&!x.closest('.ptitle'));if(!b)return;
   const sp=b.nextElementSibling,col=b.parentElement.style.getPropertyValue('--sc')||'var(--ink)',nm=(h.firstChild?h.firstChild.textContent:'').replace(/^(日盤|夜盤)(策略|提示)・/,''),html=`<em>${nm}</em><b style="color:${col}">${b.innerHTML}</b><span>${sp?sp.innerHTML:''}</span><i>›</i>${p.classList.contains('livecard')?rowPos(p,sp):''}`;
   let rl=t.querySelector('.rl');if(!rl){rl=document.createElement('span');rl.className='rl';t.append(rl)}if(rl.dataset.h!==html){rl.innerHTML=html;rl.dataset.h=html}
-  const k=h.firstChild?h.firstChild.textContent:'',open=rowOpen.has(k)?rowOpen.get(k):p.classList.contains('livecard');
+  const k=h.firstChild?h.firstChild.textContent:'',open=rowOpen.has(k)?rowOpen.get(k):p.classList.contains('livecard')&&!matchMedia('(max-width:640px)').matches;
   p.classList.add('rowx');if(p.classList.contains('rowc')===open)p.classList.toggle('rowc',!open)})}
 document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('[data-pane=entry] section.panel.rowx,[data-pane=sys] section.panel.rowx');if(!p)return;
   if(!p.classList.contains('rowc')&&!e.target.closest('.ptitle'))return;
