@@ -594,6 +594,7 @@ details.oldm>section,details.oldm>div{margin-top:16px}
   .chip b{font-size:.8rem}
   .chip small{font-size:.58rem}
 }
+@media(max-width:640px){body .chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}body .chip{padding:5px 8px}body .chip span{font-size:.6rem}body .chip b{font-size:.9rem}body .chip small{font-size:.62rem}}
 @media(max-width:370px){.price{font-size:1.75rem}.chip b{font-size:.74rem}}
 
 /* ---------- 我的系統 ---------- */
@@ -1988,7 +1989,7 @@ function dayShortNote(self){const L=dayShortList();if(L.length<2||!L.some(x=>x.k
   const sg=v=>`${v>0?'+':''}${fmt(Math.round(v))}`;
   const item=x=>x.n===0?`${x.nm}（今天的額度被前面的單用完，0 口、不做）`:`${x.nm} ${x.n} 口（${x.st==='done'?`已出場 ${sg(x.pnl)} 元`:x.loss==null?'停損開盤價 +1%':x.loss===0?'已移保本，最多打平':`${x.st==='plan'?'若進場':''}最多虧 ${fmt(-x.loss)} 元`}）`;
   const known=L.filter(x=>x.loss!=null).reduce((s,x)=>s+x.loss,0),nostop=L.some(x=>x.loss==null),pct=-known/gvSet.cap*100;
-  return `<div class="opnote dsn" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px">⚠ 今天日盤空單不只一筆：${L.map(item).join('、')}。<br>照目前建議口數做，今天日盤空單合計最多虧約 <b>${fmt(-known)} 元</b>（本金 ${pct.toFixed(1)}%）${nostop?'，另有開盤跳空空單沒有停損（5 年最差一天每口 −1,319 點）':''}。三個策略同一天常一起賺一起虧（相關約 0.8）：反彈失敗空＋跌破區間空的口數已自動分攤，一天合計最多用 ${DAY_CAP_X} 筆的風險（約 ${fmt(gvSet.cap*gvSet.risk/100*DAY_CAP_X)} 元）。</div>`}
+  return `<div class="opnote dsn" style="color:#f2bd5a;border:1px solid #f2bd5a55;border-radius:10px;padding:8px 10px">⚠ 今天日盤空單不只一筆：${L.map(item).join('、')}。<br>${L.every(x=>x.st==='done')?`今天日盤空單都已出場，合計 <b>${sg(L.reduce((s,x)=>s+(x.pnl||0),0))} 元</b>`:`照目前建議口數做，今天日盤空單合計最多虧約 <b>${fmt(-known)} 元</b>（本金 ${pct.toFixed(1)}%）`}${nostop?'，另有開盤跳空空單沒有停損（5 年最差一天每口 −1,319 點）':''}。三個策略同一天常一起賺一起虧（相關約 0.8）：反彈失敗空＋跌破區間空的口數已自動分攤，一天合計最多用 ${DAY_CAP_X} 筆的風險（約 ${fmt(gvSet.cap*gvSet.risk/100*DAY_CAP_X)} 元）。</div>`}
 // 觀察用・跳空日反彈 200 點（不實單、不算口數）：伺服器用 1 分 K 收盤判斷（server/lib/bounce.mjs，規則同回測 research/bounce_tp_1m.py）
 //   跳空開低日、當天已比開盤跌 ≥1%，1 分 K 收盤離當天最低 ≥200 點 → 下一分鐘開盤假設做多；停損 −50、停利 +100、13:44 出清；每天最多 3 次
 //   回測（2026，每筆扣 6 點）：53 筆、勝率 51%、+1,082 點；但 734 點來自 11 月，每筆多滑 20 點就歸零 → 只觀察
